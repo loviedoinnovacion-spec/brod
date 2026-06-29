@@ -7,135 +7,72 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
 :root {
-  --bg: #f7f5f0;
-  --white: #ffffff;
-  --ink: #1a1a2e;
-  --ink2: #2d2d44;
-  --blue: #1e3a8a;
-  --blue2: #2563eb;
-  --blue-light: #dbeafe;
-  --gold: #b8860b;
-  --gold-light: #fef3c7;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --card: #ffffff;
-  --success: #059669;
-  --danger: #dc2626;
-  --enea: #6d28d9;
-  --enea-light: #ede9fe;
+  --bg: #f7f5f0; --white: #ffffff; --ink: #1a1a2e; --ink2: #2d2d44;
+  --blue: #1e3a8a; --blue2: #2563eb; --blue-light: #dbeafe;
+  --gold: #b8860b; --gold-light: #fef3c7; --muted: #6b7280;
+  --border: #e5e7eb; --card: #ffffff; --success: #059669;
+  --danger: #dc2626; --enea: #6d28d9; --enea-light: #ede9fe;
 }
-
 body { background: var(--bg); color: var(--ink); font-family: 'Outfit', sans-serif; min-height: 100vh; overflow-x: hidden; }
-
-/* Subtle grain texture */
 body::after { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9999; opacity: 0.4; }
-
 .app { position: relative; z-index: 1; }
 .screen { display: none; }
 .screen.active { display: flex; }
-
-/* ── ANIMATIONS ── */
 @keyframes fadeUp { from { opacity:0; transform:translateY(32px); } to { opacity:1; transform:translateY(0); } }
 @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
-@keyframes slideRight { from { opacity:0; transform:translateX(-24px); } to { opacity:1; transform:translateX(0); } }
 @keyframes scaleIn { from { opacity:0; transform:scale(0.94); } to { opacity:1; transform:scale(1); } }
-@keyframes shimmer { from { background-position: -200% center; } to { background-position: 200% center; } }
-@keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.04); } }
 @keyframes spin { to { transform:rotate(360deg); } }
-
 .anim-fadeup { animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) both; }
 .anim-fadeup-2 { animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both; }
 .anim-fadeup-3 { animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; }
 .anim-fadeup-4 { animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; }
 .anim-fadeup-5 { animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.4s both; }
-
-/* ── BUTTONS ── */
 .btn-primary { background: var(--blue); color: white; border: none; padding: 20px 64px; font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 600; letter-spacing: 0.03em; cursor: pointer; transition: all 0.25s cubic-bezier(0.16,1,0.3,1); position: relative; overflow: hidden; }
 .btn-primary::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent); opacity: 0; transition: opacity 0.25s; }
 .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 16px 48px rgba(30,58,138,0.35); }
 .btn-primary:hover::before { opacity: 1; }
-.btn-primary:active { transform: translateY(-1px); }
-
 .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--muted); padding: 12px 24px; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
 .btn-secondary:hover { border-color: var(--ink); color: var(--ink); }
-
-.btn-gold { background: var(--gold); color: white; border: none; padding: 12px 28px; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s; }
-.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(184,134,11,0.3); }
-
 .btn-enea { background: var(--enea); color: white; border: none; padding: 11px 32px; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s; opacity: 0.4; pointer-events: none; }
 .btn-enea.enabled { opacity: 1; pointer-events: all; }
 .btn-enea.enabled:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(109,40,217,0.35); }
-
 .btn-next-voc { background: var(--blue); color: white; border: none; padding: 11px 32px; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s; opacity: 0.4; pointer-events: none; }
 .btn-next-voc.enabled { opacity: 1; pointer-events: all; }
 .btn-next-voc.enabled:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,58,138,0.35); }
-
-/* ── INTRO ── */
 #screen-intro { min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; text-align: center; position: relative; background: linear-gradient(160deg, #f0f4ff 0%, #f7f5f0 50%, #faf8f3 100%); }
-#screen-intro::before { content: ''; position: absolute; top: -100px; right: -100px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(30,58,138,0.06) 0%, transparent 70%); pointer-events: none; }
-#screen-intro::after { content: ''; position: absolute; bottom: -80px; left: -80px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(109,40,217,0.05) 0%, transparent 70%); pointer-events: none; z-index: 0; }
-
 .intro-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 48px; justify-content: center; position: relative; z-index: 1; }
 .logo-badge { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; letter-spacing: 0.12em; color: var(--blue); background: var(--blue-light); border: 2px solid var(--blue); padding: 6px 16px; }
 .logo-divider { width: 1px; height: 28px; background: var(--border); }
 .logo-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: var(--ink2); letter-spacing: 0.02em; }
-
 .intro-eyebrow { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--blue2); margin-bottom: 20px; position: relative; z-index: 1; }
-
 .intro-title { font-family: 'Playfair Display', serif; font-size: clamp(52px, 9vw, 96px); font-weight: 900; line-height: 1.0; margin-bottom: 24px; color: var(--ink); position: relative; z-index: 1; }
-.intro-title span { color: var(--blue); position: relative; display: inline-block; }
-.intro-title span::after { display: none; }
-.screen.active .intro-title span::after { transform: scaleX(1); }
-
+.intro-title span { color: var(--blue); }
 .intro-sub { font-size: 17px; font-weight: 300; color: var(--muted); max-width: 480px; line-height: 1.7; margin-bottom: 48px; position: relative; z-index: 1; }
-
-.intro-stats { display: flex; gap: 40px; margin-bottom: 48px; justify-content: center; position: relative; z-index: 1; }
-.stat-item { text-align: center; }
-.stat-num { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 700; color: var(--blue); display: block; line-height: 1; margin-bottom: 4px; }
-.stat-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
-
 .intro-copyright { margin-top: 40px; font-size: 11px; color: var(--muted); opacity: 0.7; line-height: 1.6; position: relative; z-index: 1; }
-
-/* ── DATOS ── */
 #screen-datos { min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 64px 24px; background: var(--white); }
 .datos-wrap { width: 100%; max-width: 560px; }
 .step-eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue2); margin-bottom: 12px; }
 .section-title { font-family: 'Playfair Display', serif; font-size: clamp(28px, 5vw, 40px); font-weight: 700; line-height: 1.2; margin-bottom: 8px; color: var(--ink); }
 .section-sub { font-size: 14px; color: var(--muted); font-weight: 300; margin-bottom: 36px; line-height: 1.6; }
-
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
 .form-group { display: flex; flex-direction: column; gap: 6px; }
-.form-group.full { grid-column: 1/-1; }
 .form-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
-.form-input, .form-select { background: var(--bg); border: 2px solid var(--border); color: var(--ink); padding: 12px 14px; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 400; outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%; appearance: none; -webkit-appearance: none; }
-.form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; cursor: pointer; background-color: var(--bg); }
-.form-select option { background: white; color: var(--ink); }
-.form-input:focus, .form-select:focus { border-color: var(--blue2); box-shadow: 0 0 0 4px rgba(37,99,235,0.1); background: white; }
+.form-input { background: var(--bg); border: 2px solid var(--border); color: var(--ink); padding: 12px 14px; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 400; outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%; }
+.form-input:focus { border-color: var(--blue2); box-shadow: 0 0 0 4px rgba(37,99,235,0.1); background: white; }
 .form-input::placeholder { color: #aaa; }
 .datos-error { font-size: 12px; color: var(--danger); margin-bottom: 16px; display: none; background: #fef2f2; padding: 10px 14px; border-left: 3px solid var(--danger); }
-
-/* ── ELECCIÓN ── */
 #screen-eleccion { min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 64px 24px; background: var(--bg); text-align: center; }
 .eleccion-wrap { max-width: 700px; width: 100%; }
 .eleccion-saludo { font-family: 'Playfair Display', serif; font-size: clamp(32px, 5vw, 52px); font-weight: 700; line-height: 1.2; margin-bottom: 12px; color: var(--ink); }
 .eleccion-sub { font-size: 15px; color: var(--muted); font-weight: 300; margin-bottom: 48px; line-height: 1.7; max-width: 480px; margin-left: auto; margin-right: auto; }
-
 .herramientas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
 @media(max-width:560px){.herramientas-grid{grid-template-columns:1fr;}}
-
 .herramienta-card { background: var(--white); border: 2px solid var(--border); padding: 32px 28px; cursor: pointer; transition: all 0.3s cubic-bezier(0.16,1,0.3,1); text-align: left; position: relative; overflow: hidden; }
-.herramienta-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(30,58,138,0.04), transparent); opacity: 0; transition: opacity 0.3s; }
-.herramienta-card.enea::after { background: linear-gradient(135deg, rgba(109,40,217,0.04), transparent); }
 .herramienta-card:hover { border-color: var(--blue); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(30,58,138,0.12); }
-.herramienta-card:hover::after { opacity: 1; }
 .herramienta-card.enea:hover { border-color: var(--enea); box-shadow: 0 20px 60px rgba(109,40,217,0.12); }
-
 .hcard-accent { width: 40px; height: 4px; background: var(--blue); margin-bottom: 20px; transition: width 0.3s; }
 .herramienta-card:hover .hcard-accent { width: 60px; }
 .herramienta-card.enea .hcard-accent { background: var(--enea); }
-
 .hcard-icon { font-size: 32px; margin-bottom: 12px; display: block; }
 .hcard-tag { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--blue2); margin-bottom: 10px; display: block; }
 .herramienta-card.enea .hcard-tag { color: var(--enea); }
@@ -145,8 +82,6 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .herramienta-card.enea .hcard-cta { color: var(--enea); }
 .hcard-arrow { display: inline-block; transition: transform 0.2s; }
 .herramienta-card:hover .hcard-arrow { transform: translateX(4px); }
-
-/* ── QUIZ HEADER ── */
 .quiz-header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 12px rgba(0,0,0,0.06); }
 .quiz-logo { display: flex; align-items: center; gap: 10px; }
 .logo-badge-sm { font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: var(--blue); background: var(--blue-light); border: 1px solid rgba(30,58,138,0.2); padding: 3px 10px; }
@@ -158,19 +93,14 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--blue2)); transition: width 0.5s cubic-bezier(0.16,1,0.3,1); width: 0%; border-radius: 2px; }
 .progress-fill.enea-fill { background: linear-gradient(90deg, var(--enea), #8b5cf6); }
 .quiz-counter { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
-
-/* ── QUIZ VOCACIONAL ── */
 #screen-quiz { flex-direction: column; min-height: 100vh; background: var(--bg); }
 .quiz-body { max-width: 660px; margin: 0 auto; padding: 60px 24px 120px; width: 100%; }
 .question-block { display: none; animation: fadeUp 0.4s cubic-bezier(0.16,1,0.3,1) both; }
 .question-block.active { display: block; }
-
 .q-category { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue2); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
 .q-category::before { content: ''; display: inline-block; width: 20px; height: 2px; background: var(--blue2); }
-
 .q-text { font-family: 'Playfair Display', serif; font-size: clamp(22px, 4vw, 30px); font-weight: 600; line-height: 1.35; margin-bottom: 32px; color: var(--ink); }
 .options-grid { display: flex; flex-direction: column; gap: 10px; }
-
 .option-btn { background: var(--white); border: 2px solid var(--border); color: var(--ink); padding: 16px 20px; text-align: left; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 400; line-height: 1.5; transition: all 0.2s cubic-bezier(0.16,1,0.3,1); display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden; }
 .option-btn::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--blue); transform: scaleY(0); transition: transform 0.2s; }
 .option-letter { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); min-width: 18px; transition: color 0.2s; background: var(--bg); padding: 2px 6px; font-weight: 500; }
@@ -180,14 +110,10 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .option-btn.selected { border-color: var(--blue); background: #f0f4ff; transform: translateX(4px); }
 .option-btn.selected::before { transform: scaleY(1); }
 .option-btn.selected .option-letter { color: var(--blue); background: var(--blue-light); }
-
 .quiz-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.97); border-top: 1px solid var(--border); padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; z-index: 10; backdrop-filter: blur(12px); }
-
-/* ── QUIZ ENEAGRAMA ── */
 #screen-enea-quiz { flex-direction: column; min-height: 100vh; background: var(--bg); }
 .enea-section-info { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--enea); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
 .enea-section-info::before { content: ''; display: inline-block; width: 20px; height: 2px; background: var(--enea); }
-
 .enea-question-item { background: var(--white); border: 2px solid var(--border); padding: 22px; margin-bottom: 12px; animation: scaleIn 0.3s cubic-bezier(0.16,1,0.3,1) both; transition: border-color 0.2s; }
 .enea-question-item:hover { border-color: rgba(109,40,217,0.3); }
 .enea-question-text { font-size: 14px; font-weight: 400; color: var(--ink); margin-bottom: 16px; line-height: 1.6; }
@@ -198,57 +124,41 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .enea-scale-btn.selected { border-color: var(--enea); background: var(--enea-light); color: var(--enea); font-weight: 600; }
 .enea-scale-num { display: block; font-family: 'DM Mono', monospace; font-size: 14px; color: var(--enea); margin-bottom: 3px; font-weight: 500; }
 .enea-scale-btn:not(.selected) .enea-scale-num { color: var(--muted); }
-
-/* ── LOADING ── */
 #screen-loading { min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: var(--white); }
 .loader-ring { width: 52px; height: 52px; border: 3px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.9s linear infinite; }
 .loader-ring.enea-ring { border-top-color: var(--enea); }
 .loader-text { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
-
-/* ── RESULTADOS ── */
 #screen-result, #screen-enea-result { min-height: 100vh; flex-direction: column; padding: 0 0 80px; }
-
 .result-hero { background: var(--blue); padding: 72px 24px 56px; text-align: center; position: relative; overflow: hidden; }
 .result-hero::before { content: ''; position: absolute; top: -50%; left: -20%; width: 80%; height: 200%; background: radial-gradient(ellipse, rgba(255,255,255,0.08) 0%, transparent 60%); pointer-events: none; }
-.result-hero::after { content: ''; position: absolute; bottom: -30px; right: -30px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%); }
-
 .enea-result-hero { background: linear-gradient(135deg, var(--enea), #4c1d95); padding: 72px 24px 56px; text-align: center; position: relative; overflow: hidden; }
 .enea-result-hero::before { content: ''; position: absolute; top: -50%; left: -20%; width: 80%; height: 200%; background: radial-gradient(ellipse, rgba(255,255,255,0.08) 0%, transparent 60%); pointer-events: none; }
-
-.result-badge { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 20px; animation: fadeUp 0.5s both; }
-.result-title { font-family: 'Playfair Display', serif; font-size: clamp(36px, 6vw, 64px); font-weight: 900; line-height: 1.1; margin-bottom: 16px; color: white; animation: fadeUp 0.5s 0.1s both; }
-.result-subtitle { font-size: 16px; color: rgba(255,255,255,0.8); font-weight: 300; max-width: 500px; margin: 0 auto; line-height: 1.6; animation: fadeUp 0.5s 0.2s both; }
-
-.enea-result-emoji { font-size: 64px; margin-bottom: 16px; display: block; animation: scaleIn 0.5s both; }
+.result-badge, .enea-result-badge { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 20px; }
+.result-title { font-family: 'Playfair Display', serif; font-size: clamp(36px, 6vw, 64px); font-weight: 900; line-height: 1.1; margin-bottom: 16px; color: white; }
+.result-subtitle { font-size: 16px; color: rgba(255,255,255,0.8); font-weight: 300; max-width: 500px; margin: 0 auto; line-height: 1.6; }
+.enea-result-emoji { font-size: 64px; margin-bottom: 16px; display: block; }
 .enea-result-tipo { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 8px; }
 .enea-result-name { font-family: 'Playfair Display', serif; font-size: clamp(36px, 6vw, 64px); font-weight: 900; line-height: 1.1; margin-bottom: 12px; color: white; }
 .enea-result-sub { font-size: 15px; color: rgba(255,255,255,0.8); font-weight: 300; max-width: 500px; margin: 0 auto; line-height: 1.6; }
-
 .result-body, .enea-body { max-width: 760px; margin: 0 auto; padding: 48px 24px 0; }
-.result-section { margin-bottom: 40px; animation: fadeUp 0.5s both; }
-.result-section:nth-child(2){animation-delay:0.1s;} .result-section:nth-child(3){animation-delay:0.15s;} .result-section:nth-child(4){animation-delay:0.2s;} .result-section:nth-child(5){animation-delay:0.25s;}
-
+.result-section { margin-bottom: 40px; }
 .section-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--blue-light); display: flex; align-items: center; gap: 8px; }
 .section-label::before { content: ''; display: inline-block; width: 16px; height: 2px; background: var(--blue); }
 .section-label.enea-label { color: var(--enea); border-bottom-color: var(--enea-light); }
 .section-label.enea-label::before { background: var(--enea); }
-
 .result-card { background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--blue); padding: 28px; line-height: 1.8; font-size: 15px; font-weight: 300; color: var(--ink2); box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
 .result-card p { margin-bottom: 14px; } .result-card p:last-child { margin-bottom: 0; }
-
 .areas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
 .area-chip { background: var(--white); border: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; gap: 10px; transition: all 0.2s; }
 .area-chip:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(30,58,138,0.1); }
 .area-dot { width: 8px; height: 8px; background: var(--blue); border-radius: 50%; flex-shrink: 0; }
 .area-name { font-size: 13px; color: var(--ink); font-weight: 400; }
-
 .strengths-list, .challenges-list { display: flex; flex-direction: column; gap: 10px; }
 .strength-item, .challenge-item { background: var(--white); border: 1px solid var(--border); padding: 14px 20px; font-size: 14px; font-weight: 300; color: var(--ink2); display: flex; gap: 14px; align-items: flex-start; transition: all 0.2s; }
 .strength-item:hover { border-color: var(--success); transform: translateX(4px); }
 .challenge-item:hover { border-color: var(--gold); transform: translateX(4px); }
 .strength-icon { color: var(--success); font-size: 14px; flex-shrink: 0; margin-top: 2px; }
 .challenge-icon { color: var(--gold); font-size: 14px; flex-shrink: 0; margin-top: 2px; }
-
 .scores-grid { display: flex; flex-direction: column; gap: 10px; }
 .score-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--white); border: 1px solid var(--border); transition: border-color 0.2s; }
 .score-row:hover { border-color: var(--enea); }
@@ -256,15 +166,11 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .score-bar-wrap { flex: 1; background: var(--bg); height: 6px; overflow: hidden; border-radius: 3px; }
 .score-bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s cubic-bezier(0.16,1,0.3,1); }
 .score-val { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); width: 32px; text-align: right; flex-shrink: 0; }
-
 .result-brand-footer { display: flex; align-items: center; gap: 12px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
 .result-brand-name { font-size: 12px; font-weight: 300; color: var(--muted); }
-
 .btn-pdf { background: transparent; border: 2px solid var(--blue); color: var(--blue); padding: 11px 26px; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s; display: inline-block; }
 .btn-pdf:hover { background: var(--blue); color: white; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,58,138,0.2); }
-
 .error-box { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid var(--danger); padding: 20px 24px; color: var(--danger); font-size: 14px; line-height: 1.6; }
-
 @media print {
   body { background: white !important; color: #111 !important; }
   .screen { display: none !important; }
@@ -303,7 +209,6 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   <div class="intro-eyebrow anim-fadeup-2">Herramientas de desarrollo personal</div>
   <h1 class="intro-title anim-fadeup-3">¿Qué? ¿Quién? <span>Vos.</span></h1>
   <p class="intro-sub anim-fadeup-4">Dos herramientas para entenderte mejor y orientar tu desarrollo profesional.</p>
-
   <button class="btn-primary anim-fadeup-5" onclick="goTo('screen-datos')">Comenzar →</button>
   <div class="intro-copyright anim-fadeup-5">
     Herramienta desarrollada por Espacio BrOD - Brechas y Oportunidades Digitales.<br>
@@ -346,7 +251,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
         <span class="hcard-icon">🧭</span>
         <span class="hcard-tag">Orientación laboral</span>
         <div class="hcard-title">Perfil Vocacional</div>
-        <div class="hcard-desc">Para quienes buscan orientación sobre qué carreras, trabajos o actividades se adaptan mejor a su forma de ser, sus intereses y sus fortalezas naturales.</div>
+        <div class="hcard-desc">Para quienes buscan orientación sobre qué carreras, trabajos o actividades se adaptan mejor a su forma de ser.</div>
         <div class="hcard-cta">Comenzar <span class="hcard-arrow">→</span> 24 preguntas</div>
       </div>
       <div class="herramienta-card enea" onclick="goTo('screen-intro-enea')">
@@ -354,7 +259,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
         <span class="hcard-icon">🔮</span>
         <span class="hcard-tag">Autoconocimiento</span>
         <div class="hcard-title">Eneagrama</div>
-        <div class="hcard-desc">Para quienes quieren entender su personalidad en profundidad y cómo impacta en sus relaciones, decisiones y desarrollo personal y profesional.</div>
+        <div class="hcard-desc">Para quienes quieren entender su personalidad en profundidad y cómo impacta en sus decisiones y desarrollo.</div>
         <div class="hcard-cta">Comenzar <span class="hcard-arrow">→</span> 40 preguntas</div>
       </div>
     </div>
@@ -371,15 +276,15 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:32px;" class="anim-fadeup-3">
       <div style="background:var(--white);border:1px solid var(--border);border-left:4px solid var(--blue);padding:20px 24px;">
         <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--blue2);margin-bottom:8px;">El modelo Holland / RIASEC</div>
-        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">Este test está basado en el modelo de orientación vocacional de John Holland, uno de los más utilizados a nivel mundial. Identifica seis dimensiones de intereses y fortalezas laborales: <strong>Realista, Investigador, Artístico, Social, Emprendedor y Convencional</strong>.</p>
+        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">Basado en el modelo de John Holland, uno de los más utilizados a nivel mundial. Identifica seis dimensiones: <strong>Realista, Investigador, Artístico, Social, Emprendedor y Convencional</strong>.</p>
       </div>
       <div style="background:var(--white);border:1px solid var(--border);border-left:4px solid var(--blue);padding:20px 24px;">
         <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--blue2);margin-bottom:8px;">Cómo responder</div>
-        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">No hay respuestas correctas ni incorrectas. En cada pregunta elegí la opción que mejor refleje tu forma natural de ser, lo que genuinamente preferís o te genera más entusiasmo. <strong>Respondé con honestidad, sin pensar en lo que "debería" ser.</strong></p>
+        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">No hay respuestas correctas ni incorrectas. Elegí la opción que mejor refleje tu forma natural de ser. <strong>Respondé con honestidad.</strong></p>
       </div>
       <div style="background:var(--white);border:1px solid var(--border);border-left:4px solid var(--blue);padding:20px 24px;">
         <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--blue2);margin-bottom:8px;">Qué vas a obtener</div>
-        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">Al finalizar las 24 preguntas, recibirás una descripción personalizada con tus áreas vocacionales afines, fortalezas laborales y desafíos de crecimiento.</p>
+        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">Recibirás una descripción personalizada con tus áreas vocacionales afines, fortalezas laborales y desafíos de crecimiento.</p>
       </div>
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;" class="anim-fadeup-4">
@@ -398,15 +303,15 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:32px;" class="anim-fadeup-3">
       <div style="background:var(--white);border:1px solid var(--border);border-left:4px solid var(--enea);padding:20px 24px;">
         <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--enea);margin-bottom:8px;">El modelo Eneagrama</div>
-        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">El eneagrama es una herramienta de autoconocimiento que describe <strong>9 tipos de personalidad</strong>, cada uno con motivaciones profundas, miedos centrales y formas características de relacionarse con el mundo. No clasifica conductas superficiales sino estructuras internas.</p>
+        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">El eneagrama describe <strong>9 tipos de personalidad</strong>, cada uno con motivaciones profundas, miedos centrales y formas características de relacionarse con el mundo.</p>
       </div>
       <div style="background:var(--white);border:1px solid var(--border);border-left:4px solid var(--enea);padding:20px 24px;">
         <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--enea);margin-bottom:8px;">Cómo responder</div>
-        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">Vas a ver 40 afirmaciones divididas en 3 bloques. Para cada una, indicá <strong>del 1 al 5</strong> qué tan identificado/a te sentís: 1 = "Nada que ver conmigo" y 5 = "Muy yo". Respondé según cómo sos en general, no en un momento puntual.</p>
+        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">40 afirmaciones en 3 bloques. Indicá <strong>del 1 al 5</strong> qué tan identificado/a te sentís: 1 = "Nada que ver conmigo" y 5 = "Muy yo".</p>
       </div>
       <div style="background:var(--white);border:1px solid var(--border);border-left:4px solid var(--enea);padding:20px 24px;">
         <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--enea);margin-bottom:8px;">Qué vas a obtener</div>
-        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">Al finalizar, recibirás un análisis profundo con tu tipo principal, orientación vocacional, fortalezas y áreas de crecimiento personalizadas.</p>
+        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">Un análisis profundo con tu tipo principal, orientación vocacional, fortalezas y áreas de crecimiento personalizadas.</p>
       </div>
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;" class="anim-fadeup-4">
@@ -421,27 +326,27 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   <div style="width:100%;max-width:620px;">
     <div class="step-eyebrow anim-fadeup">— Perfil Vocacional · Tu momento actual</div>
     <h2 class="section-title anim-fadeup-2">¿En qué momento<br>estás hoy?</h2>
-    <p class="section-sub anim-fadeup-3">Elegí la opción que mejor describe tu situación. Esto nos ayuda a personalizar mejor tu resultado.</p>
+    <p class="section-sub anim-fadeup-3">Elegí la opción que mejor describe tu situación.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;" class="anim-fadeup-3">
-      <div onclick="seleccionarContexto('voc', 'definiendo', this)" id="ctx-voc-definiendo" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;border-radius:0;">
-        <span class="context-card-icon">🌱</span>
+      <div onclick="seleccionarContexto('voc','definiendo',this)" id="ctx-voc-definiendo" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
+        <div style="font-size:24px;margin-bottom:8px;">🌱</div>
         <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Definiendo mi camino</div>
         <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Estoy en una etapa de exploración y busco saber qué dirección tomar por primera vez.</div>
       </div>
-      <div onclick="seleccionarContexto('voc', 'cambio', this)" id="ctx-voc-cambio" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
-        <span class="context-card-icon">🔄</span>
+      <div onclick="seleccionarContexto('voc','cambio',this)" id="ctx-voc-cambio" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
+        <div style="font-size:24px;margin-bottom:8px;">🔄</div>
         <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Quiero cambiar de trabajo</div>
         <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Ya tengo experiencia laboral pero siento que es momento de explorar algo diferente.</div>
       </div>
-      <div onclick="seleccionarContexto('voc', 'horizontes', this)" id="ctx-voc-horizontes" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
-        <span class="context-card-icon">🚀</span>
+      <div onclick="seleccionarContexto('voc','horizontes',this)" id="ctx-voc-horizontes" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
+        <div style="font-size:24px;margin-bottom:8px;">🚀</div>
         <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Busco nuevos horizontes</div>
-        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Quiero sumar nuevas oportunidades, un emprendimiento o actividades sin dejar lo que tengo.</div>
+        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Quiero sumar nuevas oportunidades sin dejar lo que tengo.</div>
       </div>
-      <div onclick="seleccionarContexto('voc', 'regreso', this)" id="ctx-voc-regreso" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
-        <span class="context-card-icon">🔁</span>
+      <div onclick="seleccionarContexto('voc','regreso',this)" id="ctx-voc-regreso" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
+        <div style="font-size:24px;margin-bottom:8px;">🔁</div>
         <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Volviendo al mercado</div>
-        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Estuve un tiempo fuera del mercado laboral y quiero reinsertarme o reorientarme.</div>
+        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Estuve un tiempo fuera del mercado laboral y quiero reinsertarme.</div>
       </div>
     </div>
     <div id="contexto-voc-error" style="display:none;font-size:12px;color:var(--danger);background:#fef2f2;padding:10px 14px;border-left:3px solid var(--danger);margin-bottom:16px;">Por favor elegí una opción antes de continuar.</div>
@@ -457,27 +362,27 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   <div style="width:100%;max-width:620px;">
     <div class="step-eyebrow anim-fadeup" style="color:var(--enea);">— Eneagrama · Tu momento actual</div>
     <h2 class="section-title anim-fadeup-2">¿En qué momento<br>estás hoy?</h2>
-    <p class="section-sub anim-fadeup-3">Elegí la opción que mejor describe tu situación. Esto nos ayuda a personalizar mejor tu resultado.</p>
+    <p class="section-sub anim-fadeup-3">Elegí la opción que mejor describe tu situación.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;" class="anim-fadeup-3">
-      <div onclick="seleccionarContexto('enea', 'definiendo', this)" id="ctx-enea-definiendo" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
-        <span class="context-card-icon">🌱</span>
+      <div onclick="seleccionarContexto('enea','definiendo',this)" id="ctx-enea-definiendo" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
+        <div style="font-size:24px;margin-bottom:8px;">🌱</div>
         <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Definiendo mi camino</div>
-        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Estoy en una etapa de exploración y busco saber qué dirección tomar por primera vez.</div>
+        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Estoy en una etapa de exploración.</div>
       </div>
-      <div onclick="seleccionarContexto('enea', 'cambio', this)" id="ctx-enea-cambio" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
-        <span class="context-card-icon">🔄</span>
+      <div onclick="seleccionarContexto('enea','cambio',this)" id="ctx-enea-cambio" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
+        <div style="font-size:24px;margin-bottom:8px;">🔄</div>
         <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Quiero cambiar de trabajo</div>
-        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Ya tengo experiencia laboral pero siento que es momento de explorar algo diferente.</div>
+        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Quiero explorar algo diferente.</div>
       </div>
-      <div onclick="seleccionarContexto('enea', 'horizontes', this)" id="ctx-enea-horizontes" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
-        <span class="context-card-icon">🚀</span>
+      <div onclick="seleccionarContexto('enea','horizontes',this)" id="ctx-enea-horizontes" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
+        <div style="font-size:24px;margin-bottom:8px;">🚀</div>
         <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Busco nuevos horizontes</div>
-        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Quiero sumar nuevas oportunidades, un emprendimiento o actividades sin dejar lo que tengo.</div>
+        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Quiero sumar sin dejar lo actual.</div>
       </div>
-      <div onclick="seleccionarContexto('enea', 'regreso', this)" id="ctx-enea-regreso" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
-        <span class="context-card-icon">🔁</span>
+      <div onclick="seleccionarContexto('enea','regreso',this)" id="ctx-enea-regreso" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
+        <div style="font-size:24px;margin-bottom:8px;">🔁</div>
         <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Volviendo al mercado</div>
-        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Estuve un tiempo fuera del mercado laboral y quiero reinsertarme o reorientarme.</div>
+        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Quiero reinsertarme o reorientarme.</div>
       </div>
     </div>
     <div id="contexto-enea-error" style="display:none;font-size:12px;color:var(--danger);background:#fef2f2;padding:10px 14px;border-left:3px solid var(--danger);margin-bottom:16px;">Por favor elegí una opción antes de continuar.</div>
@@ -513,7 +418,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
       <div class="progress-label"><span>Progreso</span><span id="enea-prog-pct">0%</span></div>
       <div class="progress-bar"><div class="progress-fill enea-fill" id="enea-progress-fill"></div></div>
     </div>
-    <div class="quiz-counter" id="enea-counter">Sección 1 / 9</div>
+    <div class="quiz-counter" id="enea-counter">Bloque 1 / 3</div>
   </div>
   <div class="quiz-body" id="enea-body"></div>
   <div class="quiz-nav">
@@ -540,7 +445,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     </div>
     <div style="display:flex;flex-direction:column;gap:12px;align-items:center;" class="anim-fadeup-4">
       <button class="btn-primary" style="width:100%;" onclick="guardarEmailYMostrar()">Suscribirme y ver mi resultado →</button>
-      
+      <button class="btn-secondary" onclick="mostrarResultadoFinal()" style="font-size:12px;">Ver resultado sin suscribirme</button>
     </div>
   </div>
 </div>
@@ -617,13 +522,18 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   </div>
 </div>
 
-<!-- PDF -->
 <div id="pdf-content" style="display:none;"></div>
 </div>
 
 <script>
-function goTo(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+// ── NAVEGACIÓN ──
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
 
+// ── DATOS USUARIO ──
 let userData={};
 function validarDatos(){
   const n=document.getElementById('f-nombre').value.trim();
@@ -636,79 +546,150 @@ function validarDatos(){
   goTo('screen-eleccion');
 }
 
-// Pantalla email al final
-let _pendingResult = null;
-let _pendingTipo = null;
+// ── RESULTADO PENDIENTE ──
+let _pendingResult=null;
+let _pendingTipo=null;
 
-function mostrarEmailAntes(result, tipo) {
-  _pendingResult = result;
-  _pendingTipo = tipo;
+function mostrarEmailAntes(result, tipo){
+  _pendingResult=result;
+  _pendingTipo=tipo;
   goTo('screen-email');
 }
 
-function guardarEmailYMostrar() {
-  const em = document.getElementById('f-email').value.trim();
-  if(!em) {
-    document.getElementById('email-error').style.display='block';
+function guardarEmailYMostrar(){
+  const em=document.getElementById('f-email').value.trim();
+  if(!em){document.getElementById('email-error').style.display='block';return;}
+  document.getElementById('email-error').style.display='none';
+  userData.email=em;
+  mostrarResultadoFinal();
+}
+
+// ── FIX PRINCIPAL: null-safety en todo el render ──
+function mostrarResultadoFinal(){
+  if(!_pendingResult||!_pendingTipo){
+    goTo('screen-intro');
     return;
   }
-  document.getElementById('email-error').style.display='none';
-  userData.email = em;
-  mostrarResultadoFinal();
-}
 
-function saltearEmail() {
-  mostrarResultadoFinal();
-}
-
-function mostrarResultadoFinal() {
-  if(_pendingTipo === 'vocacional') {
-    const r = _pendingResult;
+  if(_pendingTipo==='vocacional'){
+    const r=_pendingResult;
+    if(!r){goTo('screen-intro');return;}
     goTo('screen-result');
-    document.getElementById('result-title').textContent=r.titulo||'—';
+    document.getElementById('result-title').textContent=r.titulo||'Tu perfil';
     document.getElementById('result-subtitle').textContent=r.subtitulo||'';
-    document.getElementById('result-desc').innerHTML=(r.descripcion||'').split('\n\n').map(p=>`<p>${p}</p>`).join('');
-    if(r.area_principal){document.getElementById('result-area-nombre').textContent=r.area_principal;document.getElementById('result-area-desc').textContent=r.area_principal_desc||'';}
-    document.getElementById('result-areas').innerHTML=(r.areas||[]).map(a=>`<div class="area-chip"><div class="area-dot"></div><span class="area-name">${a}</span></div>`).join('');
-    document.getElementById('result-strengths').innerHTML=(r.fortalezas||[]).map(f=>`<div class="strength-item"><span class="strength-icon">✦</span><span>${f}</span></div>`).join('');
-    document.getElementById('result-challenges').innerHTML=(r.desafios||[]).map(d=>`<div class="challenge-item"><span class="challenge-icon">◇</span><span>${d}</span></div>`).join('');
+    document.getElementById('result-desc').innerHTML=((r.descripcion||'').split('\n\n').map(p=>`<p>${p}</p>`).join(''))||'—';
+    if(r.area_principal){
+      document.getElementById('result-area-nombre').textContent=r.area_principal;
+      document.getElementById('result-area-desc').textContent=r.area_principal_desc||'';
+    }
+    document.getElementById('result-areas').innerHTML=(Array.isArray(r.areas)?r.areas:[]).map(a=>`<div class="area-chip"><div class="area-dot"></div><span class="area-name">${a}</span></div>`).join('');
+    document.getElementById('result-strengths').innerHTML=(Array.isArray(r.fortalezas)?r.fortalezas:[]).map(f=>`<div class="strength-item"><span class="strength-icon">✦</span><span>${f}</span></div>`).join('');
+    document.getElementById('result-challenges').innerHTML=(Array.isArray(r.desafios)?r.desafios:[]).map(d=>`<div class="challenge-item"><span class="challenge-icon">◇</span><span>${d}</span></div>`).join('');
+    // RIASEC
     const riasecEl=document.getElementById('result-riasec');
     if(riasecEl&&r._riasec){
       const sortedR=Object.entries(r._riasec).sort((a,b)=>b[1]-a[1]);
       const maxR=Math.max(...Object.values(r._riasec));
-      riasecEl.innerHTML=sortedR.map(([k,v])=>`<div class="score-row"><div class="score-label">${RIASEC_LABELS[k].name}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${maxR>0?(v/maxR)*100:0}%;background:${v===maxR?'var(--blue)':'#93c5fd'}"></div></div><div class="score-val">${v}/${r._total}</div></div>`).join('');
+      riasecEl.innerHTML=sortedR.map(([k,v])=>`<div class="score-row"><div class="score-label">${(RIASEC_LABELS[k]||{name:k}).name}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${maxR>0?(v/maxR)*100:0}%;background:${v===maxR?'var(--blue)':'#93c5fd'}"></div></div><div class="score-val">${v}/${r._total||0}</div></div>`).join('');
     }
-    // Nuevas secciones LinkedIn/CV
-    if(document.getElementById('result-titular')) document.getElementById('result-titular').textContent = r.titular_linkedin||'—';
-    if(document.getElementById('result-estilo')) document.getElementById('result-estilo').textContent = r.estilo_trabajo||'—';
-    if(document.getElementById('result-competencias')) document.getElementById('result-competencias').innerHTML = (r.competencias_linkedin||[]).map(c=>`<div class="area-chip"><div class="area-dot" style="background:var(--blue2)"></div><span class="area-name">${c}</span></div>`).join('');
-    if(document.getElementById('result-entornos')) document.getElementById('result-entornos').textContent = r.entornos||'—';
+    document.getElementById('result-titular').textContent=r.titular_linkedin||'—';
+    document.getElementById('result-estilo').textContent=r.estilo_trabajo||'—';
+    document.getElementById('result-competencias').innerHTML=(Array.isArray(r.competencias_linkedin)?r.competencias_linkedin:[]).map(c=>`<div class="area-chip"><div class="area-dot" style="background:var(--blue2)"></div><span class="area-name">${c}</span></div>`).join('');
+    document.getElementById('result-entornos').textContent=r.entornos||'—';
+    // Guardar lead
     fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guardar:{...userData,herramienta:'Perfil Vocacional',contexto:CONTEXTO_LABELS[contextoVoc]||'',perfil:r.titulo||'Sin titulo'}})}).catch(()=>{});
+
   } else {
-    const {r,top,sorted,topIdx,scores} = _pendingResult;
+    // ── ENEAGRAMA ──
+    const pending=_pendingResult;
+    if(!pending||!pending.r||!pending.top){goTo('screen-intro');return;}
+    const {r,top,sorted,topIdx,scores}=pending;
     goTo('screen-enea-result');
-    document.getElementById('enea-emoji').textContent=top.emoji;
-    document.getElementById('enea-result-name').textContent=top.name;
-    document.getElementById('enea-result-name').style.color='white';
-    document.getElementById('enea-result-sub').textContent=top.desc;
-    document.getElementById('enea-result-desc').innerHTML=(r.analisis||'').split('\n\n').map(p=>`<p>${p}</p>`).join('');
-    if(r.area_principal){document.getElementById('enea-area-nombre').textContent=r.area_principal;document.getElementById('enea-area-desc').textContent=r.area_principal_desc||'';}
-    document.getElementById('enea-result-areas').innerHTML=(r.areas||[]).map(a=>`<div class="area-chip"><div class="area-dot" style="background:${top.color}"></div><span class="area-name">${a}</span></div>`).join('');
-    document.getElementById('enea-result-strengths').innerHTML=(r.fortalezas||[]).map(f=>`<div class="strength-item"><span class="strength-icon">✦</span><span>${f}</span></div>`).join('');
-    document.getElementById('enea-result-challenges').innerHTML=(r.desafios||[]).map(d=>`<div class="challenge-item"><span class="challenge-icon">◇</span><span>${d}</span></div>`).join('');
-    // Nuevas secciones LinkedIn/CV
-    if(document.getElementById('enea-titular')) document.getElementById('enea-titular').textContent = r.titular_linkedin||'—';
-    if(document.getElementById('enea-estilo')) document.getElementById('enea-estilo').textContent = r.estilo_trabajo||'—';
-    if(document.getElementById('enea-competencias')) document.getElementById('enea-competencias').innerHTML = (r.competencias_linkedin||[]).map(c=>`<div class="area-chip"><div class="area-dot" style="background:var(--enea)"></div><span class="area-name">${c}</span></div>`).join('');
-    if(document.getElementById('enea-entornos')) document.getElementById('enea-entornos').textContent = r.entornos||'—';
+    document.getElementById('enea-emoji').textContent=top.emoji||'🔮';
+    document.getElementById('enea-result-name').textContent=top.name||'—';
+    document.getElementById('enea-result-sub').textContent=top.desc||'';
+    document.getElementById('enea-result-desc').innerHTML=((r.analisis||'').split('\n\n').map(p=>`<p>${p}</p>`).join(''))||'—';
+    if(r.area_principal){
+      document.getElementById('enea-area-nombre').textContent=r.area_principal;
+      document.getElementById('enea-area-desc').textContent=r.area_principal_desc||'';
+    }
+    document.getElementById('enea-result-areas').innerHTML=(Array.isArray(r.areas)?r.areas:[]).map(a=>`<div class="area-chip"><div class="area-dot" style="background:${top.color||'var(--enea)'}"></div><span class="area-name">${a}</span></div>`).join('');
+    document.getElementById('enea-result-strengths').innerHTML=(Array.isArray(r.fortalezas)?r.fortalezas:[]).map(f=>`<div class="strength-item"><span class="strength-icon">✦</span><span>${f}</span></div>`).join('');
+    document.getElementById('enea-result-challenges').innerHTML=(Array.isArray(r.desafios)?r.desafios:[]).map(d=>`<div class="challenge-item"><span class="challenge-icon">◇</span><span>${d}</span></div>`).join('');
+    document.getElementById('enea-titular').textContent=r.titular_linkedin||'—';
+    document.getElementById('enea-estilo').textContent=r.estilo_trabajo||'—';
+    document.getElementById('enea-competencias').innerHTML=(Array.isArray(r.competencias_linkedin)?r.competencias_linkedin:[]).map(c=>`<div class="area-chip"><div class="area-dot" style="background:var(--enea)"></div><span class="area-name">${c}</span></div>`).join('');
+    document.getElementById('enea-entornos').textContent=r.entornos||'—';
+    // Scores
+    if(Array.isArray(sorted)){
+      document.getElementById('enea-scores').innerHTML=sorted.map(({i,s})=>{
+        const p=PROFILES[i];
+        if(!p)return '';
+        return `<div class="score-row"><div class="score-label">${p.emoji} ${p.name}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${(s/25)*100}%;background:${i===topIdx?p.color:'#e5e7eb'}"></div></div><div class="score-val">${s}/25</div></div>`;
+      }).join('');
+    }
     fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guardar:{...userData,herramienta:'Eneagrama',contexto:CONTEXTO_LABELS[contextoEnea]||'',perfil:top.name}})}).catch(()=>{});
-    document.getElementById('enea-scores').innerHTML=sorted.map(({i,s})=>`<div class="score-row"><div class="score-label">${PROFILES[i].emoji} ${PROFILES[i].name}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${(s/25)*100}%;background:${i===topIdx?PROFILES[i].color:'#e5e7eb'}"></div></div><div class="score-val">${s}/25</div></div>`).join('');
   }
 }
 
-// ── DIMENSIONES RIASEC ──
-// R=Realista, I=Investigador, A=Artístico, S=Social, E=Emprendedor, C=Convencional
-// Cada pregunta tiene 4 opciones mapeadas a dimensiones: [opt0, opt1, opt2, opt3]
+// ── HELPER: parsear JSON de forma más robusta ──
+function parseAPIJson(text){
+  // Remover markdown
+  let cleaned=text.replace(/```json\s*/gi,'').replace(/```\s*/g,'').trim();
+  // Buscar primer { y último }
+  const start=cleaned.indexOf('{');
+  const end=cleaned.lastIndexOf('}');
+  if(start===-1||end===-1||start>=end) throw new Error('No se encontró JSON válido en la respuesta');
+  return JSON.parse(cleaned.slice(start,end+1));
+}
+
+// ── RIASEC ──
+const RIASEC_LABELS={
+  R:{name:"Realista",desc:"Orientado/a a lo práctico, manual y concreto"},
+  I:{name:"Investigador",desc:"Analítico/a, curioso/a y orientado/a al conocimiento"},
+  A:{name:"Artístico",desc:"Creativo/a, expresivo/a y original"},
+  S:{name:"Social",desc:"Empático/a, colaborativo/a y orientado/a a las personas"},
+  E:{name:"Emprendedor",desc:"Líder, ambicioso/a y persuasivo/a"},
+  C:{name:"Convencional",desc:"Organizado/a, metódico/a y estructurado/a"}
+};
+
+function calcRIASEC(answers){
+  const scores={R:0,I:0,A:0,S:0,E:0,C:0};
+  answers.forEach((ans,i)=>{if(ans!==null&&VQUESTIONS[i]){const dim=VQUESTIONS[i].dims[ans];if(dim)scores[dim]=(scores[dim]||0)+1;}});
+  return scores;
+}
+
+const LETTERS=['A','B','C','D'];
+let contextoVoc=null,contextoEnea=null;
+const CONTEXTO_LABELS={
+  definiendo:"Definiendo mi camino por primera vez",
+  cambio:"Buscando cambiar de trabajo o área",
+  horizontes:"Buscando nuevos horizontes sin dejar lo actual",
+  regreso:"Volviendo al mercado laboral"
+};
+
+function seleccionarContexto(tipo,valor,el){
+  const color=tipo==='voc'?'#1e3a8a':'#6d28d9';
+  const bgColor=tipo==='voc'?'#dbeafe':'#ede9fe';
+  ['definiendo','cambio','horizontes','regreso'].forEach(v=>{
+    const card=document.getElementById(`ctx-${tipo}-${v}`);
+    if(card){card.style.border='2px solid #e5e7eb';card.style.background='white';}
+  });
+  el.style.border=`2px solid ${color}`;
+  el.style.background=bgColor;
+  if(tipo==='voc')contextoVoc=valor;
+  else contextoEnea=valor;
+  document.getElementById(`contexto-${tipo}-error`).style.display='none';
+}
+
+function confirmarContexto(tipo){
+  const val=tipo==='voc'?contextoVoc:contextoEnea;
+  if(!val){document.getElementById(`contexto-${tipo}-error`).style.display='block';return;}
+  if(tipo==='voc')startVocacional();
+  else startEneagrama();
+}
+
+// ── QUIZ VOCACIONAL ──
 const VQUESTIONS=[
   {cat:"Actividades prácticas",text:"¿Qué preferís hacer en tu tiempo libre?",opts:["Arreglar o construir cosas con las manos","Leer o estudiar sobre temas que me interesan","Organizar eventos o salidas con amigos","Crear algo artístico o expresivo"],dims:["R","I","S","A"]},
   {cat:"Entorno de trabajo",text:"¿En qué tipo de entorno te sentís más cómodo/a trabajando?",opts:["Al aire libre o en espacios físicos activos","En un laboratorio o lugar de experimentación","En una oficina con personas y reuniones","En un estudio creativo o lugar con libertad visual"],dims:["R","I","S","A"]},
@@ -736,56 +717,7 @@ const VQUESTIONS=[
   {cat:"Entorno laboral ideal",text:"¿Cuál sería tu entorno laboral ideal?",opts:["Una empresa grande con procesos claros","Un centro de investigación o universidad","Una organización con fuerte misión social","Una startup, agencia creativa o emprendimiento propio"],dims:["C","I","S","E"]},
 ];
 
-const RIASEC_LABELS={
-  R:{name:"Realista",desc:"Orientado/a a lo práctico, manual y concreto"},
-  I:{name:"Investigador",desc:"Analítico/a, curioso/a y orientado/a al conocimiento"},
-  A:{name:"Artístico",desc:"Creativo/a, expresivo/a y original"},
-  S:{name:"Social",desc:"Empático/a, colaborativo/a y orientado/a a las personas"},
-  E:{name:"Emprendedor",desc:"Líder, ambicioso/a y persuasivo/a"},
-  C:{name:"Convencional",desc:"Organizado/a, metódico/a y estructurado/a"}
-};
-
-function calcRIASEC(answers){
-  const scores={R:0,I:0,A:0,S:0,E:0,C:0};
-  answers.forEach((ans,i)=>{if(ans!==null){const dim=VQUESTIONS[i].dims[ans];scores[dim]=(scores[dim]||0)+1;}});
-  return scores;
-}
-
-const LETTERS=['A','B','C','D'];
-// Contexto vital
-let contextoVoc = null;
-let contextoEnea = null;
-
-const CONTEXTO_LABELS = {
-  definiendo: "Definiendo mi camino por primera vez",
-  cambio: "Buscando cambiar de trabajo o área",
-  horizontes: "Buscando nuevos horizontes sin dejar lo actual",
-  regreso: "Volviendo al mercado laboral"
-};
-
-function seleccionarContexto(tipo, valor, el) {
-  const color = tipo === 'voc' ? '#1e3a8a' : '#6d28d9';
-  const bgColor = tipo === 'voc' ? '#dbeafe' : '#ede9fe';
-  ['definiendo','cambio','horizontes','regreso'].forEach(v => {
-    const card = document.getElementById(`ctx-${tipo}-${v}`);
-    if(card) { card.style.border = '2px solid #e5e7eb'; card.style.background = 'white'; }
-  });
-  el.style.border = `2px solid ${color}`;
-  el.style.background = bgColor;
-  if(tipo === 'voc') contextoVoc = valor;
-  else contextoEnea = valor;
-  document.getElementById(`contexto-${tipo}-error`).style.display = 'none';
-}
-
-function confirmarContexto(tipo) {
-  const val = tipo === 'voc' ? contextoVoc : contextoEnea;
-  if(!val) { document.getElementById(`contexto-${tipo}-error`).style.display = 'block'; return; }
-  if(tipo === 'voc') iniciarVocacional();
-  else iniciarEneagrama();
-}
-
-function iniciarVocacional(){startVocacional();}
-function iniciarEneagrama(){startEneagrama();}
+let vAnswers=[],vCurrent=0;
 function startVocacional(){vAnswers=new Array(VQUESTIONS.length).fill(null);vCurrent=0;buildVQ();goTo('screen-quiz');showVQ(0);}
 function buildVQ(){
   const body=document.getElementById('quiz-body');body.innerHTML='';
@@ -808,7 +740,12 @@ function showVQ(idx){
   btn.textContent=idx===VQUESTIONS.length-1?'Ver mi perfil →':'Siguiente →';
   document.getElementById('v-back').style.visibility=idx===0?'hidden':'visible';
 }
-function selectVO(qi,oi){vAnswers[qi]=oi;document.querySelectorAll(`[id^="vo-${qi}-"]`).forEach(b=>b.classList.remove('selected'));document.getElementById(`vo-${qi}-${oi}`).classList.add('selected');document.getElementById('btn-next').classList.add('enabled');}
+function selectVO(qi,oi){
+  vAnswers[qi]=oi;
+  document.querySelectorAll(`[id^="vo-${qi}-"]`).forEach(b=>b.classList.remove('selected'));
+  document.getElementById(`vo-${qi}-${oi}`).classList.add('selected');
+  document.getElementById('btn-next').classList.add('enabled');
+}
 function nextQuestion(){if(vAnswers[vCurrent]===null)return;if(vCurrent===VQUESTIONS.length-1)submitVocacional();else{vCurrent++;showVQ(vCurrent);}}
 function prevQuestion(){if(vCurrent>0){vCurrent--;showVQ(vCurrent);}}
 
@@ -816,49 +753,41 @@ async function submitVocacional(){
   document.getElementById('loader-ring').className='loader-ring';
   document.getElementById('loader-text').textContent='Procesando tu perfil vocacional...';
   goTo('screen-loading');
-
-  // Calcular puntajes RIASEC
-  const riasec = calcRIASEC(vAnswers);
-  const total = Object.values(riasec).reduce((a,b)=>a+b,0);
-  const sorted = Object.entries(riasec).sort((a,b)=>b[1]-a[1]);
-  const top3 = sorted.slice(0,3).map(([k,v])=>`${RIASEC_LABELS[k].name} (${v}/${total})`).join(', ');
-  const scoresSummary = Object.entries(riasec).map(([k,v])=>`${RIASEC_LABELS[k].name}: ${v}/${total}`).join(', ');
-  const topDim = sorted[0][0];
-  const secondDim = sorted[1][0];
-
-  const prompt=`Sos un experto en orientación vocacional basada en el modelo Holland/RIASEC, con profundo conocimiento del mercado laboral argentino. Una persona completó un test vocacional y estos son sus resultados por dimensión.
-
-DATOS: Nombre: ${userData.nombre}, Edad: ${userData.edad} años, Localidad: ${userData.localidad}
-MOMENTO VITAL: ${CONTEXTO_LABELS[contextoVoc]||"No especificado"}
-
-PUNTAJES RIASEC (sobre ${total} respuestas):
-${scoresSummary}
-
-DIMENSIÓN PRINCIPAL: ${RIASEC_LABELS[topDim].name} — ${RIASEC_LABELS[topDim].desc}
-DIMENSIÓN SECUNDARIA: ${RIASEC_LABELS[secondDim].name} — ${RIASEC_LABELS[secondDim].desc}
-PERFIL TOP 3: ${top3}
-
-Generá un perfil profesional personalizado basado en estas dimensiones. Las áreas vocacionales y carreras sugeridas deben estar orientadas al mercado laboral argentino: mencioná carreras disponibles en universidades públicas de Argentina (UBA, UNC, UNLP, etc.), sectores en crecimiento en el país, salidas laborales concretas en el contexto argentino. MUY IMPORTANTE: adaptá las sugerencias al momento vital de la persona — si está buscando cambiar de trabajo, enfocate en reconversión y transferencia de habilidades; si busca nuevos horizontes, incluí opciones de emprendimiento o actividades complementarias; si vuelve al mercado, considerá opciones de reinserción y actualización. Respondé SOLO con JSON puro (sin markdown ni backticks):
-{"titulo":"Nombre del perfil vocacional","subtitulo":"Frase que capture la esencia laboral","descripcion":"3 párrafos en segunda persona separados por \\n\\n","area_principal":"Nombre del área vocacional que mejor encaja (1 sola, específica)","area_principal_desc":"2-3 oraciones explicando por qué encaja, en segunda persona","areas":["5 a 6 áreas vocacionales adicionales sin repetir la principal"],"fortalezas":["5 fortalezas laborales en segunda persona"],"desafios":["4 desafíos de crecimiento con empatía"],"competencias_linkedin":["6 a 8 competencias blandas listas para agregar en LinkedIn, formuladas como sustantivos (ej: Pensamiento crítico, Liderazgo de equipos)"],"estilo_trabajo":"Una frase para usar en entrevistas que empiece con Soy una persona que... describiendo el estilo de trabajo según el perfil y el momento vital","entornos":"2-3 tipos de entornos laborales donde esta persona se desenvuelve mejor, orientados al mercado argentino","titular_linkedin":"Un titular profesional sugerido para LinkedIn de máximo 10 palabras, que combine el perfil con el momento vital"}`;
+  const riasec=calcRIASEC(vAnswers);
+  const total=Object.values(riasec).reduce((a,b)=>a+b,0);
+  const sorted=Object.entries(riasec).sort((a,b)=>b[1]-a[1]);
+  const top3=sorted.slice(0,3).map(([k,v])=>`${RIASEC_LABELS[k].name} (${v}/${total})`).join(', ');
+  const scoresSummary=Object.entries(riasec).map(([k,v])=>`${RIASEC_LABELS[k].name}: ${v}/${total}`).join(', ');
+  const topDim=sorted[0][0];
+  const secondDim=sorted[1][0];
+  const prompt=`Sos un experto en orientación vocacional basada en el modelo Holland/RIASEC, con profundo conocimiento del mercado laboral argentino. Una persona completó un test vocacional.\n\nDATOS: Nombre: ${userData.nombre}, Edad: ${userData.edad} años, Localidad: ${userData.localidad}\nMOMENTO VITAL: ${CONTEXTO_LABELS[contextoVoc]||"No especificado"}\n\nPUNTAJES RIASEC (sobre ${total} respuestas):\n${scoresSummary}\n\nDIMENSIÓN PRINCIPAL: ${RIASEC_LABELS[topDim].name} — ${RIASEC_LABELS[topDim].desc}\nDIMENSIÓN SECUNDARIA: ${RIASEC_LABELS[secondDim].name} — ${RIASEC_LABELS[secondDim].desc}\nPERFIL TOP 3: ${top3}\n\nGenerá un perfil profesional personalizado. Áreas y carreras orientadas al mercado laboral argentino (UBA, UNC, UNLP, etc.). Adaptá al momento vital. Respondé SOLO con JSON puro sin markdown:\n{"titulo":"Nombre del perfil vocacional","subtitulo":"Frase esencia laboral","descripcion":"3 párrafos en segunda persona separados por \\n\\n","area_principal":"Área vocacional principal (1 sola)","area_principal_desc":"2-3 oraciones en segunda persona","areas":["5-6 áreas adicionales"],"fortalezas":["5 fortalezas laborales"],"desafios":["4 desafíos con empatía"],"competencias_linkedin":["6-8 competencias como sustantivos"],"estilo_trabajo":"Frase que empiece con Soy una persona que...","entornos":"2-3 entornos laborales orientados a Argentina","titular_linkedin":"Titular LinkedIn de máximo 10 palabras"}`;
   try{
     const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,max_tokens:1500})});
     const data=await res.json();
-    const r=JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
-    r._riasec = riasec;
-    r._total = total;
-    mostrarEmailAntes(r, 'vocacional');
-  }catch(err){goTo('screen-result');document.getElementById('result-title').textContent='Algo salió mal';document.getElementById('result-subtitle').textContent='Hubo un problema al procesar tu perfil.';document.getElementById('result-desc').innerHTML=`<div class="error-box">${err.message}<br><br><button onclick="submitVocacional()" style="margin-top:12px;background:var(--blue);color:white;border:none;padding:12px 28px;font-family:Outfit,sans-serif;font-size:13px;font-weight:600;cursor:pointer;">↺ Reintentar</button></div>`;}
+    // FIX: validar data.content antes de mapear
+    if(!data||!data.content||!Array.isArray(data.content)){
+      throw new Error('La API no devolvió una respuesta válida. Intentá de nuevo.');
+    }
+    const rawText=data.content.map(c=>c.text||'').join('');
+    const r=parseAPIJson(rawText);
+    r._riasec=riasec;
+    r._total=total;
+    mostrarEmailAntes(r,'vocacional');
+  }catch(err){
+    goTo('screen-result');
+    document.getElementById('result-title').textContent='Algo salió mal';
+    document.getElementById('result-subtitle').textContent='Hubo un problema al procesar tu perfil.';
+    document.getElementById('result-desc').innerHTML=`<div class="error-box">${err.message}<br><br><button onclick="submitVocacional()" style="margin-top:12px;background:var(--blue);color:white;border:none;padding:12px 28px;font-family:Outfit,sans-serif;font-size:13px;font-weight:600;cursor:pointer;">↺ Reintentar</button></div>`;
+  }
 }
 
+// ── ENEAGRAMA ──
 const SCALE_LABELS=["Nada que ver conmigo","Poco","A veces","Bastante","Muy yo"];
-// Bloques visuales para mostrar progreso más amigable
-const ENEA_BLOQUES = [
-  {num:1, nombre:"¿Cómo sos con el mundo?", secciones:[0,1,2]},
-  {num:2, nombre:"¿Cómo sos con vos mismo/a?", secciones:[3,4,5]},
-  {num:3, nombre:"¿Cómo sos con los demás?", secciones:[6,7,8]},
+const ENEA_BLOQUES=[
+  {num:1,nombre:"¿Cómo sos con el mundo?",secciones:[0,1,2]},
+  {num:2,nombre:"¿Cómo sos con vos mismo/a?",secciones:[3,4,5]},
+  {num:3,nombre:"¿Cómo sos con los demás?",secciones:[6,7,8]},
 ];
-
-// 40 preguntas: tipos 1,3,5,7,9 tienen 4 preguntas; tipos 2,4,6,8 tienen 5 preguntas
 const ENEA_SECTIONS=[
   {tipo:"Perfeccionista",questions:["Me molesta cuando las cosas están mal hechas.","Me cuesta relajarme cuando algo no salió perfecto.","Me gusta organizar y mejorar lo que no funciona.","Soy exigente conmigo mismo/a."]},
   {tipo:"Ayudador",questions:["Me siento bien cuando puedo ayudar a alguien.","A veces priorizo a otros antes que a mí.","Me gusta que me necesiten.","Me cuesta decir que no.","Soy bueno/a escuchando problemas."]},
@@ -883,11 +812,10 @@ const PROFILES=[
 ];
 
 let eneaSection=0,eneaAnswers=Array(40).fill(null);
-function startEneagrama(){eneaAnswers=Array(40).fill(null);eneaSection=0;buildEneaSec();goTo('screen-enea-quiz');}
-// Calcular offset de respuestas para cada sección (preguntas variables)
 function getOffset(sec){return ENEA_SECTIONS.slice(0,sec).reduce((s,x)=>s+x.questions.length,0);}
 function getBloque(sec){return ENEA_BLOQUES.find(b=>b.secciones.includes(sec));}
 
+function startEneagrama(){eneaAnswers=Array(40).fill(null);eneaSection=0;buildEneaSec();goTo('screen-enea-quiz');}
 function buildEneaSec(){
   const body=document.getElementById('enea-body');
   const sec=ENEA_SECTIONS[eneaSection];
@@ -899,7 +827,7 @@ function buildEneaSec(){
   const secEnBloque=bloque.secciones.indexOf(eneaSection)+1;
   document.getElementById('enea-progress-fill').style.width=pct+'%';
   document.getElementById('enea-prog-pct').textContent=pct+'%';
-  document.getElementById('enea-counter').textContent=`Bloque ${bloque.num} de 3`;
+  document.getElementById('enea-counter').textContent=`Bloque ${bloque.num} / 3`;
   document.getElementById('enea-back').style.visibility=eneaSection===0?'hidden':'visible';
   updateEneaBtn();
   body.innerHTML=`<div class="enea-section-info">Bloque ${bloque.num} de 3 — ${bloque.nombre} · Parte ${secEnBloque}/3</div>`;
@@ -935,7 +863,11 @@ function nextEnea(){
 function prevEnea(){if(eneaSection>0){eneaSection--;buildEneaSec();window.scrollTo(0,0);}}
 
 async function submitEneagrama(){
-  const scores=PROFILES.map((_,pi)=>{const off=getOffset(pi);const len=ENEA_SECTIONS[pi].questions.length;return eneaAnswers.slice(off,off+len).reduce((s,v)=>s+(v||0),0);});
+  const scores=PROFILES.map((_,pi)=>{
+    const off=getOffset(pi);
+    const len=ENEA_SECTIONS[pi].questions.length;
+    return eneaAnswers.slice(off,off+len).reduce((s,v)=>s+(v||0),0);
+  });
   const topIdx=scores.indexOf(Math.max(...scores));
   const sorted=scores.map((s,i)=>({i,s})).sort((a,b)=>b.s-a.s);
   const top=PROFILES[topIdx];
@@ -943,20 +875,43 @@ async function submitEneagrama(){
   document.getElementById('loader-ring').className='loader-ring enea-ring';
   document.getElementById('loader-text').textContent='Procesando tu perfil de eneagrama...';
   goTo('screen-loading');
-  const maxPorTipo=ENEA_SECTIONS.map(s=>s.questions.length*5);const scoresSummary=sorted.map(({i,s})=>`${PROFILES[i].name}: ${s}/${maxPorTipo[i]}`).join(', ');
-  const prompt=`Sos un experto en eneagrama y orientación vocacional, con profundo conocimiento del mercado laboral argentino. Una persona completó un test de eneagrama.\n\nDATOS: Nombre: ${userData.nombre}, Edad: ${userData.edad} años, Localidad: ${userData.localidad}\nPUNTAJES (máx 25 por tipo): ${scoresSummary}\nTIPO PRINCIPAL: ${top.name} (${scores[topIdx]}/25)\nTIPO SECUNDARIO: ${PROFILES[secondIdx].name} (${sorted[1].s}/25)\nDESCRIPCIÓN BASE: ${top.desc}\nORIENTACIÓN BASE: ${top.careers}\n\nGenerá un análisis profundo y personalizado. Las áreas vocacionales sugeridas deben estar orientadas al mercado laboral argentino: mencioná carreras disponibles en universidades públicas (UBA, UNC, UNLP, etc.), sectores en crecimiento en Argentina y salidas laborales concretas en el contexto local. MUY IMPORTANTE: adaptá las sugerencias al momento vital de la persona — si está buscando cambiar de trabajo, enfocate en reconversión; si busca nuevos horizontes, incluí emprendimiento; si vuelve al mercado, considerá reinserción y actualización profesional. Respondé SOLO con JSON puro (sin markdown ni backticks):\n{"analisis":"3 párrafos sobre la personalidad en segunda persona, incorporando el tipo secundario. Separados por \\n\\n","area_principal":"Nombre del área vocacional que mejor encaja (1 sola, específica)","area_principal_desc":"2-3 oraciones explicando por qué encaja, en segunda persona","areas":["5 a 6 áreas vocacionales adicionales sin repetir la principal"],"fortalezas":["5 fortalezas específicas del tipo en segunda persona"],"desafios":["4 desafíos de crecimiento con empatía"],"competencias_linkedin":["6 a 8 competencias blandas derivadas del tipo de eneagrama, listas para LinkedIn, como sustantivos"],"estilo_trabajo":"Una frase para usar en entrevistas que empiece con Soy una persona que... describiendo el estilo de trabajo según el tipo de eneagrama","entornos":"2-3 tipos de entornos laborales donde este tipo de personalidad se desenvuelve mejor, orientados al mercado argentino","titular_linkedin":"Un titular profesional sugerido para LinkedIn de máximo 10 palabras basado en el tipo y área principal"}`;
+  const maxPorTipo=ENEA_SECTIONS.map(s=>s.questions.length*5);
+  const scoresSummary=sorted.map(({i,s})=>`${PROFILES[i].name}: ${s}/${maxPorTipo[i]}`).join(', ');
+  const prompt=`Sos un experto en eneagrama y orientación vocacional, con profundo conocimiento del mercado laboral argentino.\n\nDATOS: Nombre: ${userData.nombre}, Edad: ${userData.edad} años, Localidad: ${userData.localidad}\nMOMENTO VITAL: ${CONTEXTO_LABELS[contextoEnea]||"No especificado"}\nPUNTAJES: ${scoresSummary}\nTIPO PRINCIPAL: ${top.name} (${scores[topIdx]}/25)\nTIPO SECUNDARIO: ${PROFILES[secondIdx].name} (${sorted[1].s}/25)\nDESCRIPCIÓN BASE: ${top.desc}\nORIENTACIÓN BASE: ${top.careers}\n\nGenerá un análisis profundo y personalizado. Áreas y carreras orientadas al mercado laboral argentino. Adaptá al momento vital. Respondé SOLO con JSON puro sin markdown:\n{"analisis":"3 párrafos en segunda persona separados por \\n\\n, incorporando tipo secundario","area_principal":"Área vocacional principal (1 sola)","area_principal_desc":"2-3 oraciones en segunda persona","areas":["5-6 áreas adicionales"],"fortalezas":["5 fortalezas del tipo"],"desafios":["4 desafíos con empatía"],"competencias_linkedin":["6-8 competencias como sustantivos"],"estilo_trabajo":"Frase que empiece con Soy una persona que...","entornos":"2-3 entornos laborales orientados a Argentina","titular_linkedin":"Titular LinkedIn de máximo 10 palabras"}`;
   try{
     const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,max_tokens:1200})});
     const data=await res.json();
-    const r=JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
-    mostrarEmailAntes({r,top,sorted,topIdx,scores}, 'eneagrama');
-  }catch(err){goTo('screen-enea-result');document.getElementById('enea-result-name').textContent='Algo salió mal';document.getElementById('enea-result-sub').textContent='Hubo un problema al procesar tu perfil.';document.getElementById('enea-result-desc').innerHTML=`<div class="error-box">${err.message}<br><br><button onclick="submitEneagrama()" style="margin-top:12px;background:var(--enea);color:white;border:none;padding:12px 28px;font-family:Outfit,sans-serif;font-size:13px;font-weight:600;cursor:pointer;">↺ Reintentar</button></div>`;}
+    // FIX: validar data.content antes de mapear
+    if(!data||!data.content||!Array.isArray(data.content)){
+      throw new Error('La API no devolvió una respuesta válida. Intentá de nuevo.');
+    }
+    const rawText=data.content.map(c=>c.text||'').join('');
+    const r=parseAPIJson(rawText);
+    // FIX: guardar todo el contexto necesario en _pendingResult
+    mostrarEmailAntes({r,top,sorted,topIdx,scores},'eneagrama');
+  }catch(err){
+    // FIX: mostrar error correctamente sin romper el render posterior
+    goTo('screen-enea-result');
+    document.getElementById('enea-emoji').textContent='⚠️';
+    document.getElementById('enea-result-name').textContent='Algo salió mal';
+    document.getElementById('enea-result-sub').textContent='Hubo un problema al procesar tu perfil.';
+    document.getElementById('enea-result-desc').innerHTML=`<div class="error-box">${err.message}<br><br><button onclick="reintentarEnea()" style="margin-top:12px;background:var(--enea);color:white;border:none;padding:12px 28px;font-family:Outfit,sans-serif;font-size:13px;font-weight:600;cursor:pointer;">↺ Reintentar</button></div>`;
+    // Limpiar secciones para que no quede data de un intento anterior
+    ['enea-result-areas','enea-result-strengths','enea-result-challenges','enea-scores','enea-competencias'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});
+    ['enea-area-nombre','enea-area-desc','enea-titular','enea-estilo','enea-entornos'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});
+  }
 }
 
-function formatFecha(input){let v=input.value.replace(/\D/g,'');if(v.length>=3&&v.length<=4)v=v.slice(0,2)+'/'+v.slice(2);else if(v.length>=5)v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4,8);input.value=v;}
+function reintentarEnea(){
+  // Volver al quiz sin resetear respuestas
+  goTo('screen-enea-quiz');
+  buildEneaSec();
+}
 
+// ── PDF ──
 function descargarPDF(tipo){
-  const pdf=document.getElementById('pdf-content');const u=userData;
+  const pdf=document.getElementById('pdf-content');
+  const u=userData;
   if(tipo==='vocacional'){
     const titulo=document.getElementById('result-title').textContent;
     const subtitulo=document.getElementById('result-subtitle').textContent;
@@ -964,17 +919,11 @@ function descargarPDF(tipo){
     const areas=Array.from(document.querySelectorAll('#result-areas .area-name')).map(a=>a.textContent);
     const fortalezas=Array.from(document.querySelectorAll('#result-strengths .strength-item span:last-child')).map(a=>a.textContent);
     const desafios=Array.from(document.querySelectorAll('#result-challenges .challenge-item span:last-child')).map(a=>a.textContent);
-      const titular = document.getElementById('result-titular')?.textContent||'';
-    const estilo = document.getElementById('result-estilo')?.textContent||'';
-    const competencias = Array.from(document.querySelectorAll('#result-competencias .area-name')).map(a=>a.textContent);
-    const entornos = document.getElementById('result-entornos')?.textContent||'';
-    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Descripción general</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Fortalezas laborales</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Desafíos a trabajar</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Titular sugerido para LinkedIn</div><div style="font-size:18px;font-weight:700;color:#1e3a8a;padding:12px 0;">${titular}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estilo}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para LinkedIn y CV</div><div class="pdf-chips">${competencias.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos donde mejor te desenvolvés</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}
-      </div>
-      <div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">
-        Para una mejor interpretación de los resultados de este informe, podés comunicarte con nuestro servicio de orientación laboral y profesional:<br>
-        📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 Instagram: @brod.consultora
-      </div>
-      <div style="margin-top:8px;font-size:10px;color:#aaa;</div>`;
+    const titular=document.getElementById('result-titular')?.textContent||'';
+    const estilo=document.getElementById('result-estilo')?.textContent||'';
+    const competencias=Array.from(document.querySelectorAll('#result-competencias .area-name')).map(a=>a.textContent);
+    const entornos=document.getElementById('result-entornos')?.textContent||'';
+    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Descripción general</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Fortalezas laborales</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Desafíos a trabajar</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Titular para LinkedIn</div><div style="font-size:18px;font-weight:700;color:#1e3a8a;padding:12px 0;">${titular}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estilo}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para LinkedIn y CV</div><div class="pdf-chips">${competencias.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos laborales</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }else{
     const nombre=document.getElementById('enea-result-name').textContent;
     const sub=document.getElementById('enea-result-sub').textContent;
@@ -983,22 +932,26 @@ function descargarPDF(tipo){
     const fortalezas=Array.from(document.querySelectorAll('#enea-result-strengths .strength-item span:last-child')).map(a=>a.textContent);
     const desafios=Array.from(document.querySelectorAll('#enea-result-challenges .challenge-item span:last-child')).map(a=>a.textContent);
     const scores=Array.from(document.querySelectorAll('#enea-scores .score-row')).map(r=>({label:r.querySelector('.score-label').textContent,val:r.querySelector('.score-val').textContent,width:r.querySelector('.score-bar-fill').style.width,color:r.querySelector('.score-bar-fill').style.background}));
-      const titularE = document.getElementById('enea-titular')?.textContent||'';
-    const estiloE = document.getElementById('enea-estilo')?.textContent||'';
-    const competenciasE = Array.from(document.querySelectorAll('#enea-competencias .area-name')).map(a=>a.textContent);
-    const entornosE = document.getElementById('enea-entornos')?.textContent||'';
-    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Eneagrama</div><div class="pdf-title">${nombre}</div><div class="pdf-sub">${sub}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Análisis de tu personalidad</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Orientación vocacional</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Fortalezas</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Áreas de crecimiento</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Puntajes por tipo</div>${scores.map(s=>`<div class="pdf-score-row"><div class="pdf-score-label">${s.label}</div><div class="pdf-score-bar-wrap"><div class="pdf-score-bar" style="width:${s.width};background:${s.color}"></div></div><div class="pdf-score-val">${s.val}</div></div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Titular sugerido para LinkedIn</div><div style="font-size:18px;font-weight:700;color:#6d28d9;padding:12px 0;">${titularE}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estiloE}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para LinkedIn y CV</div><div class="pdf-chips">${competenciasE.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos donde mejor te desenvolvés</div><div class="pdf-list-item">${entornosE}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}
-      </div>
-      <div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">
-        Para una mejor interpretación de los resultados de este informe, podés comunicarte con nuestro servicio de orientación laboral y profesional:<br>
-        📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 Instagram: @brod.consultora
-      </div>
-      <div style="margin-top:8px;font-size:10px;color:#aaa;</div>`;
+    const titularE=document.getElementById('enea-titular')?.textContent||'';
+    const estiloE=document.getElementById('enea-estilo')?.textContent||'';
+    const competenciasE=Array.from(document.querySelectorAll('#enea-competencias .area-name')).map(a=>a.textContent);
+    const entornosE=document.getElementById('enea-entornos')?.textContent||'';
+    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Eneagrama</div><div class="pdf-title">${nombre}</div><div class="pdf-sub">${sub}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Análisis de tu personalidad</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Orientación vocacional</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Fortalezas</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Áreas de crecimiento</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Puntajes por tipo</div>${scores.map(s=>`<div class="pdf-score-row"><div class="pdf-score-label">${s.label}</div><div class="pdf-score-bar-wrap"><div class="pdf-score-bar" style="width:${s.width};background:${s.color}"></div></div><div class="pdf-score-val">${s.val}</div></div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Titular para LinkedIn</div><div style="font-size:18px;font-weight:700;color:#6d28d9;padding:12px 0;">${titularE}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estiloE}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para LinkedIn y CV</div><div class="pdf-chips">${competenciasE.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos laborales</div><div class="pdf-list-item">${entornosE}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }
   window.print();
 }
 
-function restart(){vAnswers=new Array(VQUESTIONS.length).fill(null);eneaAnswers=Array(45).fill(null);userData={};contextoVoc=null;contextoEnea=null;document.querySelectorAll('.context-card').forEach(c=>c.classList.remove('selected-ctx'));['f-nombre','f-localidad','f-email','f-edad'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});eneaAnswers=Array(40).fill(null);goTo('screen-intro');}
+function restart(){
+  vAnswers=new Array(VQUESTIONS.length).fill(null);
+  eneaAnswers=Array(40).fill(null);
+  userData={};
+  contextoVoc=null;
+  contextoEnea=null;
+  _pendingResult=null;
+  _pendingTipo=null;
+  ['f-nombre','f-localidad','f-email','f-edad'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  goTo('screen-intro');
+}
 </script>
 </body>
 </html>
