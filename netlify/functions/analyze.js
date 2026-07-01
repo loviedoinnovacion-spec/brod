@@ -28,11 +28,27 @@ exports.handler = async (event) => {
         messages: [{ role: "user", content: body.prompt }]
       })
     });
+
     const data = await response.json();
+    console.log("Respuesta API status:", response.status);
+
+    // Extraer texto y devolverlo limpio
+    let rawText = '';
+    if (data.content && Array.isArray(data.content)) {
+      rawText = data.content.map(c => c.text || '').join('');
+    } else if (data.error) {
+      console.log("Error de API:", JSON.stringify(data.error));
+      return {
+        statusCode: 200,
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: JSON.stringify({ error: data.error.message })
+      };
+    }
+
     return {
       statusCode: 200,
       headers: { "Access-Control-Allow-Origin": "*" },
-      body: JSON.stringify(data)
+      body: JSON.stringify({ content: [{ text: rawText }] })
     };
   }
 
@@ -40,29 +56,21 @@ exports.handler = async (event) => {
   if (body.guardar) {
     console.log("Guardando en Airtable:", JSON.stringify(body.guardar));
     const d = body.guardar;
-    const nac = new Date(d.fecha);
-    const edad = isNaN(nac) ? "-" : Math.floor((Date.now() - nac) / (1000 * 60 * 60 * 24 * 365.25));
-
     const airtableBody = {
       records: [{
         fields: {
           "Nombre": d.nombre || "",
           "Email": d.email || "",
-          "Sexo": d.sexo || "",
-          "Fecha nacimiento": d.fecha || "",
-          "Edad": String(edad),
+          "Edad": String(d.edad || ""),
           "Localidad": d.localidad || "",
-          "Estado civil": d.civil || "",
-          "Situacion": d.situacion || "",
           "Herramienta": d.herramienta || "",
+          "Contexto": d.contexto || "",
           "Perfil": d.perfil || "",
           "Fecha y hora": new Date().toLocaleString("es-AR")
         }
       }]
     };
-
     console.log("Enviando a Airtable:", JSON.stringify(airtableBody));
-
     const response = await fetch(
       "https://api.airtable.com/v0/appU6FgViscyxhJSO/tbl7l56KwRXtY8xR2",
       {
