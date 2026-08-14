@@ -13,7 +13,7 @@ exports.handler = async (event) => {
   const body = JSON.parse(event.body);
   console.log("Body recibido:", JSON.stringify(body).slice(0, 200));
 
-  // Si es una llamada de IA
+  // ── LLAMADA A LA API DE ANTHROPIC ──
   if (body.prompt) {
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -24,7 +24,7 @@ exports.handler = async (event) => {
       },
       body: JSON.stringify({
         model: "claude-haiku-4-5-20251001",
-        max_tokens: body.max_tokens || 1000,
+        max_tokens: body.max_tokens || 1500,
         messages: [{ role: "user", content: body.prompt }]
       })
     });
@@ -32,7 +32,6 @@ exports.handler = async (event) => {
     const data = await response.json();
     console.log("Respuesta API status:", response.status);
 
-    // Extraer texto y devolverlo limpio
     let rawText = '';
     if (data.content && Array.isArray(data.content)) {
       rawText = data.content.map(c => c.text || '').join('');
@@ -52,43 +51,98 @@ exports.handler = async (event) => {
     };
   }
 
-  // Si es guardar en Airtable
+  // ── GUARDAR EN GOOGLE SHEETS ──
   if (body.guardar) {
-    console.log("Guardando en Airtable:", JSON.stringify(body.guardar));
+    console.log("Guardando en Google Sheets:", JSON.stringify(body.guardar));
     const d = body.guardar;
-    const airtableBody = {
-      records: [{
-        fields: {
-          "Nombre": d.nombre || "",
-          "Email": d.email || "",
-          "Edad": String(d.edad || ""),
-          "Localidad": d.localidad || "",
-          "Herramienta": d.herramienta || "",
-          "Contexto": d.contexto || "",
-          "Perfil": d.perfil || "",
-          "Fecha y hora": new Date().toLocaleString("es-AR")
-        }
-      }]
-    };
-    console.log("Enviando a Airtable:", JSON.stringify(airtableBody));
-    const response = await fetch(
-      "https://api.airtable.com/v0/appU6FgViscyxhJSO/tbl7l56KwRXtY8xR2",
-      {
+
+    try {
+      // 1. Obtener token de acceso con JWT
+      const serviceEmail = process.env.GOOGLE_SERVICE_EMAIL;
+      const privateKey = process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n');
+      const spreadsheetId = "15KkYubGSsS7x2k259YWmBtVRtdgK-la8haSmqiuaJcU";
+
+      // Crear JWT para autenticación
+      const now = Math.floor(Date.now() / 1000);
+      const header = { alg: "RS256", typ: "JWT" };
+      const payload = {
+        iss: serviceEmail,
+        scope: "https://www.googleapis.com/auth/spreadsheets",
+        aud: "https://oauth2.googleapis.com/token",
+        exp: now + 3600,
+        iat: now
+      };
+
+      // Encodear JWT
+      const base64url = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64')
+        .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+
+      const signingInput = `${base64url(header)}.${base64url(payload)}`;
+
+      // Firmar con RSA-SHA256
+      const crypto = require('crypto');
+      const sign = crypto.createSign('RSA-SHA256');
+      sign.update(signingInput);
+      const signature = sign.sign(privateKey, 'base64')
+        .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+
+      const jwt = `${signingInput}.${signature}`;
+
+      // 2. Obtener access token
+      const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
         method: "POST",
-        headers: {
-          "Authorization": `Bearer ${process.env.AIRTABLE_TOKEN}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(airtableBody)
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`
+      });
+
+      const tokenData = await tokenResponse.json();
+      if (!tokenData.access_token) {
+        console.log("Error obteniendo token:", JSON.stringify(tokenData));
+        throw new Error("No se pudo obtener token de Google");
       }
-    );
-    const data = await response.json();
-    console.log("Respuesta Airtable:", JSON.stringify(data));
-    return {
-      statusCode: 200,
-      headers: { "Access-Control-Allow-Origin": "*" },
-      body: JSON.stringify(data)
-    };
+
+      // 3. Agregar fila a Google Sheets
+      const fecha = new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
+      const values = [[
+        d.nombre || "",
+        d.email || "",
+        d.edad || "",
+        d.localidad || "",
+        d.herramienta || "",
+        d.contexto || "",
+        d.perfil || "",
+        fecha
+      ]];
+
+      const sheetsResponse = await fetch(
+        `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/A:H:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+        {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${tokenData.access_token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ values })
+        }
+      );
+
+      const sheetsData = await sheetsResponse.json();
+      console.log("Respuesta Google Sheets:", JSON.stringify(sheetsData));
+
+      return {
+        statusCode: 200,
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: JSON.stringify({ ok: true })
+      };
+
+    } catch (err) {
+      console.log("Error guardando en Sheets:", err.message);
+      return {
+        statusCode: 200,
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: JSON.stringify({ error: err.message })
+      };
+    }
   }
 
   return { statusCode: 400, body: "Bad request" };
