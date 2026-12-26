@@ -118,7 +118,91 @@ function enLosAvisos(letras){
   return b.n?[de(a.k,3),de(b.k,2)]:[de(a.k,3)];
 }
 
-// "Para probar antes de decidir": dos cosas del perfil principal y una del segundo
+// Textos que cambian según el momento que eligió la persona antes de empezar.
+// presentacion: primero lo concreto, con espacios para completar, y después el gusto. f y g son frases
+// del perfil principal y del segundo; hacer es lo que le interesa hacer. ejemplo completa el espacio.
+const CAMPOS={
+  R:'oficios y trabajos técnicos',I:'investigación y datos',A:'arte, diseño y comunicación',
+  S:'educación, salud y atención a personas',E:'ventas y proyectos propios',C:'administración y organización'
+};
+const MOMENTOS={
+  definiendo:{
+    presentacion:(f,hacer,g)=>[`Estudio ___ | ${f}`,`Estudio ___ | Explorando cómo ${hacer}`,`Me interesa ___ | ${g}`],
+    ejemplo:hacer=>`Estudio Turismo | Explorando cómo ${hacer}`,
+    ayuda:'Completá con lo que estudiás o con un tema que te guste.',
+    probar:'Todavía no hace falta que elijas. Probá algo y fijate si te dan ganas de repetirlo.',
+    avisos:'No hace falta que busques trabajo ahora. Sirven para conocer qué se hace en cada tarea.',
+  },
+  cambio:{
+    presentacion:(f,hacer,g)=>[`Vengo de ___ y voy hacia ___ | ${f}`,`Experiencia en ___ | Busco un cambio para ${hacer}`,`De ___ a ___ | ${g}`],
+    ejemplo:hacer=>`Experiencia en comercio | Busco un cambio para ${hacer}`,
+    ayuda:'Completá con el trabajo que tenés o tuviste, y con el que querés.',
+    probar:'Probá antes de dejar lo que tenés.',
+    avisos:'Fijate si en tu trabajo ya hacés algo parecido, aunque se llame de otra forma.',
+  },
+  horizontes:{
+    presentacion:(f,hacer,g)=>[`Trabajo en ___ | ${f}`,`Trabajo en ___ | Con lugar para proyectos donde pueda ${hacer}`,`Trabajo en ___ y también ___ | ${g}`],
+    ejemplo:hacer=>`Trabajo en administración | Con lugar para proyectos donde pueda ${hacer}`,
+    ayuda:'Completá con lo que hacés hoy. Así queda claro que sumás algo y no que lo dejás.',
+    probar:'La idea es sumar algo nuevo sin dejar lo que ya tenés.',
+    avisos:'Fijate cuáles de estas tareas podrías hacer en pocas horas o como un proyecto aparte.',
+  },
+  regreso:{
+    presentacion:(f,hacer,g)=>[`Trabajé en ___ | ${f}`,`Experiencia en ___ | Vuelvo con ganas de ${hacer}`,`Trabajé en ___ y ahora busco ___ | ${g}`],
+    ejemplo:hacer=>`Experiencia en gastronomía | Vuelvo con ganas de ${hacer}`,
+    ayuda:'Completá con lo que hiciste antes. No hace falta que expliques por qué paraste.',
+    probar:'Volvé de a poco. Lo que hiciste antes cuenta.',
+    avisos:'Fijate si ya hiciste algo parecido, en un trabajo o fuera de él. Si es así, usá esas palabras en tu CV.',
+  },
+};
+const momentoValido=m=>Object.hasOwn(MOMENTOS,m)?m:'definiendo';
+
+// "Cómo presentarte": textos fijos, dos del perfil principal y uno del segundo.
+// Hablan de gustos. No atribuyen cargos, experiencia ni capacidades.
+const FRASES={
+  R:['Me gusta más hacer que hablar de hacer','Me gusta meter mano y ver el resultado'],
+  I:['Mi pregunta favorita es por qué','Curiosidad a tiempo completo'],
+  A:['Me gustan las ideas que todavía no existen','Me gusta crear cosas propias'],
+  S:['Me gusta que la gente se vaya con el problema resuelto','Me gusta trabajar con gente y para la gente'],
+  E:['Me gusta que las ideas pasen de la charla a los hechos','Me gusta armar proyectos y sumar gente'],
+  C:['Donde hay lío, me dan ganas de ordenar','Me gusta que cada cosa tenga su lugar'],
+};
+const HACER={
+  R:'trabajar con las manos',I:'investigar y entender cómo funcionan las cosas',A:'crear cosas propias',
+  S:'trabajar cerca de la gente',E:'llevar una idea a los hechos',C:'poner las cosas en orden'
+};
+function comoPresentarte(letras,momento){
+  const [a,b]=ordenarPerfiles(letras),m=MOMENTOS[momentoValido(momento)];
+  return {
+    opciones:m.presentacion(FRASES[a.k][0],HACER[a.k],b.n?FRASES[b.k][0]:FRASES[a.k][1]),
+    ejemplo:m.ejemplo(HACER[a.k]),ayuda:m.ayuda
+  };
+}
+
+// Ideas de referentes, contadas con nuestras palabras (no son citas textuales) y con enlace a la fuente.
+const REFERENTES={
+  R:{quien:'Andrés Hatum',que:'Profesor de la Universidad Torcuato Di Tella, Argentina',idea:'Para que te vaya bien en el trabajo no siempre hace falta ir a la universidad. También se necesita gente con conocimiento técnico.',fuente:'Entrevista en La Nación',url:'https://www.lanacion.com.ar/economia/andres-hatum-para-triunfar-en-el-mundo-laboral-no-siempre-es-necesario-ir-a-la-universidad-nid2274825/'},
+  I:{quien:'Alejandro Melamed',que:'Consultor en recursos humanos, Argentina',idea:'Vas a tener que estudiar varias veces en la vida. Por eso vale mucho aprender rápido.',fuente:'Entrevista de La Nación, en el sitio de la Universidad de San Andrés',url:'https://www.udesa.edu.ar/noticias/alejandro-melamed-la-revolucion-del-empleo-sera-para-los-que-puedan-adaptarse-una-y-otra-vez'},
+  A:{quien:'Herminia Ibarra',que:'Especialista internacional en cambios de carrera',idea:'No hace falta tener todo claro para empezar. Probá con un proyecto chico y mirá qué aprendés de vos.',fuente:'Artículo en su sitio, en inglés',url:'https://herminiaibarra.com/how-to-stay-stuck-in-the-wrong-career/'},
+  S:{quien:'Paula Molinari',que:'Fundadora de la consultora Whalecom, Argentina',idea:'En muchas empresas se habla sobre la gente, pero falta sentarse a hablar con ella.',fuente:'Entrevista en La Nación',url:'https://www.lanacion.com.ar/economia/empleos/paula-molinari-los-jefes-hacen-planes-y-hablan-de-la-gente-pero-no-con-la-gente-nid2048224/'},
+  E:{quien:'Dave Ulrich',que:'Referente internacional de recursos humanos, Estados Unidos',idea:'Quien lidera usa lo que hace bien para que los demás también crezcan.',fuente:'Entrevista de Bob Morris, en inglés',url:'https://bobmorris.biz/dave-ulrich-on-accelerating-development-of-high-impact-leaders-one-of-my-most-popular-interviews'},
+  C:{quien:'Laszlo Bock',que:'Fue jefe de recursos humanos de Google',idea:'Antes de una entrevista, anotá las preguntas que te pueden hacer. Escribí las respuestas y practicalas en voz alta.',fuente:'Artículo suyo en el sitio del Foro Económico Mundial, en inglés',url:'https://www.weforum.org/stories/business/6-steps-to-succeed-in-every-job-interview/'},
+};
+// Una más, según el momento
+const REFERENTES_MOMENTO={
+  definiendo:{quien:'Andrés Hatum',que:'Profesor de la Universidad Torcuato Di Tella, Argentina',idea:'Los primeros diez años de vida profesional son para probar. Conviene conocer muchas opciones antes de quedarse con una.',fuente:'Entrevista en el sitio de la Universidad Torcuato Di Tella',url:'https://www.utdt.edu/ver_nota_prensa.php?id_nota_prensa=17062&id_item_menu=6'},
+  cambio:{quien:'Herminia Ibarra',que:'Especialista internacional en cambios de carrera',idea:'No renuncies para averiguar si algo te gusta. Probalo primero con un curso, un proyecto chico o unas horas de trabajo.',fuente:'Artículo en su sitio, en inglés',url:'https://herminiaibarra.com/how-to-stay-stuck-in-the-wrong-career/'},
+  horizontes:{quien:'Lynda Gratton',que:'Profesora de la London Business School, Reino Unido',idea:'Pasá tiempo con gente distinta a vos. Alguien de otra edad o de otro trabajo te puede mostrar un camino que no conocías.',fuente:'Entrevista en un podcast, en inglés',url:'https://awesomeatyourjob.com/020-strategically-spending-your-100-years-with-lynda-gratton/'},
+  regreso:{quien:'Martha Alles',que:'Autora de más de 50 libros, referente en recursos humanos de habla hispana',idea:'Al leer un aviso, separá lo obligatorio de lo que dice "preferentemente". Si te falta algo obligatorio, buscá otro. Si es solo preferente, postulate igual.',fuente:'Nota en La Nación, del año 2000',url:'https://www.lanacion.com.ar/economia/empleos/pasos-hacia-la-insercion-laboral-nid183653/'},
+};
+function referentes(letras,momento){
+  const m=momentoValido(momento),delMomento=REFERENTES_MOMENTO[m],[a,b]=ordenarPerfiles(letras);
+  return [...[a,...(b.n?[b]:[])]
+    .filter(x=>x.k!=='C'||m==='cambio'||m==='regreso') // la de Convencional es sobre entrevistas de trabajo
+    .map(x=>REFERENTES[x.k]).filter(x=>x.quien!==delMomento.quien),delMomento];
+}
+
+// "Para probar antes de decidir": cosas del perfil y, salvo al definir el camino, del momento
 const PRUEBAS={
   R:['Arreglá o armá algo en tu casa, de principio a fin.','Pedile a alguien que tenga un oficio que te deje mirar cómo trabaja un día.'],
   I:['Elegí una pregunta que te dé curiosidad y buscá la respuesta en tres fuentes distintas.','Hacé un curso corto y gratis de datos, programación o ciencias.'],
@@ -127,9 +211,17 @@ const PRUEBAS={
   E:['Organizá algo chico, como una rifa, una feria o una salida.','Hablá con alguien que tenga un negocio y preguntale cómo es un día suyo.'],
   C:['Anotá los gastos de tu casa durante un mes y ordenalos en una planilla.','Ofrecete para llevar la lista, los horarios o las cuentas de un grupo.'],
 };
-function paraProbar(letras){
-  const [a,b]=ordenarPerfiles(letras);
-  return b.n?[...PRUEBAS[a.k],PRUEBAS[b.k][0]]:PRUEBAS[a.k];
+const PRUEBAS_MOMENTO={
+  cambio:campo=>[`Hablá con alguien que ya trabaje en ${campo} y preguntale qué es lo más difícil.`,'Hacé una lista de lo que hacés hoy en tu trabajo. Marcá qué te serviría en el nuevo.'],
+  horizontes:()=>['Reservá dos horas fijas por semana para probarlo. Al mes, decidí si seguís.'],
+  regreso:campo=>['Anotá todo lo que hiciste en este tiempo, también lo que no fue un empleo.',`Contales a cinco personas conocidas que querés volver a trabajar en ${campo}.`],
+};
+function paraProbar(letras,momento){
+  const m=momentoValido(momento),[a,b]=ordenarPerfiles(letras);
+  const delPerfil=b.n?[...PRUEBAS[a.k],PRUEBAS[b.k][0]]:PRUEBAS[a.k];
+  if(m==='definiendo')return delPerfil;
+  const delMomento=PRUEBAS_MOMENTO[m](CAMPOS[a.k]);
+  return [...(m==='horizontes'&&b.n?[PRUEBAS[a.k][0],PRUEBAS[b.k][0]]:delPerfil.slice(0,3-delMomento.length)),...delMomento];
 }
 
-if(typeof module!=='undefined')module.exports={VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,paraProbar};
+if(typeof module!=='undefined')module.exports={VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,comoPresentarte,referentes,paraProbar};

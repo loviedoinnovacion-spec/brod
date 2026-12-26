@@ -489,11 +489,12 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     </div>
     <div class="result-section"><div class="section-label">— Lo que más te interesa</div><div class="strengths-list" id="result-strengths"></div></div>
     <div class="result-section"><div class="section-label">— Así aparece tu perfil en los avisos</div><div class="result-card" id="result-avisos"></div></div>
-    <div class="result-section"><div class="section-label">— Para probar antes de decidir</div><div class="challenges-list" id="result-challenges"></div></div>
+    <div class="result-section"><div class="section-label">— Para probar antes de decidir</div><p id="result-probar-intro" style="font-size:15px;font-weight:300;color:var(--ink2);margin-bottom:12px;"></p><div class="challenges-list" id="result-challenges"></div></div>
     <div class="result-section"><div class="section-label">— Tu perfil RIASEC</div><div class="scores-grid" id="result-riasec"></div></div>
-    <div class="result-section"><div class="section-label">— Cómo armar tu titular de LinkedIn</div><div class="result-card" id="result-titular"><p>El titular es la frase que va debajo de tu nombre. Armalo con datos reales tuyos:</p><ul style="margin:8px 0 12px 20px;"><li>Qué hacés o qué estudiás.</li><li>En qué tenés experiencia. Si todavía no tenés, no pongas nada.</li><li>Qué estás buscando.</li></ul><p><strong>Ejemplo inventado:</strong> Estudiante de Administración. Dos años en atención al público. Busco trabajo en una oficina.</p></div></div>
+    <div class="result-section"><div class="section-label">— Cómo presentarte</div><div class="result-card" id="result-presentarte"></div></div>
+    <div class="result-section"><div class="section-label">— Ideas de gente que sabe de trabajo</div><div class="result-card" id="result-referentes"></div></div>
     <div class="result-section"><div class="section-label">— Cómo describirte en una entrevista</div><div class="result-card" id="result-estilo" style="font-style:italic;font-size:15px;">—</div></div>
-    <div class="result-section"><div class="section-label">— Competencias para LinkedIn y CV</div><div class="areas-grid" id="result-competencias"></div></div>
+    <div class="result-section"><div class="section-label">— Competencias para tu CV</div><div class="areas-grid" id="result-competencias"></div></div>
     <div class="result-section"><div class="section-label">— Entornos donde mejor te desenvolvés</div><div class="result-card" id="result-entornos">—</div></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
       <button class="btn-secondary" onclick="restart()">↺ Volver a empezar</button>
@@ -634,9 +635,12 @@ function mostrarResultadoFinal(){
       document.getElementById('result-area-desc').textContent=r.area_principal_desc||'';
     }
     document.getElementById('result-areas').innerHTML=(Array.isArray(r.areas)?r.areas:[]).map(a=>`<div class="area-chip"><div class="area-dot"></div><span class="area-name">${a}</span></div>`).join('');
-    document.getElementById('result-avisos').innerHTML=textoAvisos(r._letras);
+    document.getElementById('result-avisos').innerHTML=textoAvisos(r._letras,contextoVoc);
+    document.getElementById('result-probar-intro').textContent=MOMENTOS[momentoValido(contextoVoc)].probar;
+    document.getElementById('result-presentarte').innerHTML=textoPresentarte(r._letras,contextoVoc,userData.edad);
+    document.getElementById('result-referentes').innerHTML=textoReferentes(r._letras,contextoVoc);
     document.getElementById('result-strengths').innerHTML=loQueInteresa(r._letras).map(f=>`<div class="strength-item"><span class="strength-icon">✦</span><span>${f}</span></div>`).join('');
-    document.getElementById('result-challenges').innerHTML=paraProbar(r._letras).map(d=>`<div class="challenge-item"><span class="challenge-icon">◇</span><span>${d}</span></div>`).join('');
+    document.getElementById('result-challenges').innerHTML=paraProbar(r._letras,contextoVoc).map(d=>`<div class="challenge-item"><span class="challenge-icon">◇</span><span>${d}</span></div>`).join('');
     // RIASEC
     const riasecEl=document.getElementById('result-riasec');
     if(riasecEl&&r._riasec){
@@ -756,8 +760,17 @@ function confirmarContexto(tipo){
 
 // ── QUIZ VOCACIONAL ──
 // Frases textuales de avisos reales para los dos perfiles principales (preguntas.js)
-function textoAvisos(letras){
-  return enLosAvisos(letras).map(p=>`<p><strong>${RIASEC_LABELS[p.k].name}.</strong> Los avisos lo piden así:</p><ul style="margin:8px 0 12px 20px;">${p.frases.map(x=>`<li style="margin-bottom:10px;"><strong>“${x.f}”</strong><br>Es decir: ${x.d}<br><span style="font-size:13px;color:var(--muted);">${x.a}</span></li>`).join('')}</ul>${p.nota?`<p>${p.nota}</p>`:''}`).join('')+`<p style="font-size:13px;color:var(--muted);">${AVISOS_FUENTE}</p>`;
+function textoAvisos(letras,momento){
+  return enLosAvisos(letras).map(p=>`<p><strong>${RIASEC_LABELS[p.k].name}.</strong> Los avisos lo piden así:</p><ul style="margin:8px 0 12px 20px;">${p.frases.map(x=>`<li style="margin-bottom:10px;"><strong>“${x.f}”</strong><br>Es decir: ${x.d}<br><span style="font-size:13px;color:var(--muted);">${x.a}</span></li>`).join('')}</ul>${p.nota?`<p>${p.nota}</p>`:''}`).join('')+`<p style="margin-bottom:12px;">${MOMENTOS[momentoValido(momento)].avisos}</p><p style="font-size:13px;color:var(--muted);">${AVISOS_FUENTE}</p>`;
+}
+const LINKEDIN_EDAD_MINIMA=16;
+function textoPresentarte(letras,momento,edad){
+  const x=comoPresentarte(letras,momento),li=t=>`<li style="margin-bottom:8px;">${t}</li>`;
+  const usos=parseInt(edad,10)>=LINKEDIN_EDAD_MINIMA?'Sirve para LinkedIn, el CV o un mensaje.':'Sirve para el CV, un mensaje o cuando te pregunten qué te gusta.';
+  return `<p>${usos} Primero va lo concreto, para que se entienda qué hacés. Después, lo que te gusta.</p><ul style="margin:8px 0 12px 20px;">${x.opciones.map(li).join('')}</ul><p>${x.ayuda} Si la frase no te representa, cambiala.</p><p style="margin-top:8px;"><strong>Ejemplo inventado:</strong> ${x.ejemplo}</p>`;
+}
+function textoReferentes(letras,momento){
+  return referentes(letras,momento).map(x=>`<p style="margin-bottom:14px;">${x.idea}<br><strong>${x.quien}.</strong> ${x.que}.<br><a href="${x.url}" target="_blank" rel="noopener" style="font-size:13px;color:var(--blue);">${x.fuente}</a></p>`).join('')+`<p style="font-size:13px;color:var(--muted);">Son ideas contadas con nuestras palabras, no citas textuales. Estas personas no participaron en el test ni lo recomiendan.</p>`;
 }
 // VQUESTIONS y ordenarPerfiles están en preguntas.js
 
@@ -964,11 +977,11 @@ function descargarPDF(tipo){
     const areas=Array.from(document.querySelectorAll('#result-areas .area-name')).map(a=>a.textContent);
     const fortalezas=Array.from(document.querySelectorAll('#result-strengths .strength-item span:last-child')).map(a=>a.textContent);
     const desafios=Array.from(document.querySelectorAll('#result-challenges .challenge-item span:last-child')).map(a=>a.textContent);
-    const titular=document.getElementById('result-titular').innerHTML;
+    const presentarte=document.getElementById('result-presentarte').innerHTML;
     const estilo=document.getElementById('result-estilo')?.textContent||'';
     const competencias=Array.from(document.querySelectorAll('#result-competencias .area-name')).map(a=>a.textContent);
     const entornos=document.getElementById('result-entornos')?.textContent||'';
-    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Cómo armar tu titular de LinkedIn</div><div class="pdf-text">${titular}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estilo}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para LinkedIn y CV</div><div class="pdf-chips">${competencias.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos laborales</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
+    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Cómo presentarte</div><div class="pdf-text">${presentarte}</div></div><div class="pdf-section"><div class="pdf-section-label">— Ideas de gente que sabe de trabajo</div><div class="pdf-text">${document.getElementById('result-referentes').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estilo}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para tu CV</div><div class="pdf-chips">${competencias.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos laborales</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }else{
     const nombre=document.getElementById('enea-result-name').textContent;
     const sub=document.getElementById('enea-result-sub').textContent;

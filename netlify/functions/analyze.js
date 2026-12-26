@@ -8,6 +8,13 @@ const CONTEXTOS = {
   horizontes: "Buscando nuevos horizontes sin dejar lo actual",
   regreso: "Volviendo al mercado laboral"
 };
+// Qué tener en cuenta en cada momento, para no hablarles a todos como si buscaran su primer trabajo
+const INDICACION_MOMENTO = {
+  definiendo: "Está explorando: nombrá caminos para conocer y no des por hecho que busca trabajo ahora.",
+  cambio: "Ya trabaja o trabajó y quiere hacer otra cosa: no le hables como a alguien que recién empieza.",
+  horizontes: "Quiere sumar algo sin dejar lo que tiene: no le propongas renunciar ni empezar de cero.",
+  regreso: "Ya trabajó y quiere volver: no le hables como a alguien que recién empieza ni comentes el tiempo que pasó."
+};
 const RIASEC = {
   R: { name: "Realista", desc: "Orientado/a a lo práctico, manual y concreto" },
   I: { name: "Investigador", desc: "Analítico/a, curioso/a y orientado/a al conocimiento" },
@@ -64,6 +71,7 @@ function promptVocacional(d) {
   const instruccion = menor
     ? `La persona es adolescente: usá palabras simples y hablá de carreras universitarias, tecnicaturas y oficios que existan en Argentina, no de puestos de trabajo. No uses las palabras reconversión, mercado laboral ni perfil profesional. En estilo_trabajo contá cómo encara proyectos o el estudio.`
     : `Hablá de trabajos y estudios concretos que existan en Argentina, y tené en cuenta el momento que atraviesa.`;
+  const delMomento = Object.hasOwn(INDICACION_MOMENTO, d.contexto) ? INDICACION_MOMENTO[d.contexto] : "";
   return `Escribís la devolución de un test de intereses vocacionales (modelo de Holland) para una persona de Argentina.
 
 PERSONA: ${edad}. Localidad: ${localidad}. Momento: ${contexto}.
@@ -80,7 +88,7 @@ CÓMO ESCRIBIR
 - Todo lo que afirmes tiene que apoyarse en lo que marcó. No uses frases que le sirvan a cualquiera ni elogios.
 - El test mide intereses, no capacidades: decí te interesa, preferís o te gusta, no sos muy bueno en ni tenés facilidad para.
 - No inventes experiencia, estudios ni datos de la persona. No nombres instituciones.
-- ${instruccion}
+- ${instruccion} ${delMomento}
 - ${SIN_GENERO}
 
 Respondé SOLO con JSON puro, sin markdown. No uses comillas dobles dentro de los textos:
