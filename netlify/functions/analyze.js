@@ -62,7 +62,7 @@ function promptVocacional(d) {
     : primero.n === segundo.n ? "Los dos primeros perfiles empatan: tratalos con el mismo peso."
     : "";
   const instruccion = menor
-    ? `La persona es adolescente: usá palabras simples y hablá de carreras universitarias, tecnicaturas y oficios que existan en Argentina, no de puestos de trabajo. No uses las palabras reconversión, mercado laboral ni perfil profesional. En titular_linkedin escribí una frase corta sobre lo que le interesa. En estilo_trabajo contá cómo encara proyectos o el estudio.`
+    ? `La persona es adolescente: usá palabras simples y hablá de carreras universitarias, tecnicaturas y oficios que existan en Argentina, no de puestos de trabajo. No uses las palabras reconversión, mercado laboral ni perfil profesional. En estilo_trabajo contá cómo encara proyectos o el estudio.`
     : `Hablá de trabajos y estudios concretos que existan en Argentina, y tené en cuenta el momento que atraviesa.`;
   return `Escribís la devolución de un test de intereses vocacionales (modelo de Holland) para una persona de Argentina.
 
@@ -84,7 +84,7 @@ CÓMO ESCRIBIR
 - ${SIN_GENERO}
 
 Respondé SOLO con JSON puro, sin markdown. No uses comillas dobles dentro de los textos:
-{"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"2 párrafos separados por \\n\\n, de 2 o 3 oraciones cada uno. El primero: qué le interesa, según lo que más marcó. El segundo: qué le suma lo que quedó en segundo lugar","areas":["4 trabajos u oficios conocidos, solo el nombre, distintos de ${area}"],"competencias_linkedin":["5 competencias para el CV, de 1 a 3 palabras"],"estilo_trabajo":"una oración de hasta 20 palabras que empiece con Soy una persona que","entornos":"2 oraciones: en qué lugares de trabajo podría estar a gusto y en cuáles no tanto","titular_linkedin":"hasta 8 palabras, sin inventar un cargo"}`;
+{"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"2 párrafos separados por \\n\\n, de 2 o 3 oraciones cada uno. El primero: qué le interesa, según lo que más marcó. El segundo: qué le suma lo que quedó en segundo lugar","areas":["4 trabajos u oficios conocidos, solo el nombre, distintos de ${area}"],"competencias_linkedin":["5 competencias para el CV, de 1 a 3 palabras"],"estilo_trabajo":"una oración de hasta 20 palabras que empiece con Soy una persona que","entornos":"2 oraciones: en qué lugares de trabajo podría estar a gusto y en cuáles no tanto"}`;
 }
 
 function promptEneagrama(d) {
