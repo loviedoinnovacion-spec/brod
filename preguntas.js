@@ -81,6 +81,43 @@ function loQueInteresa(letras){
   return b.n?[...INTERESES[a.k],INTERESES[b.k][0]]:INTERESES[a.k];
 }
 
+// "Así aparece tu perfil en los avisos": frases textuales de avisos reales.
+// Fuente: 36 avisos del Portal Empleo (portalempleo.gob.ar), leídos el 26/12/2026.
+// Qué frase va con cada perfil es un criterio nuestro. No nombrar a las empresas.
+// f: frase textual, d: qué quiere decir, a: de qué aviso salió.
+const AVISOS_FUENTE='Leímos 36 avisos del Portal Empleo, el sitio oficial de empleo de la Argentina, el 26/12/2026. Es una muestra chica, no una estadística. Nosotros elegimos qué frase va con cada perfil. El test muestra lo que te interesa, no lo que ya sabés hacer.';
+const AVISOS={
+  R:{frases:[
+    {f:'Reparación de paredes y pisos',d:'arreglar lo que se rompe en un edificio.',a:'Aviso de albañilería, Ciudad de Buenos Aires'},
+    {f:'Diagnóstico y detección de fallas mecánicas',d:'descubrir por qué una máquina no anda.',a:'Aviso de mantenimiento de máquinas, Ciudad de Buenos Aires'},
+    {f:'Lijar, sopletear, empaquetar',d:'preparar y terminar piezas de madera.',a:'Aviso de ayudante de carpintería, Santa Fe'}]},
+  I:{nota:'En estos avisos aparece poco. Con una muestra chica no se puede decir que falte trabajo.',frases:[
+    {f:'Análisis fisicoquímicos y sensoriales',d:'medir y probar un alimento para saber si está bien.',a:'Aviso de control de calidad, provincia de Buenos Aires'},
+    {f:'Monitoreo de tendencias del mercado',d:'averiguar qué compra y qué busca la gente.',a:'Aviso de marketing, provincia de Buenos Aires'},
+    {f:'Análisis de cuentas patrimoniales y de resultados',d:'revisar los números de una empresa para entender cómo le va.',a:'Aviso de ayudante de contador, Salta'}]},
+  A:{nota:'En estos avisos aparece muy poco. Con una muestra chica no se puede decir que falte trabajo.',frases:[
+    {f:'Coordinación con fotógrafos, diseñadores y creadores de contenido',d:'trabajar con quienes hacen las fotos, los diseños y los videos de una marca.',a:'Aviso de marketing, provincia de Buenos Aires'},
+    {f:'iniciativa para proponer juegos',d:'inventar actividades para chicos.',a:'Aviso de cuidado de niños, Misiones'}]},
+  S:{frases:[
+    {f:'compañía y cuidado personalizado',d:'acompañar a cada persona según lo que necesita.',a:'Aviso de cuidado de personas mayores, Ciudad de Buenos Aires'},
+    {f:'Recibir a los pacientes en mostrador y orientarlos',d:'atender a quien llega y explicarle qué tiene que hacer.',a:'Aviso de recepción en un centro de salud, Chaco'},
+    {f:'una persona paciente, muy empática',d:'alguien que escucha y entiende cómo se siente el otro.',a:'Aviso de cuidado de niños, Misiones'}]},
+  E:{nota:'En estos avisos aparece como vender y coordinar gente, no como crear un negocio propio.',frases:[
+    {f:'cumplimiento de los objetivos de venta',d:'llegar a la cantidad de ventas que se propuso el comercio.',a:'Aviso de ventas, provincia de Buenos Aires'},
+    {f:'coordinar tareas y distribuir trabajos entre operarios',d:'organizar a un equipo y decidir quién hace qué.',a:'Aviso de jefatura de mantenimiento, Ciudad de Buenos Aires'},
+    {f:'Asesoramiento sobre beneficios y promociones vigentes',d:'contarle a un cliente qué ofertas hay y ayudarlo a elegir.',a:'Aviso de estación de servicio, provincia de Buenos Aires'}]},
+  C:{frases:[
+    {f:'Organización y archivo de documentación',d:'guardar los papeles de forma que se encuentren rápido.',a:'Aviso administrativo, Mendoza'},
+    {f:'Carga y actualización de datos en planillas de cálculo',d:'pasar información a Excel y mantenerla al día.',a:'Aviso administrativo, Neuquén'},
+    {f:'Control y conteo de mercadería',d:'contar los productos y ver si falta algo.',a:'Aviso de inventario, provincia de Buenos Aires'}]},
+};
+// Los dos perfiles principales: hasta tres frases del primero y dos del segundo
+function enLosAvisos(letras){
+  const [a,b]=ordenarPerfiles(letras);
+  const de=(k,n)=>({k,nota:AVISOS[k].nota||'',frases:AVISOS[k].frases.slice(0,n)});
+  return b.n?[de(a.k,3),de(b.k,2)]:[de(a.k,3)];
+}
+
 // "Para probar antes de decidir": dos cosas del perfil principal y una del segundo
 const PRUEBAS={
   R:['Arreglá o armá algo en tu casa, de principio a fin.','Pedile a alguien que tenga un oficio que te deje mirar cómo trabaja un día.'],
@@ -95,4 +132,4 @@ function paraProbar(letras){
   return b.n?[...PRUEBAS[a.k],PRUEBAS[b.k][0]]:PRUEBAS[a.k];
 }
 
-if(typeof module!=='undefined')module.exports={VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,paraProbar};
+if(typeof module!=='undefined')module.exports={VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,paraProbar};
