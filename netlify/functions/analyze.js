@@ -136,6 +136,8 @@ exports.handler = async (event) => {
     let rawText = '';
     if (data.content && Array.isArray(data.content)) {
       rawText = data.content.map(c => c.text || '').join('');
+      // "con vos misma" -> "con vos": la IA a veces supone el género igual
+      rawText = rawText.replace(/\b(contigo|vos|ti) mism[oa]\b/gi, (m, p) => p.toLowerCase() === 'contigo' ? 'con vos' : p[0] === 'V' ? 'Vos' : 'vos');
     } else if (data.error) {
       console.log("Error de API:", JSON.stringify(data.error));
       return {
