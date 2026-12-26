@@ -1,3 +1,5 @@
+const { VQUESTIONS, ordenarPerfiles } = require("../../preguntas.js");
+
 // ── TEXTO PARA LA IA ──
 // La página manda solo puntajes. El texto se arma acá para que nadie pueda usar la clave de IA para otra cosa.
 const CONTEXTOS = {
@@ -14,7 +16,6 @@ const RIASEC = {
   E: { name: "Emprendedor", desc: "Líder, ambicioso/a y persuasivo/a" },
   C: { name: "Convencional", desc: "Organizado/a, metódico/a y estructurado/a" },
 };
-const RIASEC_TOTAL = 24; // preguntas del test vocacional
 const ENEA = [
   { name: "Perfeccionista", desc: "Sos detallista, organizado/a y tenés altos estándares de calidad." },
   { name: "Ayudador", desc: "Tenés una gran capacidad empática y disfrutás cuidar a otros." },
@@ -45,25 +46,39 @@ function datosPersona(d) {
 }
 
 function promptVocacional(d) {
-  const p = d.puntajes || {};
-  const riasec = {};
-  for (const k of Object.keys(RIASEC)) {
-    if (!Number.isInteger(p[k]) || p[k] < 0) return null;
-    riasec[k] = p[k];
-  }
-  const total = Object.values(riasec).reduce((a, b) => a + b, 0);
-  if (total !== RIASEC_TOTAL) return null;
+  // Una letra por pregunta: el perfil de la opción elegida. Los textos salen de preguntas.js
+  if (typeof d.respuestas !== "string" || !/^[RIASEC]+$/.test(d.respuestas) || d.respuestas.length !== VQUESTIONS.length) return null;
+  const letras = d.respuestas.split("");
 
   const { menor, edad, localidad, contexto } = datosPersona(d);
-  const sorted = Object.entries(riasec).sort((a, b) => b[1] - a[1]);
-  const top3 = sorted.slice(0, 3).map(([k, v]) => `${RIASEC[k].name} (${v}/${total})`).join(", ");
-  const scoresSummary = Object.entries(riasec).map(([k, v]) => `${RIASEC[k].name}: ${v}/${total}`).join(", ");
-  const topDim = sorted[0][0];
-  const secondDim = sorted[1][0];
+  const orden = ordenarPerfiles(letras);
+  const [primero, segundo, tercero] = orden;
+  const puntajes = orden.map(({ k, n }) => `${RIASEC[k].name}: ${n}`).join(", ");
+  const elegidas = ({ k, n }) => n === 0 ? "" : `\nRespuestas que suman a ${RIASEC[k].name} (${RIASEC[k].desc}):\n` +
+    letras.map((l, i) => l === k ? `- ${VQUESTIONS[i].text} ${VQUESTIONS[i].opts[VQUESTIONS[i].dims.indexOf(k)]}` : "").filter(Boolean).join("\n");
+  const situacion = segundo.n === 0 ? "Todas las respuestas van al mismo perfil."
+    : primero.n - tercero.n <= 1 ? "Las respuestas quedaron muy repartidas: decilo y no exageres la diferencia entre perfiles."
+    : primero.n === segundo.n ? "Los dos primeros perfiles empatan: tratalos con el mismo peso."
+    : "";
   const instruccion = menor
-    ? `ATENCION: Esta persona tiene ${edad} y es adolescente. Usa tono cercano y motivador, sin lenguaje corporativo. Habla de carreras universitarias y tecnicas en Argentina (UBA, UNC, UNLP, UNNE, UTN). No uses palabras como reconversion, mercado laboral o perfil profesional. En titular_linkedin escribe una frase motivadora sobre quien es esta persona, no un titulo de LinkedIn. En estilo_trabajo describe como aprende y se relaciona con proyectos, no como se comporta en el trabajo.`
-    : `Genera un perfil profesional personalizado. Areas y carreras orientadas al mercado laboral argentino (UBA, UNC, UNLP, etc.). Adapta al momento vital.`;
-  return `Sos un experto en orientacion vocacional basada en el modelo Holland/RIASEC, con profundo conocimiento del mercado laboral argentino. Una persona completo un test vocacional.\n\nDATOS: Edad: ${edad}, Localidad: ${localidad}\nMOMENTO VITAL: ${contexto}\n\nPUNTAJES RIASEC (sobre ${total} respuestas):\n${scoresSummary}\n\nDIMENSION PRINCIPAL: ${RIASEC[topDim].name} - ${RIASEC[topDim].desc}\nDIMENSION SECUNDARIA: ${RIASEC[secondDim].name} - ${RIASEC[secondDim].desc}\nPERFIL TOP 3: ${top3}\n\n${instruccion} ${SIN_GENERO}\n\nResponde SOLO con JSON puro (sin markdown ni backticks). IMPORTANTE: no uses comillas dobles dentro de los valores de texto, no uses apostrofes ni caracteres especiales. Solo texto plano:\n{"titulo":"Nombre del perfil vocacional","subtitulo":"Frase esencia laboral","descripcion":"3 parrafos en segunda persona separados por \\n\\n","area_principal":"Area vocacional principal (1 sola)","area_principal_desc":"2-3 oraciones en segunda persona","areas":["5-6 areas adicionales"],"fortalezas":["5 fortalezas laborales"],"desafios":["4 desafios con empatia"],"competencias_linkedin":["6-8 competencias como sustantivos"],"estilo_trabajo":"Frase que empiece con Soy una persona que...","entornos":"2-3 entornos laborales orientados a Argentina","titular_linkedin":"Titular de maximo 10 palabras"}`;
+    ? `La persona es adolescente: usá palabras simples y hablá de carreras universitarias, tecnicaturas y oficios que existan en Argentina, no de puestos de trabajo. No uses las palabras reconversión, mercado laboral ni perfil profesional. En titular_linkedin escribí una frase corta sobre lo que le interesa. En estilo_trabajo contá cómo encara proyectos o el estudio.`
+    : `Hablá de trabajos y estudios concretos que existan en Argentina, y tené en cuenta el momento que atraviesa.`;
+  return `Escribís la devolución de un test de intereses vocacionales (modelo de Holland) para una persona de Argentina.
+
+PERSONA: ${edad}. Localidad: ${localidad}. Momento: ${contexto}.
+PUNTAJES (sobre ${letras.length} preguntas): ${puntajes}. ${situacion}
+${[primero, segundo, tercero].map(elegidas).join("\n")}
+
+CÓMO ESCRIBIR
+- Español rioplatense, de vos, frases cortas. Todo lo que afirmes tiene que apoyarse en las respuestas de arriba.
+- No uses frases que le sirvan a cualquiera, como tenés un gran potencial, sos una persona única o tu capacidad de adaptarte.
+- No elogies. El test mide intereses, no capacidades: decí te interesa, preferís o elegiste, no sos muy bueno en ni tenés facilidad para.
+- No inventes experiencia, estudios ni datos de la persona. No nombres instituciones.
+- ${instruccion}
+- ${SIN_GENERO}
+
+Respondé SOLO con JSON puro, sin markdown. No uses comillas dobles dentro de los textos:
+{"subtitulo":"una frase de hasta 15 palabras que diga qué combina esta persona","descripcion":"2 párrafos de hasta 45 palabras cada uno, separados por \\n\\n. El primero: qué tienen en común las respuestas del perfil principal, sin repetir los puntajes. El segundo: qué le agrega el segundo perfil y, si las respuestas muestran alguna tensión entre los dos, cuál es","area_principal":"un área concreta, hasta 6 palabras","area_principal_desc":"hasta 30 palabras: por qué esa área, nombrando una respuesta","areas":["4 áreas u ocupaciones concretas y distintas entre sí"],"fortalezas":["3 puntos a favor, de hasta 18 palabras, cada uno apoyado en una respuesta"],"desafios":["2 cosas a probar o a tener en cuenta, de hasta 20 palabras, según lo que menos eligió"],"competencias_linkedin":["5 competencias para el CV, de 1 a 3 palabras"],"estilo_trabajo":"una frase de hasta 25 palabras que empiece con Soy una persona que","entornos":"hasta 25 palabras: en qué lugares de trabajo encajaría y en cuáles le costaría","titular_linkedin":"hasta 8 palabras, sin inventar un cargo"}`;
 }
 
 function promptEneagrama(d) {

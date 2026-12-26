@@ -152,6 +152,9 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .section-label.enea-label::before { background: var(--enea); }
 .result-card { background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--blue); padding: 28px; line-height: 1.8; font-size: 15px; font-weight: 300; color: var(--ink2); box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
 .result-card p { margin-bottom: 14px; } .result-card p:last-child { margin-bottom: 0; }
+.porque-lista { margin: 0 0 14px 20px; }
+.porque-lista li { margin-bottom: 6px; }
+#result-porque strong { font-weight: 500; }
 .areas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
 .area-chip { background: var(--white); border: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; gap: 10px; transition: all 0.2s; }
 .area-chip:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(30,58,138,0.1); }
@@ -261,7 +264,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
           <li>Para armar tu resultado.</li>
           <li>Para avisarte de herramientas y talleres, solo si dejás tu email.</li>
         </ul>
-        <p><strong>Quién más interviene.</strong> El texto de tu resultado lo escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad, localidad, momento actual y puntajes, sin tu nombre ni tu email. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
+        <p><strong>Quién más interviene.</strong> El texto de tu resultado lo escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad y tus puntajes y, en el perfil vocacional, también tu localidad, tu momento actual y las opciones que elegiste. Nunca le enviamos tu nombre ni tu email. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
         <p><strong>Qué es obligatorio.</strong> Hacer el test es voluntario. Sin nombre, edad y localidad no podemos mostrarte el resultado. El email y las preguntas sobre estudio y trabajo son opcionales.</p>
         <p><strong>Tus derechos.</strong> Podés pedir gratis ver, corregir o borrar tus datos escribiendo a ese correo (Ley 25.326). Si no te respondemos, podés reclamar ante la Agencia de Acceso a la Información Pública.</p>
         <p><strong>Si tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email.</p>
@@ -473,7 +476,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <p class="result-subtitle" id="result-subtitle">—</p>
   </div>
   <div class="result-body">
-    <div class="result-section"><div class="section-label">— Descripción general</div><div class="result-card" id="result-desc">—</div></div>
+    <div class="result-section"><div class="section-label">— Por qué te salió esto</div><div class="result-card"><div id="result-porque"></div><div id="result-desc">—</div></div></div>
     <div class="result-section">
       <div class="section-label">— Tu área vocacional principal</div>
       <div id="result-area-principal" style="background:var(--blue);color:white;padding:24px 28px;margin-bottom:12px;">
@@ -527,6 +530,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 <div id="pdf-content" style="display:none;"></div>
 </div>
 
+<script src="preguntas.js"></script>
 <script>
 // ── NAVEGACIÓN ──
 function goTo(id){
@@ -536,8 +540,8 @@ function goTo(id){
 }
 
 // ── DATOS USUARIO ──
-const CONSENT_VERSION='borrador-2026-12';
-const TEST_VERSION='3';
+const CONSENT_VERSION='borrador-2026-12b';
+const TEST_VERSION='4';
 let userData={};
 function esMenor(){
   return userData.edad && parseInt(userData.edad) < 18;
@@ -622,6 +626,7 @@ function mostrarResultadoFinal(){
     goTo('screen-result');
     document.getElementById('result-title').textContent=r.titulo||'Tu perfil';
     document.getElementById('result-subtitle').textContent=r.subtitulo||'';
+    document.getElementById('result-porque').innerHTML=textoPorque(r._letras);
     document.getElementById('result-desc').innerHTML=((r.descripcion||'').split('\n\n').map(p=>`<p>${p}</p>`).join(''))||'—';
     if(r.area_principal){
       document.getElementById('result-area-nombre').textContent=r.area_principal;
@@ -633,7 +638,7 @@ function mostrarResultadoFinal(){
     // RIASEC
     const riasecEl=document.getElementById('result-riasec');
     if(riasecEl&&r._riasec){
-      const sortedR=Object.entries(r._riasec).sort((a,b)=>b[1]-a[1]);
+      const sortedR=ordenarPerfiles(r._letras).map(({k})=>[k,r._riasec[k]]);
       const maxR=Math.max(...Object.values(r._riasec));
       riasecEl.innerHTML=sortedR.map(([k,v])=>`<div class="score-row"><div class="score-label">${(RIASEC_LABELS[k]||{name:k}).name}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${maxR>0?(v/maxR)*100:0}%;background:${v===maxR?'var(--blue)':'#93c5fd'}"></div></div><div class="score-val">${v}/${r._total||0}</div></div>`).join('');
     }
@@ -694,13 +699,34 @@ const RIASEC_LABELS={
   C:{name:"Convencional",desc:"Organizado/a, metódico/a y estructurado/a"}
 };
 
+// "Social y Emprendedor": los dos perfiles más elegidos
+function tituloPerfil(letras){
+  const [a,b]=ordenarPerfiles(letras);
+  if(!b.n)return RIASEC_LABELS[a.k].name;
+  return `${RIASEC_LABELS[a.k].name} ${b.k==='I'?'e':'y'} ${RIASEC_LABELS[b.k].name}`;
+}
+// Explicación armada con las respuestas reales, sin IA
+function textoPorque(letras){
+  const [a,b,c]=ordenarPerfiles(letras);
+  const nom=x=>`<strong>${RIASEC_LABELS[x.k].name}</strong>`;
+  const vez=x=>x.n===1?'1 vez':`${x.n} veces`;
+  const parejo=b.n&&a.n-c.n<=1;
+  const cuenta=!b.n?`En las ${letras.length} preguntas elegiste la opción del perfil ${nom(a)}.`
+    :a.n===b.n?`De ${letras.length} preguntas, elegiste ${vez(a)} la opción del perfil ${nom(a)} y otras ${a.n} la del perfil ${nom(b)}: es un empate.`
+    :`De ${letras.length} preguntas, elegiste ${vez(a)} la opción del perfil ${nom(a)} y ${vez(b)} la del perfil ${nom(b)}.`;
+  const ej=letras.map((l,i)=>({l,i})).filter(x=>x.l===a.k);
+  const tres=ej.length<=3?ej:[ej[0],ej[Math.floor(ej.length/2)],ej[ej.length-1]];
+  return `<p>${cuenta}${parejo?' Tus respuestas quedaron muy repartidas, así que tomá este resultado como un punto de partida.':''}</p>`
+    +`<p>Algunas respuestas que te llevaron a ${nom(a)}:</p><ul class="porque-lista">${tres.map(({i})=>`<li>${VQUESTIONS[i].text} <strong>${VQUESTIONS[i].opts[VQUESTIONS[i].dims.indexOf(a.k)]}.</strong></li>`).join('')}</ul>`;
+}
+
 function calcRIASEC(answers){
   const scores={R:0,I:0,A:0,S:0,E:0,C:0};
   answers.forEach((ans,i)=>{if(ans!==null&&VQUESTIONS[i]){const dim=VQUESTIONS[i].dims[ans];if(dim)scores[dim]=(scores[dim]||0)+1;}});
   return scores;
 }
 
-const LETTERS=['A','B','C','D'];
+const LETTERS=['A','B','C','D','E','F'];
 let contextoVoc=null;
 const CONTEXTO_LABELS={
   definiendo:"Definiendo mi camino por primera vez",
@@ -728,32 +754,7 @@ function confirmarContexto(tipo){
 }
 
 // ── QUIZ VOCACIONAL ──
-const VQUESTIONS=[
-  {cat:"Actividades prácticas",text:"¿Qué preferís hacer en tu tiempo libre?",opts:["Arreglar o construir cosas con las manos","Leer o estudiar sobre temas que me interesan","Organizar eventos o salidas con amigos","Crear algo artístico o expresivo"],dims:["R","I","S","A"]},
-  {cat:"Entorno de trabajo",text:"¿En qué tipo de entorno te sentís más cómodo/a trabajando?",opts:["Al aire libre o en espacios físicos activos","En un laboratorio o lugar de experimentación","En una oficina con personas y reuniones","En un estudio creativo o lugar con libertad visual"],dims:["R","I","S","A"]},
-  {cat:"Herramientas",text:"Si tuvieras que aprender algo nuevo mañana, ¿qué elegirías?",opts:["Usar una herramienta o maquinaria nueva","Programar o analizar datos","Hablar en público o negociar","Dibujar, fotografiar o diseñar"],dims:["R","I","E","A"]},
-  {cat:"Resolución de problemas",text:"Frente a un problema, ¿cuál es tu primer impulso?",opts:["Busco soluciones concretas y las ejecuto","Investigo y analizo antes de actuar","Consulto con otros y busco consenso","Improviso y confío en mi intuición"],dims:["R","I","S","A"]},
-  {cat:"Curiosidad intelectual",text:"¿Qué tipo de preguntas te generan más entusiasmo?",opts:["¿Cómo funciona esto exactamente?","¿Por qué las personas actúan así?","¿Cómo podemos organizarnos mejor?","¿Cómo se puede expresar esta idea?"],dims:["I","S","C","A"]},
-  {cat:"Aprendizaje",text:"¿Cómo preferís aprender algo nuevo?",opts:["Experimentando y probando yo mismo/a","Leyendo teoría y profundizando conceptos","Aprendiendo en grupo o con un mentor","A través de ejemplos visuales o narrativos"],dims:["R","I","S","A"]},
-  {cat:"Proyectos",text:"¿Qué tipo de proyecto te motivaría más?",opts:["Diseñar un sistema técnico o mecánico","Investigar un fenómeno natural o social","Coordinar un equipo para un objetivo común","Producir una obra o contenido creativo"],dims:["R","I","E","A"]},
-  {cat:"Trabajo intelectual",text:"Cuando leés o estudiás, ¿qué te resulta más satisfactorio?",opts:["Entender cómo funciona algo paso a paso","Llegar a conclusiones después de mucho análisis","Aplicar lo aprendido con otras personas","Imaginar posibilidades nuevas a partir de lo que leo"],dims:["R","I","S","A"]},
-  {cat:"Expresión personal",text:"¿Cómo expresás mejor lo que sentís o pensás?",opts:["A través de acciones concretas","Con argumentos y datos","Hablando y conectando con otros","Con imágenes, música, escritura o diseño"],dims:["R","I","S","A"]},
-  {cat:"Creatividad",text:"¿Qué valorás más en un trabajo?",opts:["Que sea útil y tenga impacto real","Que sea riguroso e intelectualmente desafiante","Que implique colaboración y relaciones humanas","Que me dé libertad para ser creativo/a"],dims:["R","I","S","A"]},
-  {cat:"Estética",text:"¿Cuál de estas actividades disfrutarías más?",opts:["Construir o reparar algo físico","Analizar datos para encontrar patrones","Liderar una reunión o presentación","Escribir, ilustrar o componer algo propio"],dims:["R","I","E","A"]},
-  {cat:"Ambigüedad",text:"¿Cómo te sentís frente a situaciones abiertas, sin una respuesta clara?",opts:["Me genera ansiedad, prefiero instrucciones claras","Me interesa encontrar la respuesta correcta","Prefiero decidir en conjunto","Me entusiasma, disfruto explorar"],dims:["C","I","S","A"]},
-  {cat:"Relaciones interpersonales",text:"¿Qué rol solés tener en un grupo?",opts:["El que hace y ejecuta las tareas","El que piensa y analiza la situación","El que organiza y sostiene al grupo","El que propone ideas nuevas o diferentes"],dims:["R","I","S","A"]},
-  {cat:"Motivación social",text:"¿Qué te hace sentir que tu trabajo tiene sentido?",opts:["Ver resultados concretos y tangibles","Que el análisis que hice fue correcto","Que ayudé a alguien o mejoré algo para otros","Que creé algo que impacta o emociona"],dims:["R","I","S","A"]},
-  {cat:"Comunicación",text:"¿Cómo preferís comunicarte en el trabajo?",opts:["Con instrucciones claras y directas","Con informes detallados y bien fundamentados","En conversaciones fluidas y empáticas","A través de presentaciones o recursos visuales"],dims:["C","I","S","A"]},
-  {cat:"Impacto",text:"Si pudieras elegir, ¿cuál sería tu contribución ideal al mundo?",opts:["Construir infraestructura o soluciones físicas","Generar conocimiento o descubrimientos","Mejorar la vida de personas o comunidades","Crear cultura, arte o experiencias"],dims:["R","I","S","A"]},
-  {cat:"Liderazgo",text:"¿Cómo te relacionás con el liderazgo?",opts:["Prefiero ejecutar tareas bien definidas","Prefiero liderar desde el conocimiento técnico","Me siento cómodo/a guiando e inspirando equipos","Lidero desde la visión y la originalidad"],dims:["C","I","E","A"]},
-  {cat:"Riesgo",text:"¿Cómo te sentís frente a la incertidumbre y el riesgo?",opts:["Prefiero entornos estables y predecibles","Analizo el riesgo antes de decidir","Confío en el equipo para navegarlo","Me motiva, es donde me siento vivo/a"],dims:["C","I","S","E"]},
-  {cat:"Objetivos",text:"¿Cuál de estos objetivos profesionales te moviliza más?",opts:["Dominar un oficio o habilidad técnica","Convertirme en referente en mi área","Generar cambio social o comunitario","Crear algo innovador desde cero"],dims:["R","I","S","E"]},
-  {cat:"Decisiones",text:"¿Cómo tomás decisiones importantes?",opts:["Con criterios prácticos y concretos","Con análisis de datos y evidencia","Considerando el impacto en las personas","Confío en mi intuición y visión"],dims:["R","I","S","A"]},
-  {cat:"Organización",text:"¿Cómo describís tu forma de organizarte?",opts:["Muy ordenado/a, con procesos claros","Sistemático/a, con metodologías definidas","Flexible, me adapto al equipo","Caótico/a pero creativo/a"],dims:["C","C","S","A"]},
-  {cat:"Rutina",text:"¿Cómo preferís estructurar tu semana de trabajo?",opts:["Con tareas rutinarias y bien definidas","Con proyectos de investigación de largo plazo","Con mucho trabajo en equipo y reuniones","Con variedad y sin agenda rígida"],dims:["C","I","S","A"]},
-  {cat:"Atención al detalle",text:"¿Qué actitud tenés frente a los errores o la precisión?",opts:["Me molesta mucho cometer errores, soy muy preciso/a","Los analizo para entender qué falló","Los asumo en equipo y buscamos soluciones juntos","Los veo como parte del proceso creativo"],dims:["C","I","S","A"]},
-  {cat:"Entorno laboral ideal",text:"¿Cuál sería tu entorno laboral ideal?",opts:["Una empresa grande con procesos claros","Un centro de investigación o universidad","Una organización con fuerte misión social","Una startup, agencia creativa o emprendimiento propio"],dims:["C","I","S","E"]},
-];
+// VQUESTIONS y ordenarPerfiles están en preguntas.js
 
 let vAnswers=[],vCurrent=0;
 function startVocacional(){vAnswers=new Array(VQUESTIONS.length).fill(null);vCurrent=0;buildVQ();goTo('screen-quiz');showVQ(0);}
@@ -792,9 +793,10 @@ async function submitVocacional(){
   document.getElementById('loader-text').textContent='Procesando tu perfil vocacional...';
   goTo('screen-loading');
   const riasec=calcRIASEC(vAnswers);
+  const letras=vAnswers.map((a,i)=>VQUESTIONS[i].dims[a]);
   const total=Object.values(riasec).reduce((a,b)=>a+b,0);
   try{
-    const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analizar:{herramienta:"vocacional",puntajes:riasec,edad:userData.edad,localidad:userData.localidad,contexto:contextoVoc}})});
+    const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analizar:{herramienta:"vocacional",respuestas:letras.join(""),edad:userData.edad,localidad:userData.localidad,contexto:contextoVoc}})});
     const data=await res.json();
     // FIX: validar data.content antes de mapear
     if(!data||!data.content||!Array.isArray(data.content)){
@@ -802,6 +804,8 @@ async function submitVocacional(){
     }
     const rawText=data.content.map(c=>c.text||'').join('');
     const r=parseAPIJson(rawText);
+    r.titulo=tituloPerfil(letras);
+    r._letras=letras;
     r._riasec=riasec;
     r._total=total;
     mostrarEmailAntes(r,'vocacional');
@@ -809,6 +813,7 @@ async function submitVocacional(){
     goTo('screen-result');
     document.getElementById('result-title').textContent='Algo salió mal';
     document.getElementById('result-subtitle').textContent='Hubo un problema al procesar tu perfil.';
+    document.getElementById('result-porque').innerHTML='';
     document.getElementById('result-desc').innerHTML=`<div class="error-box">${err.message}<br><br><button onclick="submitVocacional()" style="margin-top:12px;background:var(--blue);color:white;border:none;padding:12px 28px;font-family:Outfit,sans-serif;font-size:13px;font-weight:600;cursor:pointer;">↺ Reintentar</button></div>`;
   }
 }
@@ -947,7 +952,7 @@ function descargarPDF(tipo){
   if(tipo==='vocacional'){
     const titulo=document.getElementById('result-title').textContent;
     const subtitulo=document.getElementById('result-subtitle').textContent;
-    const desc=document.getElementById('result-desc').innerHTML;
+    const desc=document.getElementById('result-porque').innerHTML+document.getElementById('result-desc').innerHTML;
     const areas=Array.from(document.querySelectorAll('#result-areas .area-name')).map(a=>a.textContent);
     const fortalezas=Array.from(document.querySelectorAll('#result-strengths .strength-item span:last-child')).map(a=>a.textContent);
     const desafios=Array.from(document.querySelectorAll('#result-challenges .challenge-item span:last-child')).map(a=>a.textContent);
@@ -955,7 +960,7 @@ function descargarPDF(tipo){
     const estilo=document.getElementById('result-estilo')?.textContent||'';
     const competencias=Array.from(document.querySelectorAll('#result-competencias .area-name')).map(a=>a.textContent);
     const entornos=document.getElementById('result-entornos')?.textContent||'';
-    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Descripción general</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Fortalezas laborales</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Desafíos a trabajar</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Titular para LinkedIn</div><div style="font-size:18px;font-weight:700;color:#1e3a8a;padding:12px 0;">${titular}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estilo}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para LinkedIn y CV</div><div class="pdf-chips">${competencias.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos laborales</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
+    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Fortalezas laborales</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Desafíos a trabajar</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Titular para LinkedIn</div><div style="font-size:18px;font-weight:700;color:#1e3a8a;padding:12px 0;">${titular}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estilo}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para LinkedIn y CV</div><div class="pdf-chips">${competencias.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos laborales</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }else{
     const nombre=document.getElementById('enea-result-name').textContent;
     const sub=document.getElementById('enea-result-sub').textContent;
