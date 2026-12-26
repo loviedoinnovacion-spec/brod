@@ -69,6 +69,10 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 @media(max-width:560px){.herramientas-grid{grid-template-columns:1fr;}}
 .herramienta-card { background: var(--white); border: 2px solid var(--border); padding: 32px 28px; cursor: pointer; transition: all 0.3s cubic-bezier(0.16,1,0.3,1); text-align: left; position: relative; overflow: hidden; }
 .herramienta-card:hover { border-color: var(--blue); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(30,58,138,0.12); }
+.herramienta-card.principal { grid-column: 1 / -1; border-color: var(--blue); background: #f0f4ff; }
+.herramienta-card.principal .hcard-title { font-size: 32px; }
+.herramienta-card.principal .hcard-desc { font-size: 15px; }
+.herramienta-card.enea { grid-column: 1 / -1; padding: 22px 28px; }
 .herramienta-card.enea:hover { border-color: var(--enea); box-shadow: 0 20px 60px rgba(109,40,217,0.12); }
 .hcard-accent { width: 40px; height: 4px; background: var(--blue); margin-bottom: 20px; transition: width 0.3s; }
 .herramienta-card:hover .hcard-accent { width: 60px; }
@@ -222,7 +226,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   </div>
   <div class="intro-eyebrow anim-fadeup-2">Herramientas de desarrollo personal</div>
   <h1 class="intro-title anim-fadeup-3">¿Qué? ¿Quién? <span>Vos.</span></h1>
-  <p class="intro-sub anim-fadeup-4">Dos herramientas para entenderte mejor y orientar tu desarrollo profesional.</p>
+  <p class="intro-sub anim-fadeup-4">Un test para orientar tu desarrollo profesional y otro para conocerte un poco más.</p>
   <button class="btn-primary anim-fadeup-5" onclick="goTo('screen-datos')">Comenzar →</button>
   <div class="intro-copyright anim-fadeup-5">
     Herramienta desarrollada por Espacio BrOD - Brechas y Oportunidades Digitales.<br>
@@ -291,12 +295,12 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   <div class="eleccion-wrap">
     <div class="step-eyebrow anim-fadeup" style="margin-bottom:24px;">— Paso 3 de 3 · Elegí tu herramienta</div>
     <h2 class="eleccion-saludo anim-fadeup-2" id="eleccion-saludo">¡Hola!</h2>
-    <p class="eleccion-sub anim-fadeup-3">¿Qué querés explorar hoy? Elegí la herramienta que más se adapte a lo que buscás.</p>
+    <p class="eleccion-sub anim-fadeup-3">¿Qué querés explorar hoy? Si buscás orientación laboral o de estudio, empezá por el perfil vocacional.</p>
     <div class="herramientas-grid anim-fadeup-3">
-      <div class="herramienta-card" onclick="goTo('screen-intro-voc')">
+      <div class="herramienta-card principal" onclick="goTo('screen-intro-voc')">
         <div class="hcard-accent"></div>
         <span class="hcard-icon">🧭</span>
-        <span class="hcard-tag">Orientación laboral</span>
+        <span class="hcard-tag">Orientación laboral · Empezá por acá</span>
         <div class="hcard-title">Perfil Vocacional</div>
         <div class="hcard-desc">Para quienes buscan orientación sobre qué carreras, trabajos o actividades se adaptan mejor a su forma de ser.</div>
         <div class="hcard-cta">Comenzar <span class="hcard-arrow">→</span> 24 preguntas</div>
@@ -304,9 +308,9 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
       <div class="herramienta-card enea" onclick="goTo('screen-intro-enea')">
         <div class="hcard-accent"></div>
         <span class="hcard-icon">🔮</span>
-        <span class="hcard-tag">Autoconocimiento</span>
+        <span class="hcard-tag">Para conocerte un poco más</span>
         <div class="hcard-title">Eneagrama</div>
-        <div class="hcard-desc">Para quienes quieren entender su personalidad en profundidad y cómo impacta en sus decisiones y desarrollo.</div>
+        <div class="hcard-desc">Para mirar tu forma de ser. No es una orientación laboral.</div>
         <div class="hcard-cta">Comenzar <span class="hcard-arrow">→</span> 36 preguntas</div>
       </div>
     </div>
@@ -358,12 +362,12 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
       </div>
       <div style="background:var(--white);border:1px solid var(--border);border-left:4px solid var(--enea);padding:20px 24px;">
         <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--enea);margin-bottom:8px;">Qué vas a obtener</div>
-        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">Un análisis profundo con tu tipo principal, orientación vocacional, fortalezas y áreas de crecimiento personalizadas.</p>
+        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">Una descripción de tu tipo principal, tus fortalezas y tus áreas de crecimiento. <strong>No es una orientación laboral:</strong> para eso está el perfil vocacional.</p>
       </div>
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;" class="anim-fadeup-4">
       <button class="btn-secondary" onclick="goTo('screen-eleccion')">← Volver</button>
-      <button class="btn-primary" style="background:var(--enea);" onclick="goTo('screen-contexto-enea')">Continuar →</button>
+      <button class="btn-primary" style="background:var(--enea);" onclick="startEneagrama()">Comenzar test →</button>
     </div>
   </div>
 </div>
@@ -400,42 +404,6 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <div style="display:flex;gap:12px;flex-wrap:wrap;">
       <button class="btn-secondary" onclick="goTo('screen-intro-voc')">← Volver</button>
       <button class="btn-primary" onclick="confirmarContexto('voc')">Comenzar test →</button>
-    </div>
-  </div>
-</div>
-
-<!-- CONTEXTO ENEAGRAMA -->
-<div id="screen-contexto-enea" class="screen" style="min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;background:var(--bg);">
-  <div style="width:100%;max-width:620px;">
-    <div class="step-eyebrow anim-fadeup" style="color:var(--enea);">— Eneagrama · Tu momento actual</div>
-    <h2 class="section-title anim-fadeup-2">¿En qué momento<br>estás hoy?</h2>
-    <p class="section-sub anim-fadeup-3">Elegí la opción que mejor describe tu situación.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;" class="anim-fadeup-3">
-      <div onclick="seleccionarContexto('enea','definiendo',this)" id="ctx-enea-definiendo" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
-        <div style="font-size:24px;margin-bottom:8px;">🌱</div>
-        <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Definiendo mi camino</div>
-        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Estoy en una etapa de exploración.</div>
-      </div>
-      <div onclick="seleccionarContexto('enea','cambio',this)" id="ctx-enea-cambio" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
-        <div style="font-size:24px;margin-bottom:8px;">🔄</div>
-        <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Quiero cambiar de trabajo</div>
-        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Quiero explorar algo diferente.</div>
-      </div>
-      <div onclick="seleccionarContexto('enea','horizontes',this)" id="ctx-enea-horizontes" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
-        <div style="font-size:24px;margin-bottom:8px;">🚀</div>
-        <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Busco nuevos horizontes</div>
-        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Quiero sumar sin dejar lo actual.</div>
-      </div>
-      <div onclick="seleccionarContexto('enea','regreso',this)" id="ctx-enea-regreso" style="background:white;border:2px solid #e5e7eb;padding:20px;cursor:pointer;transition:all 0.2s;">
-        <div style="font-size:24px;margin-bottom:8px;">🔁</div>
-        <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:4px;">Volviendo al mercado</div>
-        <div style="font-size:12px;color:#6b7280;font-weight:300;line-height:1.5;">Quiero reinsertarme o reorientarme.</div>
-      </div>
-    </div>
-    <div id="contexto-enea-error" style="display:none;font-size:12px;color:var(--danger);background:#fef2f2;padding:10px 14px;border-left:3px solid var(--danger);margin-bottom:16px;">Por favor elegí una opción antes de continuar.</div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;">
-      <button class="btn-secondary" onclick="goTo('screen-intro-enea')">← Volver</button>
-      <button class="btn-primary" style="background:var(--enea);" onclick="confirmarContexto('enea')">Comenzar test →</button>
     </div>
   </div>
 </div>
@@ -543,23 +511,10 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   </div>
   <div class="enea-body">
     <div class="result-section"><div class="section-label enea-label">— Análisis de tu personalidad</div><div class="result-card" style="border-left-color:var(--enea);" id="enea-result-desc">—</div></div>
-    <div class="result-section">
-      <div class="section-label enea-label">— Tu área vocacional principal</div>
-      <div id="enea-area-principal" style="background:var(--enea);color:white;padding:24px 28px;margin-bottom:12px;">
-        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.7);margin-bottom:8px;">🏆 Mejor match para vos</div>
-        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:8px;" id="enea-area-nombre">—</div>
-        <div style="font-size:13px;font-weight:300;line-height:1.7;color:rgba(255,255,255,0.9);" id="enea-area-desc">—</div>
-      </div>
-      <div class="section-label enea-label" style="margin-top:20px;">— Otras áreas afines</div>
-      <div class="areas-grid" id="enea-result-areas"></div>
-    </div>
     <div class="result-section"><div class="section-label enea-label">— Tus fortalezas</div><div class="strengths-list" id="enea-result-strengths"></div></div>
     <div class="result-section"><div class="section-label enea-label">— Áreas de crecimiento</div><div class="challenges-list" id="enea-result-challenges"></div></div>
     <div class="result-section"><div class="section-label enea-label">— Puntajes por tipo</div><div class="scores-grid" id="enea-scores"></div></div>
-    <div class="result-section"><div class="section-label enea-label">— Titular sugerido para LinkedIn</div><div class="result-card" style="border-left-color:var(--enea);font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--enea);text-align:center;padding:28px;" id="enea-titular">—</div></div>
-    <div class="result-section"><div class="section-label enea-label">— Cómo describirte en una entrevista</div><div class="result-card" style="border-left-color:var(--enea);font-style:italic;font-size:15px;" id="enea-estilo">—</div></div>
-    <div class="result-section"><div class="section-label enea-label">— Competencias para LinkedIn y CV</div><div class="areas-grid" id="enea-competencias"></div></div>
-    <div class="result-section"><div class="section-label enea-label">— Entornos donde mejor te desenvolvés</div><div class="result-card" style="border-left-color:var(--enea);" id="enea-entornos">—</div></div>
+    <div class="consent-box" style="border-left-color:var(--enea);"><p><strong>Tené en cuenta.</strong> El eneagrama es una herramienta de autoconocimiento. No es una orientación laboral ni dice de qué trabajar o qué estudiar.</p><p style="margin-bottom:0;">Si buscás orientación laboral o de estudio, hacé el <a href="#" style="color:var(--blue);font-weight:500;" onclick="goTo('screen-intro-voc');return false;">perfil vocacional</a>.</p></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
       <button class="btn-secondary" onclick="restart()">↺ Volver a empezar</button>
       <button class="btn-secondary" onclick="goTo('screen-eleccion')">← Otras herramientas</button>
@@ -582,7 +537,7 @@ function goTo(id){
 
 // ── DATOS USUARIO ──
 const CONSENT_VERSION='borrador-2026-12';
-const TEST_VERSION='2';
+const TEST_VERSION='3';
 let userData={};
 function esMenor(){
   return userData.edad && parseInt(userData.edad) < 18;
@@ -699,17 +654,8 @@ function mostrarResultadoFinal(){
     document.getElementById('enea-result-name').textContent=top.name||'—';
     document.getElementById('enea-result-sub').textContent=(top.desc||'')+textoEmpate(sorted);
     document.getElementById('enea-result-desc').innerHTML=((r.analisis||'').split('\n\n').map(p=>`<p>${p}</p>`).join(''))||'—';
-    if(r.area_principal){
-      document.getElementById('enea-area-nombre').textContent=r.area_principal;
-      document.getElementById('enea-area-desc').textContent=r.area_principal_desc||'';
-    }
-    document.getElementById('enea-result-areas').innerHTML=(Array.isArray(r.areas)?r.areas:[]).map(a=>`<div class="area-chip"><div class="area-dot" style="background:${top.color||'var(--enea)'}"></div><span class="area-name">${a}</span></div>`).join('');
     document.getElementById('enea-result-strengths').innerHTML=(Array.isArray(r.fortalezas)?r.fortalezas:[]).map(f=>`<div class="strength-item"><span class="strength-icon">✦</span><span>${f}</span></div>`).join('');
     document.getElementById('enea-result-challenges').innerHTML=(Array.isArray(r.desafios)?r.desafios:[]).map(d=>`<div class="challenge-item"><span class="challenge-icon">◇</span><span>${d}</span></div>`).join('');
-    document.getElementById('enea-titular').textContent=r.titular_linkedin||'—';
-    document.getElementById('enea-estilo').textContent=r.estilo_trabajo||'—';
-    document.getElementById('enea-competencias').innerHTML=(Array.isArray(r.competencias_linkedin)?r.competencias_linkedin:[]).map(c=>`<div class="area-chip"><div class="area-dot" style="background:var(--enea)"></div><span class="area-name">${c}</span></div>`).join('');
-    document.getElementById('enea-entornos').textContent=r.entornos||'—';
     // Scores
     if(Array.isArray(sorted)){
       document.getElementById('enea-scores').innerHTML=sorted.map(({i,s})=>{
@@ -718,7 +664,7 @@ function mostrarResultadoFinal(){
         return `<div class="score-row"><div class="score-label">${p.emoji} ${p.name}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${(s/ENEA_MAX)*100}%;background:${i===topIdx?p.color:'#e5e7eb'}"></div></div><div class="score-val">${s}/${ENEA_MAX}</div></div>`;
       }).join('');
     }
-    guardarResultado({herramienta:'Eneagrama',contexto:CONTEXTO_LABELS[contextoEnea]||'',perfil:top.name,puntajes:scores.map((v,i)=>`${PROFILES[i].name}: ${v}`).join('; ')});
+    guardarResultado({herramienta:'Eneagrama',perfil:top.name,puntajes:scores.map((v,i)=>`${PROFILES[i].name}: ${v}`).join('; ')});
   }
 }
 
@@ -755,7 +701,7 @@ function calcRIASEC(answers){
 }
 
 const LETTERS=['A','B','C','D'];
-let contextoVoc=null,contextoEnea=null;
+let contextoVoc=null;
 const CONTEXTO_LABELS={
   definiendo:"Definiendo mi camino por primera vez",
   cambio:"Buscando cambiar de trabajo o área",
@@ -764,24 +710,21 @@ const CONTEXTO_LABELS={
 };
 
 function seleccionarContexto(tipo,valor,el){
-  const color=tipo==='voc'?'#1e3a8a':'#6d28d9';
-  const bgColor=tipo==='voc'?'#dbeafe':'#ede9fe';
+  const color='#1e3a8a';
+  const bgColor='#dbeafe';
   ['definiendo','cambio','horizontes','regreso'].forEach(v=>{
     const card=document.getElementById(`ctx-${tipo}-${v}`);
     if(card){card.style.border='2px solid #e5e7eb';card.style.background='white';}
   });
   el.style.border=`2px solid ${color}`;
   el.style.background=bgColor;
-  if(tipo==='voc')contextoVoc=valor;
-  else contextoEnea=valor;
+  contextoVoc=valor;
   document.getElementById(`contexto-${tipo}-error`).style.display='none';
 }
 
 function confirmarContexto(tipo){
-  const val=tipo==='voc'?contextoVoc:contextoEnea;
-  if(!val){document.getElementById(`contexto-${tipo}-error`).style.display='block';return;}
-  if(tipo==='voc')startVocacional();
-  else startEneagrama();
+  if(!contextoVoc){document.getElementById(`contexto-${tipo}-error`).style.display='block';return;}
+  startVocacional();
 }
 
 // ── QUIZ VOCACIONAL ──
@@ -969,7 +912,7 @@ async function submitEneagrama(){
   document.getElementById('loader-text').textContent='Procesando tu perfil de eneagrama...';
   goTo('screen-loading');
   try{
-    const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analizar:{herramienta:"eneagrama",puntajes:scores,principal:topIdx,secundario:sorted[1].i,edad:userData.edad,localidad:userData.localidad,contexto:contextoEnea}})});
+    const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analizar:{herramienta:"eneagrama",puntajes:scores,principal:topIdx,secundario:sorted[1].i,edad:userData.edad}})});
     const data=await res.json();
     // FIX: validar data.content antes de mapear
     if(!data||!data.content||!Array.isArray(data.content)){
@@ -987,8 +930,7 @@ async function submitEneagrama(){
     document.getElementById('enea-result-sub').textContent='Hubo un problema al procesar tu perfil.';
     document.getElementById('enea-result-desc').innerHTML=`<div class="error-box">${err.message}<br><br><button onclick="reintentarEnea()" style="margin-top:12px;background:var(--enea);color:white;border:none;padding:12px 28px;font-family:Outfit,sans-serif;font-size:13px;font-weight:600;cursor:pointer;">↺ Reintentar</button></div>`;
     // Limpiar secciones para que no quede data de un intento anterior
-    ['enea-result-areas','enea-result-strengths','enea-result-challenges','enea-scores','enea-competencias'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});
-    ['enea-area-nombre','enea-area-desc','enea-titular','enea-estilo','enea-entornos'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});
+    ['enea-result-strengths','enea-result-challenges','enea-scores'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});
   }
 }
 
@@ -1018,15 +960,10 @@ function descargarPDF(tipo){
     const nombre=document.getElementById('enea-result-name').textContent;
     const sub=document.getElementById('enea-result-sub').textContent;
     const desc=document.getElementById('enea-result-desc').innerHTML;
-    const areas=Array.from(document.querySelectorAll('#enea-result-areas .area-name')).map(a=>a.textContent);
     const fortalezas=Array.from(document.querySelectorAll('#enea-result-strengths .strength-item span:last-child')).map(a=>a.textContent);
     const desafios=Array.from(document.querySelectorAll('#enea-result-challenges .challenge-item span:last-child')).map(a=>a.textContent);
     const scores=Array.from(document.querySelectorAll('#enea-scores .score-row')).map(r=>({label:r.querySelector('.score-label').textContent,val:r.querySelector('.score-val').textContent,width:r.querySelector('.score-bar-fill').style.width,color:r.querySelector('.score-bar-fill').style.background}));
-    const titularE=document.getElementById('enea-titular')?.textContent||'';
-    const estiloE=document.getElementById('enea-estilo')?.textContent||'';
-    const competenciasE=Array.from(document.querySelectorAll('#enea-competencias .area-name')).map(a=>a.textContent);
-    const entornosE=document.getElementById('enea-entornos')?.textContent||'';
-    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Eneagrama</div><div class="pdf-title">${nombre}</div><div class="pdf-sub">${sub}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Análisis de tu personalidad</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Orientación vocacional</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Fortalezas</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Áreas de crecimiento</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Puntajes por tipo</div>${scores.map(s=>`<div class="pdf-score-row"><div class="pdf-score-label">${s.label}</div><div class="pdf-score-bar-wrap"><div class="pdf-score-bar" style="width:${s.width};background:${s.color}"></div></div><div class="pdf-score-val">${s.val}</div></div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Titular para LinkedIn</div><div style="font-size:18px;font-weight:700;color:#6d28d9;padding:12px 0;">${titularE}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estiloE}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para LinkedIn y CV</div><div class="pdf-chips">${competenciasE.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos laborales</div><div class="pdf-list-item">${entornosE}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
+    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Eneagrama</div><div class="pdf-title">${nombre}</div><div class="pdf-sub">${sub}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Análisis de tu personalidad</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Fortalezas</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Áreas de crecimiento</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Puntajes por tipo</div>${scores.map(s=>`<div class="pdf-score-row"><div class="pdf-score-label">${s.label}</div><div class="pdf-score-bar-wrap"><div class="pdf-score-bar" style="width:${s.width};background:${s.color}"></div></div><div class="pdf-score-val">${s.val}</div></div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Tené en cuenta</div><div class="pdf-text">El eneagrama es una herramienta de autoconocimiento. No es una orientación laboral ni dice de qué trabajar o qué estudiar.</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }
   window.print();
 }
@@ -1038,7 +975,6 @@ function restart(){
   brechas={};
   document.getElementById('c-datos').checked=false;
   contextoVoc=null;
-  contextoEnea=null;
   _pendingResult=null;
   _pendingTipo=null;
   ['f-nombre','f-localidad','f-email','f-edad'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});

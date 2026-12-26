@@ -16,15 +16,15 @@ const RIASEC = {
 };
 const RIASEC_TOTAL = 24; // preguntas del test vocacional
 const ENEA = [
-  { name: "Perfeccionista", desc: "Sos detallista, organizado/a y tenés altos estándares de calidad.", careers: "Auditoría, Derecho, Ingeniería, Medicina, Arquitectura, Control de Calidad." },
-  { name: "Ayudador", desc: "Tenés una gran capacidad empática y disfrutás cuidar a otros.", careers: "Trabajo Social, Enfermería, Psicología, Docencia, Recursos Humanos." },
-  { name: "Triunfador", desc: "Sos ambicioso/a, eficiente y orientado/a a resultados.", careers: "Marketing, Administración de Empresas, Ventas, Emprendimiento, Comunicación." },
-  { name: "Individualista", desc: "Tenés una sensibilidad especial y una visión única del mundo.", careers: "Artes, Diseño, Literatura, Música, Cine, Psicología, Filosofía." },
-  { name: "Observador", desc: "Sos analítico/a, curioso/a y profundo/a.", careers: "Ciencias, Investigación, Programación, Filosofía, Economía, Estadística." },
-  { name: "Leal", desc: "Sos comprometido/a, responsable y valorás la confianza.", careers: "Fuerzas de Seguridad, Derecho, Administración Pública, Gestión de Riesgos." },
-  { name: "Entusiasta", desc: "Sos creativo/a, espontáneo/a y lleno/a de energía.", careers: "Publicidad, Turismo, Periodismo, Emprendimiento, Entretenimiento, Comunicación Digital." },
-  { name: "Desafiador", desc: "Sos directo/a, decidido/a y protector/a.", careers: "Liderazgo Empresarial, Política, Derecho, Fuerzas Armadas, Emprendimiento, Dirección." },
-  { name: "Pacificador", desc: "Sos tranquilo/a, empático/a y buen mediador/a.", careers: "Mediación, Diplomacia, Trabajo Social, Psicología, Relaciones Internacionales, Educación." },
+  { name: "Perfeccionista", desc: "Sos detallista, organizado/a y tenés altos estándares de calidad." },
+  { name: "Ayudador", desc: "Tenés una gran capacidad empática y disfrutás cuidar a otros." },
+  { name: "Triunfador", desc: "Sos ambicioso/a, eficiente y orientado/a a resultados." },
+  { name: "Individualista", desc: "Tenés una sensibilidad especial y una visión única del mundo." },
+  { name: "Observador", desc: "Sos analítico/a, curioso/a y profundo/a." },
+  { name: "Leal", desc: "Sos comprometido/a, responsable y valorás la confianza." },
+  { name: "Entusiasta", desc: "Sos creativo/a, espontáneo/a y lleno/a de energía." },
+  { name: "Desafiador", desc: "Sos directo/a, decidido/a y protector/a." },
+  { name: "Pacificador", desc: "Sos tranquilo/a, empático/a y buen mediador/a." },
 ];
 const ENEA_MIN = 4;  // 4 preguntas por tipo, de 1 a 5 puntos
 const ENEA_MAX = 20;
@@ -70,15 +70,15 @@ function promptEneagrama(d) {
   const esTipo = i => Number.isInteger(i) && i >= 0 && i < ENEA.length;
   if (!esTipo(d.principal) || !esTipo(d.secundario) || d.principal === d.secundario) return null;
 
-  const { menor, edad, localidad, contexto } = datosPersona(d);
+  const { menor, edad } = datosPersona(d);
   const top = ENEA[d.principal];
   const lugar = i => i === d.principal ? 0 : i === d.secundario ? 1 : 2;
   const scoresSummary = p.map((s, i) => ({ i, s })).sort((a, b) => b.s - a.s || lugar(a.i) - lugar(b.i))
     .map(({ i, s }) => `${ENEA[i].name}: ${s}/${ENEA_MAX}`).join(", ");
-  const instruccion = menor
-    ? `ATENCION: Esta persona tiene ${edad} y es adolescente. Usa tono cercano y motivador, sin lenguaje corporativo. Habla de carreras universitarias y tecnicas en Argentina (UBA, UNC, UNLP, UNNE, UTN). No uses palabras como reconversion, mercado laboral o perfil profesional. En titular_linkedin escribe una frase motivadora sobre quien es esta persona. En estilo_trabajo describe como aprende y se relaciona con los demas, no como trabaja en una empresa.`
-    : `Genera un analisis profundo y personalizado. Areas y carreras orientadas al mercado laboral argentino. Adapta al momento vital.`;
-  return `Sos un experto en eneagrama y orientacion vocacional, con profundo conocimiento del mercado laboral argentino.\n\nDATOS: Edad: ${edad}, Localidad: ${localidad}\nMOMENTO VITAL: ${contexto}\nPUNTAJES: ${scoresSummary}\nTIPO PRINCIPAL: ${top.name} (${p[d.principal]}/${ENEA_MAX})\nTIPO SECUNDARIO: ${ENEA[d.secundario].name} (${p[d.secundario]}/${ENEA_MAX})\nDESCRIPCION BASE: ${top.desc}\nORIENTACION BASE: ${top.careers}\n\n${instruccion}\n\nResponde SOLO con JSON puro (sin markdown ni backticks). IMPORTANTE: no uses comillas dobles dentro de los valores de texto, no uses apostrofes ni caracteres especiales. Solo texto plano:\n{"analisis":"3 parrafos en segunda persona separados por \\n\\n, incorporando tipo secundario","area_principal":"Area vocacional principal (1 sola)","area_principal_desc":"2-3 oraciones en segunda persona","areas":["5-6 areas adicionales"],"fortalezas":["5 fortalezas del tipo"],"desafios":["4 desafios con empatia"],"competencias_linkedin":["6-8 competencias como sustantivos"],"estilo_trabajo":"Frase que empiece con Soy una persona que...","entornos":"2-3 entornos laborales orientados a Argentina","titular_linkedin":"Titular de maximo 10 palabras"}`;
+  const tono = menor
+    ? `Esta persona tiene ${edad} y es adolescente: usa un tono cercano y motivador, con palabras simples.`
+    : `Usa un tono cercano y respetuoso.`;
+  return `Sos un experto en eneagrama como herramienta de autoconocimiento.\n\nDATOS: Edad: ${edad}\nPUNTAJES: ${scoresSummary}\nTIPO PRINCIPAL: ${top.name} (${p[d.principal]}/${ENEA_MAX})\nTIPO SECUNDARIO: ${ENEA[d.secundario].name} (${p[d.secundario]}/${ENEA_MAX})\nDESCRIPCION BASE: ${top.desc}\n\nDescribi su forma de ser: que la motiva, como se relaciona con los demas y consigo misma, y en que puede crecer. ${tono} Escribi en espanol rioplatense, de vos.\nMUY IMPORTANTE: esto NO es orientacion laboral. No menciones trabajos, profesiones, carreras, estudios, empleo, empresas, LinkedIn ni entornos laborales, y no recomiendes a que dedicarse. Habla de tendencias, no de certezas, y no hagas diagnosticos.\n\nResponde SOLO con JSON puro (sin markdown ni backticks). IMPORTANTE: no uses comillas dobles dentro de los valores de texto, no uses apostrofes ni caracteres especiales. Solo texto plano:\n{"analisis":"3 parrafos en segunda persona separados por \\n\\n, incorporando tipo secundario","fortalezas":["5 fortalezas personales"],"desafios":["4 desafios personales, con empatia"]}`;
 }
 
 function armarPedido(d) {
