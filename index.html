@@ -238,16 +238,17 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 <div id="screen-datos" class="screen">
   <div class="datos-wrap" style="max-width:480px;">
     <div class="step-eyebrow anim-fadeup">— Un momento antes de empezar</div>
-    <h2 class="section-title anim-fadeup-2">¿Cómo te llamás?<br>¿Cuántos años tenés?</h2>
+    <h2 class="section-title anim-fadeup-2">¿Cuántos años tenés?<br>¿Cómo te llamás?</h2>
     <p class="section-sub anim-fadeup-3">Solo necesitamos tres datos para personalizar tu resultado.</p>
     <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px;" class="anim-fadeup-3">
-      <div class="form-group"><label class="form-label">Tu nombre</label><input class="form-input" id="f-nombre" type="text" placeholder="¿Cómo te llamás?"></div>
       <div class="form-group"><label class="form-label">Tu edad</label><input class="form-input" id="f-edad" type="number" min="10" max="99" oninput="actualizarMenor()" placeholder="¿Cuántos años tenés?"></div>
+      <div class="form-group"><label class="form-label" id="l-nombre" for="f-nombre">Tu nombre</label><input class="form-input" id="f-nombre" type="text" placeholder="¿Cómo te llamás?"></div>
       <div class="form-group"><label class="form-label">Tu localidad</label><input class="form-input" id="f-localidad" type="text" placeholder="¿De dónde sos?"></div>
     </div>
     <!-- AVISO DE PRIVACIDAD: BORRADOR, pendiente de revisión legal. Si cambia el texto, cambiar CONSENT_VERSION -->
     <div class="consent-box anim-fadeup-3">
       <p><strong>Qué hacemos con tus datos.</strong> Espacio BrOD guarda tu nombre, edad, localidad, respuestas y resultado, y tu email solo si lo dejás al final. Los usamos para darte tu resultado.</p>
+      <p id="aviso-menor" style="display:none;"><strong>Como tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email.</p>
       <details>
         <summary>Leer el aviso completo</summary>
         <p><strong>Quién es responsable.</strong> Espacio BrOD - Brechas y Oportunidades Digitales. Contacto: <a href="mailto:brod.brechas@gmail.com">brod.brechas@gmail.com</a>.</p>
@@ -259,11 +260,10 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
         <p><strong>Quién más interviene.</strong> El texto de tu resultado lo escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad, localidad, momento actual y puntajes, sin tu nombre ni tu email. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
         <p><strong>Qué es obligatorio.</strong> Hacer el test es voluntario. Sin nombre, edad y localidad no podemos mostrarte el resultado. El email y las preguntas sobre estudio y trabajo son opcionales.</p>
         <p><strong>Tus derechos.</strong> Podés pedir gratis ver, corregir o borrar tus datos escribiendo a ese correo (Ley 25.326). Si no te respondemos, podés reclamar ante la Agencia de Acceso a la Información Pública.</p>
-        <p><strong>Si tenés menos de 18 años,</strong> pedile a tu mamá, papá o tutor/a que lea este aviso con vos.</p>
+        <p><strong>Si tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email.</p>
       </details>
     </div>
     <label class="consent-check anim-fadeup-3"><input type="checkbox" id="c-datos"><span>Leí el aviso y acepto que BrOD use mis datos para darme el resultado.</span></label>
-    <label class="consent-check" id="c-adulto-wrap" style="display:none;"><input type="checkbox" id="c-adulto"><span>Tengo menos de 18 años y mi mamá, papá o tutor/a leyó el aviso y me autoriza a hacer el test.</span></label>
     <div class="datos-error" id="datos-error"></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;" class="anim-fadeup-4">
       <button class="btn-secondary" onclick="goTo('screen-intro')">← Volver</button>
@@ -595,20 +595,20 @@ function validarDatos(){
   const menor=parseInt(edad)<18;
   const falta=(!n||!edad||!lo)?'Por favor completá los tres campos antes de continuar.'
     :!document.getElementById('c-datos').checked?'Para continuar necesitamos que aceptes el aviso sobre tus datos.'
-    :(menor&&!document.getElementById('c-adulto').checked)?'Si tenés menos de 18 años, necesitamos la autorización de tu mamá, papá o tutor/a.'
     :'';
   if(falta){err.textContent=falta;err.style.display='block';return;}
   err.style.display='none';
-  userData={nombre:n,edad:edad,localidad:lo,email:'',
-    consentimiento:CONSENT_VERSION,
-    adulto:menor?'Sí':'No aplica'};
+  // De los menores de 18 se guarda solo la primera palabra del nombre, por si escriben el apellido
+  userData={nombre:menor?n.split(/\s+/)[0]:n,edad:edad,localidad:lo,email:'',
+    consentimiento:CONSENT_VERSION};
   document.getElementById('eleccion-saludo').textContent=`¡Hola, ${n.split(' ')[0]}!`;
   buildBrechas();
   goTo('screen-brechas');
 }
 function actualizarMenor(){
   const edad=parseInt(document.getElementById('f-edad').value);
-  document.getElementById('c-adulto-wrap').style.display=edad<18?'flex':'none';
+  document.getElementById('aviso-menor').style.display=edad<18?'block':'none';
+  document.getElementById('l-nombre').textContent=edad<18?'Tu nombre, sin apellido':'Tu nombre';
 }
 
 // ── BRECHAS Y DISTANCIA DE SABERES ── (opcionales, no afectan el resultado)
@@ -642,6 +642,7 @@ let _pendingTipo=null;
 function mostrarEmailAntes(result, tipo){
   _pendingResult=result;
   _pendingTipo=tipo;
+  if(esMenor()){mostrarResultadoFinal();return;} // a los menores de 18 no se les pide email
   goTo('screen-email');
 }
 
@@ -1053,7 +1054,7 @@ function restart(){
   eneaAnswers=Array(ENEA_TOTAL).fill(null);
   userData={};
   brechas={};
-  ['c-datos','c-adulto'].forEach(id=>{document.getElementById(id).checked=false;});
+  document.getElementById('c-datos').checked=false;
   contextoVoc=null;
   contextoEnea=null;
   _pendingResult=null;
