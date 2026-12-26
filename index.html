@@ -850,19 +850,8 @@ async function submitVocacional(){
   goTo('screen-loading');
   const riasec=calcRIASEC(vAnswers);
   const total=Object.values(riasec).reduce((a,b)=>a+b,0);
-  const sorted=Object.entries(riasec).sort((a,b)=>b[1]-a[1]);
-  const top3=sorted.slice(0,3).map(([k,v])=>`${RIASEC_LABELS[k].name} (${v}/${total})`).join(', ');
-  const scoresSummary=Object.entries(riasec).map(([k,v])=>`${RIASEC_LABELS[k].name}: ${v}/${total}`).join(', ');
-  const topDim=sorted[0][0];
-  const secondDim=sorted[1][0];
-  const menor = esMenor();
-const instruccionMenor = menor
-  ? `ATENCION: Esta persona tiene ${userData.edad} anos y es adolescente. Usa tono cercano y motivador, sin lenguaje corporativo. Habla de carreras universitarias y tecnicas en Argentina (UBA, UNC, UNLP, UNNE, UTN). No uses palabras como reconversion, mercado laboral o perfil profesional. En titular_linkedin escribe una frase motivadora sobre quien es esta persona, no un titulo de LinkedIn. En estilo_trabajo describe como aprende y se relaciona con proyectos, no como se comporta en el trabajo.`
-  : `Genera un perfil profesional personalizado. Areas y carreras orientadas al mercado laboral argentino (UBA, UNC, UNLP, etc.). Adapta al momento vital.`;
-
-const prompt=`Sos un experto en orientacion vocacional basada en el modelo Holland/RIASEC, con profundo conocimiento del mercado laboral argentino. Una persona completo un test vocacional.\n\nDATOS: Edad: ${userData.edad} anos, Localidad: ${userData.localidad}\nMOMENTO VITAL: ${CONTEXTO_LABELS[contextoVoc]||"No especificado"}\n\nPUNTAJES RIASEC (sobre ${total} respuestas):\n${scoresSummary}\n\nDIMENSION PRINCIPAL: ${RIASEC_LABELS[topDim].name} - ${RIASEC_LABELS[topDim].desc}\nDIMENSION SECUNDARIA: ${RIASEC_LABELS[secondDim].name} - ${RIASEC_LABELS[secondDim].desc}\nPERFIL TOP 3: ${top3}\n\n${instruccionMenor}\n\nResponde SOLO con JSON puro (sin markdown ni backticks). IMPORTANTE: no uses comillas dobles dentro de los valores de texto, no uses apostrofes ni caracteres especiales. Solo texto plano:\n{"titulo":"Nombre del perfil vocacional","subtitulo":"Frase esencia laboral","descripcion":"3 parrafos en segunda persona separados por \\n\\n","area_principal":"Area vocacional principal (1 sola)","area_principal_desc":"2-3 oraciones en segunda persona","areas":["5-6 areas adicionales"],"fortalezas":["5 fortalezas laborales"],"desafios":["4 desafios con empatia"],"competencias_linkedin":["6-8 competencias como sustantivos"],"estilo_trabajo":"Frase que empiece con Soy una persona que...","entornos":"2-3 entornos laborales orientados a Argentina","titular_linkedin":"Titular de maximo 10 palabras"}`;
   try{
-    const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,max_tokens:1500})});
+    const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analizar:{herramienta:"vocacional",puntajes:riasec,edad:userData.edad,localidad:userData.localidad,contexto:contextoVoc}})});
     const data=await res.json();
     // FIX: validar data.content antes de mapear
     if(!data||!data.content||!Array.isArray(data.content)){
@@ -900,16 +889,17 @@ const ENEA_SECTIONS=[
   {tipo:"Desafiador",questions:["No me gusta que me digan qué hacer.","Defiendo mis ideas con fuerza.","Me gusta tomar decisiones.","Prefiero actuar antes que esperar."]},
   {tipo:"Pacificador",questions:["Evito conflictos.","Me adapto para que haya paz.","Escucho diferentes puntos de vista.","Soy paciente."]},
 ];
+// El texto para la IA se arma en netlify/functions/analyze.js. Si cambia un tipo o la cantidad de preguntas, cambiarlo también ahí.
 const PROFILES=[
-  {name:"Perfeccionista",emoji:"✅",color:"#1e3a8a",desc:"Sos detallista, organizado/a y tenés altos estándares de calidad.",careers:"Auditoría, Derecho, Ingeniería, Medicina, Arquitectura, Control de Calidad."},
-  {name:"Ayudador",emoji:"🤝",color:"#d97706",desc:"Tenés una gran capacidad empática y disfrutás cuidar a otros.",careers:"Trabajo Social, Enfermería, Psicología, Docencia, Recursos Humanos."},
-  {name:"Triunfador",emoji:"🏆",color:"#b45309",desc:"Sos ambicioso/a, eficiente y orientado/a a resultados.",careers:"Marketing, Administración de Empresas, Ventas, Emprendimiento, Comunicación."},
-  {name:"Individualista",emoji:"🎨",color:"#7c3aed",desc:"Tenés una sensibilidad especial y una visión única del mundo.",careers:"Artes, Diseño, Literatura, Música, Cine, Psicología, Filosofía."},
-  {name:"Observador",emoji:"🔍",color:"#0891b2",desc:"Sos analítico/a, curioso/a y profundo/a.",careers:"Ciencias, Investigación, Programación, Filosofía, Economía, Estadística."},
-  {name:"Leal",emoji:"🛡️",color:"#059669",desc:"Sos comprometido/a, responsable y valorás la confianza.",careers:"Fuerzas de Seguridad, Derecho, Administración Pública, Gestión de Riesgos."},
-  {name:"Entusiasta",emoji:"🚀",color:"#dc2626",desc:"Sos creativo/a, espontáneo/a y lleno/a de energía.",careers:"Publicidad, Turismo, Periodismo, Emprendimiento, Entretenimiento, Comunicación Digital."},
-  {name:"Desafiador",emoji:"💪",color:"#991b1b",desc:"Sos directo/a, decidido/a y protector/a.",careers:"Liderazgo Empresarial, Política, Derecho, Fuerzas Armadas, Emprendimiento, Dirección."},
-  {name:"Pacificador",emoji:"☮️",color:"#065f46",desc:"Sos tranquilo/a, empático/a y buen mediador/a.",careers:"Mediación, Diplomacia, Trabajo Social, Psicología, Relaciones Internacionales, Educación."},
+  {name:"Perfeccionista",emoji:"✅",color:"#1e3a8a",desc:"Sos detallista, organizado/a y tenés altos estándares de calidad."},
+  {name:"Ayudador",emoji:"🤝",color:"#d97706",desc:"Tenés una gran capacidad empática y disfrutás cuidar a otros."},
+  {name:"Triunfador",emoji:"🏆",color:"#b45309",desc:"Sos ambicioso/a, eficiente y orientado/a a resultados."},
+  {name:"Individualista",emoji:"🎨",color:"#7c3aed",desc:"Tenés una sensibilidad especial y una visión única del mundo."},
+  {name:"Observador",emoji:"🔍",color:"#0891b2",desc:"Sos analítico/a, curioso/a y profundo/a."},
+  {name:"Leal",emoji:"🛡️",color:"#059669",desc:"Sos comprometido/a, responsable y valorás la confianza."},
+  {name:"Entusiasta",emoji:"🚀",color:"#dc2626",desc:"Sos creativo/a, espontáneo/a y lleno/a de energía."},
+  {name:"Desafiador",emoji:"💪",color:"#991b1b",desc:"Sos directo/a, decidido/a y protector/a."},
+  {name:"Pacificador",emoji:"☮️",color:"#065f46",desc:"Sos tranquilo/a, empático/a y buen mediador/a."},
 ];
 
 const ENEA_TOTAL=ENEA_SECTIONS.reduce((s,x)=>s+x.questions.length,0);
@@ -975,19 +965,11 @@ async function submitEneagrama(){
   const sorted=scores.map((s,i)=>({i,s,azar:Math.random()})).sort((a,b)=>b.s-a.s||a.azar-b.azar);
   const topIdx=sorted[0].i;
   const top=PROFILES[topIdx];
-  const secondIdx=sorted[1].i;
   document.getElementById('loader-ring').className='loader-ring enea-ring';
   document.getElementById('loader-text').textContent='Procesando tu perfil de eneagrama...';
   goTo('screen-loading');
-  const maxPorTipo=ENEA_SECTIONS.map(s=>s.questions.length*5);
-  const scoresSummary=sorted.map(({i,s})=>`${PROFILES[i].name}: ${s}/${maxPorTipo[i]}`).join(', ');
-  const menor = esMenor();
-  const instruccionMenorEnea = menor
-    ? `ATENCION: Esta persona tiene ${userData.edad} anos y es adolescente. Usa tono cercano y motivador, sin lenguaje corporativo. Habla de carreras universitarias y tecnicas en Argentina (UBA, UNC, UNLP, UNNE, UTN). No uses palabras como reconversion, mercado laboral o perfil profesional. En titular_linkedin escribe una frase motivadora sobre quien es esta persona. En estilo_trabajo describe como aprende y se relaciona con los demas, no como trabaja en una empresa.`
-    : `Genera un analisis profundo y personalizado. Areas y carreras orientadas al mercado laboral argentino. Adapta al momento vital.`;
-  const prompt=`Sos un experto en eneagrama y orientacion vocacional, con profundo conocimiento del mercado laboral argentino.\n\nDATOS: Edad: ${userData.edad} anos, Localidad: ${userData.localidad}\nMOMENTO VITAL: ${CONTEXTO_LABELS[contextoEnea]||"No especificado"}\nPUNTAJES: ${scoresSummary}\nTIPO PRINCIPAL: ${top.name} (${scores[topIdx]}/${ENEA_MAX})\nTIPO SECUNDARIO: ${PROFILES[secondIdx].name} (${sorted[1].s}/${ENEA_MAX})\nDESCRIPCION BASE: ${top.desc}\nORIENTACION BASE: ${top.careers}\n\n${instruccionMenorEnea}\n\nResponde SOLO con JSON puro (sin markdown ni backticks). IMPORTANTE: no uses comillas dobles dentro de los valores de texto, no uses apostrofes ni caracteres especiales. Solo texto plano:\n{"analisis":"3 parrafos en segunda persona separados por \\n\\n, incorporando tipo secundario","area_principal":"Area vocacional principal (1 sola)","area_principal_desc":"2-3 oraciones en segunda persona","areas":["5-6 areas adicionales"],"fortalezas":["5 fortalezas del tipo"],"desafios":["4 desafios con empatia"],"competencias_linkedin":["6-8 competencias como sustantivos"],"estilo_trabajo":"Frase que empiece con Soy una persona que...","entornos":"2-3 entornos laborales orientados a Argentina","titular_linkedin":"Titular de maximo 10 palabras"}`;
   try{
-    const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,max_tokens:1200})});
+    const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analizar:{herramienta:"eneagrama",puntajes:scores,principal:topIdx,secundario:sorted[1].i,edad:userData.edad,localidad:userData.localidad,contexto:contextoEnea}})});
     const data=await res.json();
     // FIX: validar data.content antes de mapear
     if(!data||!data.content||!Array.isArray(data.content)){
