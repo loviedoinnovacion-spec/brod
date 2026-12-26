@@ -146,6 +146,10 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .enea-result-sub { font-size: 15px; color: rgba(255,255,255,0.8); font-weight: 300; max-width: 500px; margin: 0 auto; line-height: 1.6; }
 .result-body, .enea-body { max-width: 760px; margin: 0 auto; padding: 48px 24px 0; }
 .result-section { margin-bottom: 40px; }
+.competencia { background: var(--white); color: var(--ink2); border: 1px solid var(--blue); padding: 10px 14px; font: 400 14px Outfit, sans-serif; cursor: pointer; }
+.competencia[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.competencia:disabled { opacity: 0.45; cursor: default; }
+#presentarte-texto { border-left: 3px solid var(--blue); padding: 6px 0 6px 14px; margin: 14px 0; font-size: 17px; font-weight: 500; }
 .section-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--blue-light); display: flex; align-items: center; gap: 8px; }
 .section-label::before { content: ''; display: inline-block; width: 16px; height: 2px; background: var(--blue); }
 .section-label.enea-label { color: var(--enea); border-bottom-color: var(--enea-light); }
@@ -764,10 +768,24 @@ function textoAvisos(letras,momento){
   return enLosAvisos(letras).map(p=>`<p><strong>${RIASEC_LABELS[p.k].name}.</strong> Los avisos lo piden así:</p><ul style="margin:8px 0 12px 20px;">${p.frases.map(x=>`<li style="margin-bottom:10px;"><strong>“${x.f}”</strong><br>Es decir: ${x.d}<br><span style="font-size:13px;color:var(--muted);">${x.a}</span></li>`).join('')}</ul>${p.nota?`<p>${p.nota}</p>`:''}`).join('')+`<p style="margin-bottom:12px;">${MOMENTOS[momentoValido(momento)].avisos}</p><p style="font-size:13px;color:var(--muted);">${AVISOS_FUENTE}</p>`;
 }
 const LINKEDIN_EDAD_MINIMA=16;
+let competenciasElegidas=[];
 function textoPresentarte(letras,momento,edad){
-  const x=comoPresentarte(letras,momento),li=t=>`<li style="margin-bottom:8px;">${t}</li>`;
-  const usos=parseInt(edad,10)>=LINKEDIN_EDAD_MINIMA?'Sirve para LinkedIn, el CV o un mensaje.':'Sirve para el CV, un mensaje o cuando te pregunten qué te gusta.';
-  return `<p>${usos} Primero va lo concreto, para que se entienda qué hacés. Después, lo que te gusta.</p><ul style="margin:8px 0 12px 20px;">${x.opciones.map(li).join('')}</ul><p>${x.ayuda} Si la frase no te representa, cambiala.</p><p style="margin-top:8px;"><strong>Ejemplo inventado:</strong> ${x.ejemplo}</p>`;
+  const usos=parseInt(edad,10)>=LINKEDIN_EDAD_MINIMA?'Sirve para LinkedIn, el CV o un mensaje.':'Sirve para el CV o un mensaje.';
+  competenciasElegidas=[];
+  return `<p>${usos}</p><p style="margin-top:8px;"><strong>¿Con cuáles te identificás?</strong> Elegí hasta ${COMPETENCIAS_MAX} y el texto se arma solo.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;">${competenciasParaElegir(letras).map(c=>`<button type="button" class="competencia" aria-pressed="false" onclick="elegirCompetencia(this)">${c}</button>`).join('')}</div><p id="presentarte-texto" aria-live="polite">${presentacion([],momento)}</p><p>Si ninguna va con vos, poné la tuya. Si querés, sumá lo que hacés o estudiás.</p>`;
+}
+function elegirCompetencia(boton){
+  const c=boton.textContent,ya=competenciasElegidas.includes(c);
+  if(!ya&&competenciasElegidas.length>=COMPETENCIAS_MAX)return;
+  competenciasElegidas=ya?competenciasElegidas.filter(x=>x!==c):[...competenciasElegidas,c];
+  boton.setAttribute('aria-pressed',String(!ya));
+  document.querySelectorAll('.competencia').forEach(b=>{b.disabled=competenciasElegidas.length>=COMPETENCIAS_MAX&&b.getAttribute('aria-pressed')==='false'});
+  document.getElementById('presentarte-texto').textContent=presentacion(competenciasElegidas,contextoVoc);
+}
+// En el PDF no hay botones: va el texto armado o, si no eligió, la lista
+function presentartePDF(){
+  const opciones=[...document.querySelectorAll('.competencia')].map(b=>b.textContent).join(', ');
+  return `${competenciasElegidas.length?'':`<p>¿Con cuáles te identificás? ${opciones}.</p>`}<p><strong>${document.getElementById('presentarte-texto').textContent}</strong></p><p>Si querés, sumá lo que hacés o estudiás.</p>`;
 }
 function textoReferentes(letras,momento){
   return referentes(letras,momento).map(x=>`<p style="margin-bottom:14px;">${x.idea}<br><strong>${x.quien}.</strong> ${x.que}.<br><a href="${x.url}" target="_blank" rel="noopener" style="font-size:13px;color:var(--blue);">${x.fuente}</a></p>`).join('')+`<p style="font-size:13px;color:var(--muted);">Son ideas contadas con nuestras palabras, no citas textuales. Estas personas no participaron en el test ni lo recomiendan.</p>`;
@@ -977,7 +995,7 @@ function descargarPDF(tipo){
     const areas=Array.from(document.querySelectorAll('#result-areas .area-name')).map(a=>a.textContent);
     const fortalezas=Array.from(document.querySelectorAll('#result-strengths .strength-item span:last-child')).map(a=>a.textContent);
     const desafios=Array.from(document.querySelectorAll('#result-challenges .challenge-item span:last-child')).map(a=>a.textContent);
-    const presentarte=document.getElementById('result-presentarte').innerHTML;
+    const presentarte=presentartePDF();
     const estilo=document.getElementById('result-estilo')?.textContent||'';
     const competencias=Array.from(document.querySelectorAll('#result-competencias .area-name')).map(a=>a.textContent);
     const entornos=document.getElementById('result-entornos')?.textContent||'';

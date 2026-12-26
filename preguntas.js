@@ -85,7 +85,7 @@ function loQueInteresa(letras){
 // Fuente: 36 avisos del Portal Empleo (portalempleo.gob.ar), leídos el 26/12/2026.
 // Qué frase va con cada perfil es un criterio nuestro. No nombrar a las empresas.
 // f: frase textual, d: qué quiere decir, a: de qué aviso salió.
-const AVISOS_FUENTE='Leímos 36 avisos del Portal Empleo, el sitio oficial de empleo de la Argentina, el 26/12/2026. Es una muestra chica, no una estadística. Nosotros elegimos qué frase va con cada perfil. El test muestra lo que te interesa, no lo que ya sabés hacer.';
+const AVISOS_FUENTE='Leímos 36 avisos del Portal Empleo, el sitio oficial de empleo de la Argentina, el 26/12/2026. Es una muestra chica, no una estadística. Nosotros elegimos qué frase va con cada perfil. El test muestra lo que te interesa. No mide lo que sabés hacer.';
 const AVISOS={
   R:{frases:[
     {f:'Reparación de paredes y pisos',d:'arreglar lo que se rompe en un edificio.',a:'Aviso de albañilería, Ciudad de Buenos Aires'},
@@ -119,65 +119,58 @@ function enLosAvisos(letras){
 }
 
 // Textos que cambian según el momento que eligió la persona antes de empezar.
-// presentacion: primero lo concreto, con espacios para completar, y después el gusto. f y g son frases
-// del perfil principal y del segundo; hacer es lo que le interesa hacer. ejemplo completa el espacio.
+// No suponen experiencia, rubro ni estudios: la persona no los contó en el test.
 const CAMPOS={
   R:'oficios y trabajos técnicos',I:'investigación y datos',A:'arte, diseño y comunicación',
   S:'educación, salud y atención a personas',E:'ventas y proyectos propios',C:'administración y organización'
 };
 const MOMENTOS={
   definiendo:{
-    presentacion:(f,hacer,g)=>[`Estudio ___ | ${f}`,`Estudio ___ | Explorando cómo ${hacer}`,`Me interesa ___ | ${g}`],
-    ejemplo:hacer=>`Estudio Turismo | Explorando cómo ${hacer}`,
-    ayuda:'Completá con lo que estudiás o con un tema que te guste.',
+    busca:'Explorando mi camino',
     probar:'Todavía no hace falta que elijas. Probá algo y fijate si te dan ganas de repetirlo.',
     avisos:'No hace falta que busques trabajo ahora. Sirven para conocer qué se hace en cada tarea.',
   },
   cambio:{
-    presentacion:(f,hacer,g)=>[`Vengo de ___ y voy hacia ___ | ${f}`,`Experiencia en ___ | Busco un cambio para ${hacer}`,`De ___ a ___ | ${g}`],
-    ejemplo:hacer=>`Experiencia en comercio | Busco un cambio para ${hacer}`,
-    ayuda:'Completá con el trabajo que tenés o tuviste, y con el que querés.',
-    probar:'Probá antes de dejar lo que tenés.',
-    avisos:'Fijate si en tu trabajo ya hacés algo parecido, aunque se llame de otra forma.',
+    busca:'En busca de un nuevo rumbo',
+    probar:'Probá antes de dar el paso.',
+    avisos:'Fijate cuáles de estas tareas se parecen al cambio que buscás.',
   },
   horizontes:{
-    presentacion:(f,hacer,g)=>[`Trabajo en ___ | ${f}`,`Trabajo en ___ | Con lugar para proyectos donde pueda ${hacer}`,`Trabajo en ___ y también ___ | ${g}`],
-    ejemplo:hacer=>`Trabajo en administración | Con lugar para proyectos donde pueda ${hacer}`,
-    ayuda:'Completá con lo que hacés hoy. Así queda claro que sumás algo y no que lo dejás.',
+    busca:'Con ganas de sumar proyectos',
     probar:'La idea es sumar algo nuevo sin dejar lo que ya tenés.',
     avisos:'Fijate cuáles de estas tareas podrías hacer en pocas horas o como un proyecto aparte.',
   },
   regreso:{
-    presentacion:(f,hacer,g)=>[`Trabajé en ___ | ${f}`,`Experiencia en ___ | Vuelvo con ganas de ${hacer}`,`Trabajé en ___ y ahora busco ___ | ${g}`],
-    ejemplo:hacer=>`Experiencia en gastronomía | Vuelvo con ganas de ${hacer}`,
-    ayuda:'Completá con lo que hiciste antes. No hace falta que expliques por qué paraste.',
-    probar:'Volvé de a poco. Lo que hiciste antes cuenta.',
-    avisos:'Fijate si ya hiciste algo parecido, en un trabajo o fuera de él. Si es así, usá esas palabras en tu CV.',
+    busca:'Listo/a para un nuevo comienzo',
+    probar:'Empezá por algo chico y mirá cómo te sentís.',
+    avisos:'Fijate cuáles de estas tareas te dan ganas. Si alguna va con vos, podés usar esas palabras para presentarte.',
   },
 };
 const momentoValido=m=>Object.hasOwn(MOMENTOS,m)?m:'definiendo';
 
-// "Cómo presentarte": textos fijos, dos del perfil principal y uno del segundo.
-// Hablan de gustos. No atribuyen cargos, experiencia ni capacidades.
-const FRASES={
-  R:['Me gusta más hacer que hablar de hacer','Me gusta meter mano y ver el resultado'],
-  I:['Mi pregunta favorita es por qué','Curiosidad a tiempo completo'],
-  A:['Me gustan las ideas que todavía no existen','Me gusta crear cosas propias'],
-  S:['Me gusta que la gente se vaya con el problema resuelto','Me gusta trabajar con gente y para la gente'],
-  E:['Me gusta que las ideas pasen de la charla a los hechos','Me gusta armar proyectos y sumar gente'],
-  C:['Donde hay lío, me dan ganas de ordenar','Me gusta que cada cosa tenga su lugar'],
+// "Cómo presentarte": la persona elige qué competencias tiene, porque el test solo mide intereses.
+// Qué competencias van con cada perfil es un criterio nuestro.
+const COMPETENCIAS={
+  R:['Manejo de herramientas','Reparación y mantenimiento','Resolución de problemas prácticos','Armado y montaje'],
+  I:['Análisis de datos','Investigación','Pensamiento crítico','Control de calidad'],
+  A:['Creatividad','Diseño','Redacción','Producción de contenido'],
+  S:['Atención al público','Escucha','Trabajo en equipo','Enseñanza'],
+  E:['Ventas','Coordinación de equipos','Negociación','Iniciativa'],
+  C:['Organización','Manejo de planillas','Atención al detalle','Archivo y documentación'],
 };
-const HACER={
-  R:'trabajar con las manos',I:'investigar y entender cómo funcionan las cosas',A:'crear cosas propias',
-  S:'trabajar cerca de la gente',E:'llevar una idea a los hechos',C:'poner las cosas en orden'
-};
-function comoPresentarte(letras,momento){
-  const [a,b]=ordenarPerfiles(letras),m=MOMENTOS[momentoValido(momento)];
-  return {
-    opciones:m.presentacion(FRASES[a.k][0],HACER[a.k],b.n?FRASES[b.k][0]:FRASES[a.k][1]),
-    ejemplo:m.ejemplo(HACER[a.k]),ayuda:m.ayuda
-  };
+const COMPETENCIAS_MAX=3;
+function competenciasParaElegir(letras){
+  const [a,b]=ordenarPerfiles(letras);
+  return [...COMPETENCIAS[a.k],...(b.n?COMPETENCIAS[b.k].slice(0,2):[])];
 }
+function unirCompetencias(lista){
+  if(!lista.length)return '___';
+  const [primera,...resto]=lista,todas=[primera,...resto.map(x=>x[0].toLowerCase()+x.slice(1))];
+  if(todas.length===1)return primera;
+  const ultima=todas.pop();
+  return `${todas.join(', ')} ${/^i/i.test(ultima)?'e':'y'} ${ultima}`;
+}
+const presentacion=(elegidas,momento)=>`${unirCompetencias(elegidas)} | ${MOMENTOS[momentoValido(momento)].busca}`;
 
 // Ideas de referentes, contadas con nuestras palabras (no son citas textuales) y con enlace a la fuente.
 const REFERENTES={
@@ -191,7 +184,7 @@ const REFERENTES={
 // Una más, según el momento
 const REFERENTES_MOMENTO={
   definiendo:{quien:'Andrés Hatum',que:'Profesor de la Universidad Torcuato Di Tella, Argentina',idea:'Los primeros diez años de vida profesional son para probar. Conviene conocer muchas opciones antes de quedarse con una.',fuente:'Entrevista en el sitio de la Universidad Torcuato Di Tella',url:'https://www.utdt.edu/ver_nota_prensa.php?id_nota_prensa=17062&id_item_menu=6'},
-  cambio:{quien:'Herminia Ibarra',que:'Especialista internacional en cambios de carrera',idea:'No renuncies para averiguar si algo te gusta. Probalo primero con un curso, un proyecto chico o unas horas de trabajo.',fuente:'Artículo en su sitio, en inglés',url:'https://herminiaibarra.com/how-to-stay-stuck-in-the-wrong-career/'},
+  cambio:{quien:'Herminia Ibarra',que:'Especialista internacional en cambios de carrera',idea:'No hace falta dar un gran salto para saber si algo te gusta. Probalo primero con un curso, un proyecto chico o unas horas de trabajo.',fuente:'Artículo en su sitio, en inglés',url:'https://herminiaibarra.com/how-to-stay-stuck-in-the-wrong-career/'},
   horizontes:{quien:'Lynda Gratton',que:'Profesora de la London Business School, Reino Unido',idea:'Pasá tiempo con gente distinta a vos. Alguien de otra edad o de otro trabajo te puede mostrar un camino que no conocías.',fuente:'Entrevista en un podcast, en inglés',url:'https://awesomeatyourjob.com/020-strategically-spending-your-100-years-with-lynda-gratton/'},
   regreso:{quien:'Martha Alles',que:'Autora de más de 50 libros, referente en recursos humanos de habla hispana',idea:'Al leer un aviso, separá lo obligatorio de lo que dice "preferentemente". Si te falta algo obligatorio, buscá otro. Si es solo preferente, postulate igual.',fuente:'Nota en La Nación, del año 2000',url:'https://www.lanacion.com.ar/economia/empleos/pasos-hacia-la-insercion-laboral-nid183653/'},
 };
@@ -212,9 +205,9 @@ const PRUEBAS={
   C:['Anotá los gastos de tu casa durante un mes y ordenalos en una planilla.','Ofrecete para llevar la lista, los horarios o las cuentas de un grupo.'],
 };
 const PRUEBAS_MOMENTO={
-  cambio:campo=>[`Hablá con alguien que ya trabaje en ${campo} y preguntale qué es lo más difícil.`,'Hacé una lista de lo que hacés hoy en tu trabajo. Marcá qué te serviría en el nuevo.'],
+  cambio:campo=>[`Hablá con alguien que ya trabaje en ${campo} y preguntale qué es lo más difícil.`,'Escribí qué te gustaría mantener y qué te gustaría cambiar.'],
   horizontes:()=>['Reservá dos horas fijas por semana para probarlo. Al mes, decidí si seguís.'],
-  regreso:campo=>['Anotá todo lo que hiciste en este tiempo, también lo que no fue un empleo.',`Contales a cinco personas conocidas que querés volver a trabajar en ${campo}.`],
+  regreso:campo=>['Escribí cómo te gustaría que fuera tu próximo trabajo: horarios, lugar y tareas.',`Contales a cinco personas conocidas que te interesa trabajar en ${campo}.`],
 };
 function paraProbar(letras,momento){
   const m=momentoValido(momento),[a,b]=ordenarPerfiles(letras);
@@ -224,4 +217,4 @@ function paraProbar(letras,momento){
   return [...(m==='horizontes'&&b.n?[PRUEBAS[a.k][0],PRUEBAS[b.k][0]]:delPerfil.slice(0,3-delMomento.length)),...delMomento];
 }
 
-if(typeof module!=='undefined')module.exports={VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,comoPresentarte,referentes,paraProbar};
+if(typeof module!=='undefined')module.exports={VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,competenciasParaElegir,presentacion,referentes,paraProbar};

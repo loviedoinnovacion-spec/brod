@@ -11,9 +11,9 @@ const CONTEXTOS = {
 // Qué tener en cuenta en cada momento, para no hablarles a todos como si buscaran su primer trabajo
 const INDICACION_MOMENTO = {
   definiendo: "Está explorando: nombrá caminos para conocer y no des por hecho que busca trabajo ahora.",
-  cambio: "Ya trabaja o trabajó y quiere hacer otra cosa: no le hables como a alguien que recién empieza.",
+  cambio: "Quiere hacer otra cosa: no le hables como a alguien que recién empieza ni supongas de qué trabaja o trabajó.",
   horizontes: "Quiere sumar algo sin dejar lo que tiene: no le propongas renunciar ni empezar de cero.",
-  regreso: "Ya trabajó y quiere volver: no le hables como a alguien que recién empieza ni comentes el tiempo que pasó."
+  regreso: "Quiere volver a trabajar: no le hables como a alguien que recién empieza, no supongas de qué trabajó ni comentes el tiempo que pasó."
 };
 const RIASEC = {
   R: { name: "Realista", desc: "Orientado/a a lo práctico, manual y concreto" },
