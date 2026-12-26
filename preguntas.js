@@ -67,6 +67,20 @@ function areaPrincipal(letras){
   return {nombre:par.nombre,desc:`${par.desc} ${porque}`};
 }
 
+// "Lo que más te interesa": dos cosas del perfil principal y una del segundo
+const INTERESES={
+  R:['Hacer cosas con las manos o con herramientas.','Ver un resultado concreto de lo que hacés.'],
+  I:['Entender cómo funcionan las cosas.','Investigar un tema a fondo.'],
+  A:['Crear cosas propias.','Tener libertad para probar ideas nuevas.'],
+  S:['Ayudar a otras personas.','Trabajar con gente, más que en soledad.'],
+  E:['Proponer una idea y llevarla adelante.','Ponerte metas y tomar decisiones.'],
+  C:['Que las cosas estén ordenadas.','Tener claro qué hay que hacer y cómo.'],
+};
+function loQueInteresa(letras){
+  const [a,b]=ordenarPerfiles(letras);
+  return b.n?[...INTERESES[a.k],INTERESES[b.k][0]]:INTERESES[a.k];
+}
+
 // "Para probar antes de decidir": dos cosas del perfil principal y una del segundo
 const PRUEBAS={
   R:['Arreglá o armá algo en tu casa, de principio a fin.','Pedile a alguien que tenga un oficio que te deje mirar cómo trabaja un día.'],
@@ -81,4 +95,4 @@ function paraProbar(letras){
   return b.n?[...PRUEBAS[a.k],PRUEBAS[b.k][0]]:PRUEBAS[a.k];
 }
 
-if(typeof module!=='undefined')module.exports={VQUESTIONS,ordenarPerfiles,areaPrincipal,paraProbar};
+if(typeof module!=='undefined')module.exports={VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,paraProbar};

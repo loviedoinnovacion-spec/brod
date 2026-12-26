@@ -84,7 +84,7 @@ CÓMO ESCRIBIR
 - ${SIN_GENERO}
 
 Respondé SOLO con JSON puro, sin markdown. No uses comillas dobles dentro de los textos:
-{"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"2 párrafos separados por \\n\\n, de 2 o 3 oraciones cada uno. El primero: qué le interesa, según lo que más marcó. El segundo: qué le suma lo que quedó en segundo lugar","areas":["4 trabajos u oficios conocidos, solo el nombre, distintos de ${area}"],"fortalezas":["3 cosas que le gustan y sirven para trabajar, de una oración"],"competencias_linkedin":["5 competencias para el CV, de 1 a 3 palabras"],"estilo_trabajo":"una oración de hasta 20 palabras que empiece con Soy una persona que","entornos":"2 oraciones: en qué lugares de trabajo podría estar a gusto y en cuáles no tanto","titular_linkedin":"hasta 8 palabras, sin inventar un cargo"}`;
+{"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"2 párrafos separados por \\n\\n, de 2 o 3 oraciones cada uno. El primero: qué le interesa, según lo que más marcó. El segundo: qué le suma lo que quedó en segundo lugar","areas":["4 trabajos u oficios conocidos, solo el nombre, distintos de ${area}"],"competencias_linkedin":["5 competencias para el CV, de 1 a 3 palabras"],"estilo_trabajo":"una oración de hasta 20 palabras que empiece con Soy una persona que","entornos":"2 oraciones: en qué lugares de trabajo podría estar a gusto y en cuáles no tanto","titular_linkedin":"hasta 8 palabras, sin inventar un cargo"}`;
 }
 
 function promptEneagrama(d) {
