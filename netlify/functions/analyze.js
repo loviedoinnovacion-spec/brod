@@ -11,7 +11,8 @@ exports.handler = async (event) => {
   }
 
   const body = JSON.parse(event.body);
-  console.log("Body recibido:", JSON.stringify(body).slice(0, 200));
+  // No registrar datos personales en los logs
+  console.log("Pedido recibido:", body.prompt ? "analizar" : body.guardar ? "guardar" : "desconocido");
 
   // ── LLAMADA A LA API DE ANTHROPIC ──
   if (body.prompt) {
@@ -53,8 +54,19 @@ exports.handler = async (event) => {
 
   // ── GUARDAR EN GOOGLE SHEETS ──
   if (body.guardar) {
-    console.log("Guardando en Google Sheets:", JSON.stringify(body.guardar));
     const d = body.guardar;
+    const b = d.brechas || {};
+
+    // Las versiones de prueba de Netlify (algo--sitio.netlify.app) no escriben en la planilla real
+    const host = (event.headers && event.headers.host) || "";
+    if (host.includes("--")) {
+      console.log("Versión de prueba: no se guarda");
+      return {
+        statusCode: 200,
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: JSON.stringify({ ok: true, prueba: true })
+      };
+    }
 
     try {
       // 1. Obtener token de acceso con JWT
@@ -111,11 +123,22 @@ exports.handler = async (event) => {
         d.herramienta || "",
         d.contexto || "",
         d.perfil || "",
-        fecha
+        fecha,
+        // Columnas nuevas (I a R): siempre después de las originales, para no mover las existentes
+        d.consentimiento || "",
+        d.estadistica || "",
+        d.adulto || "",
+        b.digital || "",
+        b.conexion || "",
+        b.distancia || "",
+        b.falta || "",
+        b.freno || "",
+        d.puntajes || "",
+        d.version || ""
       ]];
 
       const sheetsResponse = await fetch(
-        `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/A:H:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+        `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/A:R:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
         {
           method: "POST",
           headers: {
@@ -127,7 +150,10 @@ exports.handler = async (event) => {
       );
 
       const sheetsData = await sheetsResponse.json();
-      console.log("Respuesta Google Sheets:", JSON.stringify(sheetsData));
+      if (!sheetsResponse.ok) {
+        throw new Error("Google Sheets rechazó la fila: " + (sheetsData.error && sheetsData.error.message));
+      }
+      console.log("Fila guardada en Google Sheets");
 
       return {
         statusCode: 200,
@@ -136,9 +162,9 @@ exports.handler = async (event) => {
       };
 
     } catch (err) {
-      console.log("Error guardando en Sheets:", err.message);
+      console.error("Error guardando en Sheets:", err.message);
       return {
-        statusCode: 200,
+        statusCode: 502,
         headers: { "Access-Control-Allow-Origin": "*" },
         body: JSON.stringify({ error: err.message })
       };

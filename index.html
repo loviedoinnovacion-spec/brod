@@ -171,6 +171,20 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .btn-pdf { background: transparent; border: 2px solid var(--blue); color: var(--blue); padding: 11px 26px; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s; display: inline-block; }
 .btn-pdf:hover { background: var(--blue); color: white; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,58,138,0.2); }
 .error-box { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid var(--danger); padding: 20px 24px; color: var(--danger); font-size: 14px; line-height: 1.6; }
+.consent-box { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--blue); padding: 18px 20px; margin-bottom: 16px; font-size: 13px; font-weight: 300; color: var(--ink2); line-height: 1.65; }
+.consent-box p { margin-bottom: 10px; }
+.consent-box ul { margin: 0 0 10px 18px; }
+.consent-box summary { cursor: pointer; color: var(--blue); font-weight: 500; }
+.consent-box details[open] summary { margin-bottom: 12px; }
+.consent-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.55; color: var(--ink2); margin-bottom: 12px; cursor: pointer; }
+.consent-check input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; accent-color: var(--blue); }
+#screen-brechas { min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 64px 24px; background: var(--white); }
+.brecha-q { border: 0; margin-bottom: 28px; }
+.brecha-q legend { font-size: 15px; font-weight: 500; line-height: 1.5; margin-bottom: 10px; color: var(--ink); }
+.brecha-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.brecha-btn { background: var(--white); border: 2px solid var(--border); color: var(--ink2); padding: 10px 14px; font-family: 'Outfit', sans-serif; font-size: 13px; text-align: left; line-height: 1.4; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.brecha-btn:hover { border-color: var(--blue2); }
+.brecha-btn[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-light); color: var(--blue); font-weight: 500; }
 @media print {
   body { background: white !important; color: #111 !important; }
   .screen { display: none !important; }
@@ -228,10 +242,31 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <p class="section-sub anim-fadeup-3">Solo necesitamos tres datos para personalizar tu resultado.</p>
     <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px;" class="anim-fadeup-3">
       <div class="form-group"><label class="form-label">Tu nombre</label><input class="form-input" id="f-nombre" type="text" placeholder="¿Cómo te llamás?"></div>
-      <div class="form-group"><label class="form-label">Tu edad</label><input class="form-input" id="f-edad" type="number" min="10" max="99" placeholder="¿Cuántos años tenés?"></div>
+      <div class="form-group"><label class="form-label">Tu edad</label><input class="form-input" id="f-edad" type="number" min="10" max="99" oninput="actualizarMenor()" placeholder="¿Cuántos años tenés?"></div>
       <div class="form-group"><label class="form-label">Tu localidad</label><input class="form-input" id="f-localidad" type="text" placeholder="¿De dónde sos?"></div>
     </div>
-    <div class="datos-error" id="datos-error">Por favor completá los tres campos antes de continuar.</div>
+    <!-- AVISO DE PRIVACIDAD: BORRADOR, pendiente de revisión legal. Si cambia el texto, cambiar CONSENT_VERSION -->
+    <div class="consent-box anim-fadeup-3">
+      <p><strong>Qué hacemos con tus datos.</strong> Espacio BrOD guarda tu nombre, edad, localidad, respuestas y resultado, y tu email solo si lo dejás al final. Los usamos para darte tu resultado y, si lo autorizás, para estadísticas agrupadas.</p>
+      <details>
+        <summary>Leer el aviso completo</summary>
+        <p><strong>Quién es responsable.</strong> Espacio BrOD - Brechas y Oportunidades Digitales. Contacto: <a href="mailto:brod.brechas@gmail.com">brod.brechas@gmail.com</a>.</p>
+        <p><strong>Para qué los usamos.</strong></p>
+        <ul>
+          <li>Para armar tu resultado.</li>
+          <li>Para avisarte de herramientas y talleres, solo si dejás tu email.</li>
+          <li>Para estadísticas agrupadas, solo si lo autorizás. Nunca publicamos nombres, emails ni respuestas individuales.</li>
+        </ul>
+        <p><strong>Quién más interviene.</strong> El texto de tu resultado lo escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad, localidad, momento actual y puntajes, sin tu nombre ni tu email. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
+        <p><strong>Qué es obligatorio.</strong> Hacer el test es voluntario. Sin nombre, edad y localidad no podemos mostrarte el resultado. El email y las preguntas sobre estudio y trabajo son opcionales.</p>
+        <p><strong>Tus derechos.</strong> Podés pedir gratis ver, corregir o borrar tus datos escribiendo a ese correo (Ley 25.326). Si no te respondemos, podés reclamar ante la Agencia de Acceso a la Información Pública.</p>
+        <p><strong>Si tenés menos de 18 años,</strong> pedile a tu mamá, papá o tutor/a que lea este aviso con vos.</p>
+      </details>
+    </div>
+    <label class="consent-check anim-fadeup-3"><input type="checkbox" id="c-datos"><span>Leí el aviso y acepto que BrOD use mis datos para darme el resultado.</span></label>
+    <label class="consent-check" id="c-adulto-wrap" style="display:none;"><input type="checkbox" id="c-adulto"><span>Tengo menos de 18 años y mi mamá, papá o tutor/a leyó el aviso y me autoriza a hacer el test.</span></label>
+    <label class="consent-check anim-fadeup-3"><input type="checkbox" id="c-estad"><span>Opcional: acepto que mis respuestas se usen en estadísticas agrupadas, sin mi nombre.</span></label>
+    <div class="datos-error" id="datos-error"></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;" class="anim-fadeup-4">
       <button class="btn-secondary" onclick="goTo('screen-intro')">← Volver</button>
       <button class="btn-primary" onclick="validarDatos()">Continuar →</button>
@@ -239,10 +274,24 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   </div>
 </div>
 
+<!-- BRECHAS Y DISTANCIA DE SABERES -->
+<div id="screen-brechas" class="screen">
+  <div class="datos-wrap" style="max-width:640px;">
+    <div class="step-eyebrow">— Paso 2 de 3 · Estudio y trabajo hoy</div>
+    <h2 class="section-title">Cinco preguntas rápidas</h2>
+    <p class="section-sub">Son opcionales y no cambian tu resultado. Nos ayudan a entender qué distancia hay entre lo que la gente sabe y lo que le piden para trabajar o estudiar.</p>
+    <div id="brechas-body"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <button class="btn-secondary" onclick="goTo('screen-datos')">← Volver</button>
+      <button class="btn-primary" onclick="goTo('screen-eleccion')">Continuar →</button>
+    </div>
+  </div>
+</div>
+
 <!-- ELECCIÓN -->
 <div id="screen-eleccion" class="screen">
   <div class="eleccion-wrap">
-    <div class="step-eyebrow anim-fadeup" style="margin-bottom:24px;">— Paso 2 de 2 · Elegí tu herramienta</div>
+    <div class="step-eyebrow anim-fadeup" style="margin-bottom:24px;">— Paso 3 de 3 · Elegí tu herramienta</div>
     <h2 class="eleccion-saludo anim-fadeup-2" id="eleccion-saludo">¡Hola!</h2>
     <p class="eleccion-sub anim-fadeup-3">¿Qué querés explorar hoy? Elegí la herramienta que más se adapte a lo que buscás.</p>
     <div class="herramientas-grid anim-fadeup-3">
@@ -260,10 +309,10 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
         <span class="hcard-tag">Autoconocimiento</span>
         <div class="hcard-title">Eneagrama</div>
         <div class="hcard-desc">Para quienes quieren entender su personalidad en profundidad y cómo impacta en sus decisiones y desarrollo.</div>
-        <div class="hcard-cta">Comenzar <span class="hcard-arrow">→</span> 40 preguntas</div>
+        <div class="hcard-cta">Comenzar <span class="hcard-arrow">→</span> 36 preguntas</div>
       </div>
     </div>
-    <button class="btn-secondary anim-fadeup-4" onclick="goTo('screen-datos')">← Volver</button>
+    <button class="btn-secondary anim-fadeup-4" onclick="goTo('screen-brechas')">← Volver</button>
   </div>
 </div>
 
@@ -307,7 +356,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
       </div>
       <div style="background:var(--white);border:1px solid var(--border);border-left:4px solid var(--enea);padding:20px 24px;">
         <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--enea);margin-bottom:8px;">Cómo responder</div>
-        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">40 afirmaciones en 3 bloques. Indicá <strong>del 1 al 5</strong> qué tan identificado/a te sentís: 1 = "Nada que ver conmigo" y 5 = "Muy yo".</p>
+        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">36 afirmaciones en 3 bloques. Indicá <strong>del 1 al 5</strong> qué tan identificado/a te sentís: 1 = "Nada que ver conmigo" y 5 = "Muy yo".</p>
       </div>
       <div style="background:var(--white);border:1px solid var(--border);border-left:4px solid var(--enea);padding:20px 24px;">
         <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--enea);margin-bottom:8px;">Qué vas a obtener</div>
@@ -534,6 +583,8 @@ function goTo(id){
 }
 
 // ── DATOS USUARIO ──
+const CONSENT_VERSION='borrador-2026-12';
+const TEST_VERSION='2';
 let userData={};
 function esMenor(){
   return userData.edad && parseInt(userData.edad) < 18;
@@ -542,11 +593,49 @@ function validarDatos(){
   const n=document.getElementById('f-nombre').value.trim();
   const edad=document.getElementById('f-edad').value.trim();
   const lo=document.getElementById('f-localidad').value.trim();
-  if(!n||!edad||!lo){document.getElementById('datos-error').style.display='block';return;}
-  document.getElementById('datos-error').style.display='none';
-  userData={nombre:n,edad:edad,localidad:lo,email:''};
+  const err=document.getElementById('datos-error');
+  const menor=parseInt(edad)<18;
+  const falta=(!n||!edad||!lo)?'Por favor completá los tres campos antes de continuar.'
+    :!document.getElementById('c-datos').checked?'Para continuar necesitamos que aceptes el aviso sobre tus datos.'
+    :(menor&&!document.getElementById('c-adulto').checked)?'Si tenés menos de 18 años, necesitamos la autorización de tu mamá, papá o tutor/a.'
+    :'';
+  if(falta){err.textContent=falta;err.style.display='block';return;}
+  err.style.display='none';
+  userData={nombre:n,edad:edad,localidad:lo,email:'',
+    consentimiento:CONSENT_VERSION,
+    estadistica:document.getElementById('c-estad').checked?'Sí':'No',
+    adulto:menor?'Sí':'No aplica'};
   document.getElementById('eleccion-saludo').textContent=`¡Hola, ${n.split(' ')[0]}!`;
-  goTo('screen-eleccion');
+  buildBrechas();
+  goTo('screen-brechas');
+}
+function actualizarMenor(){
+  const edad=parseInt(document.getElementById('f-edad').value);
+  document.getElementById('c-adulto-wrap').style.display=edad<18?'flex':'none';
+}
+
+// ── BRECHAS Y DISTANCIA DE SABERES ── (opcionales, no afectan el resultado)
+const BRECHAS=[
+  {id:'digital',text:'Cuando usás herramientas digitales para estudiar o trabajar, ¿cómo te manejás?',opts:['Me cuesta, suelo necesitar ayuda','Me manejo con lo básico','Aprendo herramientas nuevas por mi cuenta','Me manejo bien y ayudo a otras personas']},
+  {id:'conexion',text:'¿Con qué te conectás a internet la mayoría de las veces para estudiar o trabajar?',opts:['Computadora con conexión fija o wifi','Celular con wifi','Celular con datos móviles','Me cuesta conectarme']},
+  {id:'distancia',text:'Pensá en el trabajo o estudio que te gustaría. ¿Qué tan lejos está lo que sabés hoy de lo que te piden?',opts:['Muy cerca','Bastante cerca','Bastante lejos','Muy lejos','No sé qué me piden']},
+  {id:'falta',text:'¿Qué es lo que más te falta para acercarte?',opts:['Conocimientos técnicos o un oficio','Habilidades digitales o de inteligencia artificial','Un título o certificación','Experiencia','Contactos o información','Nada, siento que estoy listo/a']},
+  {id:'freno',text:'¿Qué es lo que más te frena para aprender algo nuevo?',opts:['El tiempo','El dinero','No hay oferta cerca','No sé por dónde empezar','El cuidado de hijos u otras personas','Nada me frena']},
+];
+let brechas={};
+function buildBrechas(){
+  document.getElementById('brechas-body').innerHTML=BRECHAS.map((q,i)=>`<fieldset class="brecha-q"><legend>${i+1}. ${q.text}</legend><div class="brecha-opts">${q.opts.map((o,j)=>`<button type="button" class="brecha-btn" id="bq-${i}-${j}" aria-pressed="${brechas[q.id]===o}" onclick="selectBrecha(${i},${j})">${o}</button>`).join('')}</div></fieldset>`).join('');
+}
+function selectBrecha(i,j){
+  const q=BRECHAS[i];
+  // Volver a tocar la opción elegida la desmarca
+  if(brechas[q.id]===q.opts[j])delete brechas[q.id]; else brechas[q.id]=q.opts[j];
+  q.opts.forEach((o,k)=>document.getElementById(`bq-${i}-${k}`).setAttribute('aria-pressed',brechas[q.id]===o));
+}
+
+// ── GUARDAR RESULTADO ──
+function guardarResultado(extra){
+  fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guardar:{...userData,brechas,version:TEST_VERSION,...extra}})}).catch(()=>{});
 }
 
 // ── RESULTADO PENDIENTE ──
@@ -600,7 +689,7 @@ function mostrarResultadoFinal(){
     document.getElementById('result-competencias').innerHTML=(Array.isArray(r.competencias_linkedin)?r.competencias_linkedin:[]).map(c=>`<div class="area-chip"><div class="area-dot" style="background:var(--blue2)"></div><span class="area-name">${c}</span></div>`).join('');
     document.getElementById('result-entornos').textContent=r.entornos||'—';
     // Guardar lead
-    fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guardar:{...userData,herramienta:'Perfil Vocacional',contexto:CONTEXTO_LABELS[contextoVoc]||'',perfil:r.titulo||'Sin titulo'}})}).catch(()=>{});
+    guardarResultado({herramienta:'Perfil Vocacional',contexto:CONTEXTO_LABELS[contextoVoc]||'',perfil:r.titulo||'Sin titulo',puntajes:Object.entries(r._riasec||{}).map(([k,v])=>`${RIASEC_LABELS[k].name}: ${v}`).join('; ')});
 
   } else {
     // ── ENEAGRAMA ──
@@ -610,7 +699,7 @@ function mostrarResultadoFinal(){
     goTo('screen-enea-result');
     document.getElementById('enea-emoji').textContent=top.emoji||'🔮';
     document.getElementById('enea-result-name').textContent=top.name||'—';
-    document.getElementById('enea-result-sub').textContent=top.desc||'';
+    document.getElementById('enea-result-sub').textContent=(top.desc||'')+textoEmpate(sorted);
     document.getElementById('enea-result-desc').innerHTML=((r.analisis||'').split('\n\n').map(p=>`<p>${p}</p>`).join(''))||'—';
     if(r.area_principal){
       document.getElementById('enea-area-nombre').textContent=r.area_principal;
@@ -628,11 +717,16 @@ function mostrarResultadoFinal(){
       document.getElementById('enea-scores').innerHTML=sorted.map(({i,s})=>{
         const p=PROFILES[i];
         if(!p)return '';
-        return `<div class="score-row"><div class="score-label">${p.emoji} ${p.name}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${(s/25)*100}%;background:${i===topIdx?p.color:'#e5e7eb'}"></div></div><div class="score-val">${s}/25</div></div>`;
+        return `<div class="score-row"><div class="score-label">${p.emoji} ${p.name}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${(s/ENEA_MAX)*100}%;background:${i===topIdx?p.color:'#e5e7eb'}"></div></div><div class="score-val">${s}/${ENEA_MAX}</div></div>`;
       }).join('');
     }
-    fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guardar:{...userData,herramienta:'Eneagrama',contexto:CONTEXTO_LABELS[contextoEnea]||'',perfil:top.name}})}).catch(()=>{});
+    guardarResultado({herramienta:'Eneagrama',contexto:CONTEXTO_LABELS[contextoEnea]||'',perfil:top.name,puntajes:scores.map((v,i)=>`${PROFILES[i].name}: ${v}`).join('; ')});
   }
+}
+
+function textoEmpate(sorted){
+  const otros=sorted.slice(1).filter(x=>x.s===sorted[0].s).map(x=>PROFILES[x.i].name);
+  return otros.length?` Tuviste el mismo puntaje en: ${otros.join(', ')}.`:'';
 }
 
 // ── HELPER: parsear JSON de forma más robusta ──
@@ -768,7 +862,7 @@ const instruccionMenor = menor
   ? `ATENCION: Esta persona tiene ${userData.edad} anos y es adolescente. Usa tono cercano y motivador, sin lenguaje corporativo. Habla de carreras universitarias y tecnicas en Argentina (UBA, UNC, UNLP, UNNE, UTN). No uses palabras como reconversion, mercado laboral o perfil profesional. En titular_linkedin escribe una frase motivadora sobre quien es esta persona, no un titulo de LinkedIn. En estilo_trabajo describe como aprende y se relaciona con proyectos, no como se comporta en el trabajo.`
   : `Genera un perfil profesional personalizado. Areas y carreras orientadas al mercado laboral argentino (UBA, UNC, UNLP, etc.). Adapta al momento vital.`;
 
-const prompt=`Sos un experto en orientacion vocacional basada en el modelo Holland/RIASEC, con profundo conocimiento del mercado laboral argentino. Una persona completo un test vocacional.\n\nDATOS: Nombre: ${userData.nombre}, Edad: ${userData.edad} anos, Localidad: ${userData.localidad}\nMOMENTO VITAL: ${CONTEXTO_LABELS[contextoVoc]||"No especificado"}\n\nPUNTAJES RIASEC (sobre ${total} respuestas):\n${scoresSummary}\n\nDIMENSION PRINCIPAL: ${RIASEC_LABELS[topDim].name} - ${RIASEC_LABELS[topDim].desc}\nDIMENSION SECUNDARIA: ${RIASEC_LABELS[secondDim].name} - ${RIASEC_LABELS[secondDim].desc}\nPERFIL TOP 3: ${top3}\n\n${instruccionMenor}\n\nResponde SOLO con JSON puro (sin markdown ni backticks). IMPORTANTE: no uses comillas dobles dentro de los valores de texto, no uses apostrofes ni caracteres especiales. Solo texto plano:\n{"titulo":"Nombre del perfil vocacional","subtitulo":"Frase esencia laboral","descripcion":"3 parrafos en segunda persona separados por \\n\\n","area_principal":"Area vocacional principal (1 sola)","area_principal_desc":"2-3 oraciones en segunda persona","areas":["5-6 areas adicionales"],"fortalezas":["5 fortalezas laborales"],"desafios":["4 desafios con empatia"],"competencias_linkedin":["6-8 competencias como sustantivos"],"estilo_trabajo":"Frase que empiece con Soy una persona que...","entornos":"2-3 entornos laborales orientados a Argentina","titular_linkedin":"Titular de maximo 10 palabras"}`;
+const prompt=`Sos un experto en orientacion vocacional basada en el modelo Holland/RIASEC, con profundo conocimiento del mercado laboral argentino. Una persona completo un test vocacional.\n\nDATOS: Edad: ${userData.edad} anos, Localidad: ${userData.localidad}\nMOMENTO VITAL: ${CONTEXTO_LABELS[contextoVoc]||"No especificado"}\n\nPUNTAJES RIASEC (sobre ${total} respuestas):\n${scoresSummary}\n\nDIMENSION PRINCIPAL: ${RIASEC_LABELS[topDim].name} - ${RIASEC_LABELS[topDim].desc}\nDIMENSION SECUNDARIA: ${RIASEC_LABELS[secondDim].name} - ${RIASEC_LABELS[secondDim].desc}\nPERFIL TOP 3: ${top3}\n\n${instruccionMenor}\n\nResponde SOLO con JSON puro (sin markdown ni backticks). IMPORTANTE: no uses comillas dobles dentro de los valores de texto, no uses apostrofes ni caracteres especiales. Solo texto plano:\n{"titulo":"Nombre del perfil vocacional","subtitulo":"Frase esencia laboral","descripcion":"3 parrafos en segunda persona separados por \\n\\n","area_principal":"Area vocacional principal (1 sola)","area_principal_desc":"2-3 oraciones en segunda persona","areas":["5-6 areas adicionales"],"fortalezas":["5 fortalezas laborales"],"desafios":["4 desafios con empatia"],"competencias_linkedin":["6-8 competencias como sustantivos"],"estilo_trabajo":"Frase que empiece con Soy una persona que...","entornos":"2-3 entornos laborales orientados a Argentina","titular_linkedin":"Titular de maximo 10 palabras"}`;
   try{
     const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,max_tokens:1500})});
     const data=await res.json();
@@ -796,15 +890,16 @@ const ENEA_BLOQUES=[
   {num:2,nombre:"¿Cómo sos con vos mismo/a?",secciones:[3,4,5]},
   {num:3,nombre:"¿Cómo sos con los demás?",secciones:[6,7,8]},
 ];
+// Todos los tipos tienen que tener la MISMA cantidad de preguntas: se comparan sumas.
 const ENEA_SECTIONS=[
   {tipo:"Perfeccionista",questions:["Me molesta cuando las cosas están mal hechas.","Me cuesta relajarme cuando algo no salió perfecto.","Me gusta organizar y mejorar lo que no funciona.","Soy exigente conmigo mismo/a."]},
-  {tipo:"Ayudador",questions:["Me siento bien cuando puedo ayudar a alguien.","A veces priorizo a otros antes que a mí.","Me gusta que me necesiten.","Me cuesta decir que no.","Soy bueno/a escuchando problemas."]},
+  {tipo:"Ayudador",questions:["Me siento bien cuando puedo ayudar a alguien.","A veces priorizo a otros antes que a mí.","Me gusta que me necesiten.","Me cuesta decir que no."]},
   {tipo:"Triunfador",questions:["Me motiva destacarme.","Me adapto rápido para alcanzar objetivos.","Me gusta sentir que soy exitoso/a.","Me esfuerzo por mostrar mi mejor versión."]},
-  {tipo:"Individualista",questions:["Me siento diferente al resto.","Expreso mucho lo que siento.","Me atraen actividades artísticas.","Busco que mi trabajo tenga significado.","Me afecta mucho lo que vivo emocionalmente."]},
+  {tipo:"Individualista",questions:["Me siento diferente al resto.","Expreso mucho lo que siento.","Me atraen actividades artísticas.","Me afecta mucho lo que vivo emocionalmente."]},
   {tipo:"Observador",questions:["Prefiero observar antes que hablar.","Me interesa entender cómo funcionan las cosas.","Disfruto investigar temas a fondo.","Necesito tiempo a solas."]},
-  {tipo:"Leal",questions:["Pienso en posibles problemas antes de actuar.","Busco seguridad antes de decidir.","Me preocupa equivocarme.","Valoro mucho el trabajo en equipo.","Necesito confiar en quien me guía."]},
+  {tipo:"Leal",questions:["Pienso en posibles problemas antes de actuar.","Busco seguridad antes de decidir.","Me preocupa equivocarme.","Necesito confiar en quien me guía."]},
   {tipo:"Entusiasta",questions:["Me aburro fácilmente si algo es repetitivo.","Tengo muchas ideas nuevas.","Me gusta probar cosas distintas.","Me cuesta quedarme en una sola opción."]},
-  {tipo:"Desafiador",questions:["No me gusta que me digan qué hacer.","Defiendo mis ideas con fuerza.","Me gusta tomar decisiones.","Protejo a quienes quiero.","Prefiero actuar antes que esperar."]},
+  {tipo:"Desafiador",questions:["No me gusta que me digan qué hacer.","Defiendo mis ideas con fuerza.","Me gusta tomar decisiones.","Prefiero actuar antes que esperar."]},
   {tipo:"Pacificador",questions:["Evito conflictos.","Me adapto para que haya paz.","Escucho diferentes puntos de vista.","Soy paciente."]},
 ];
 const PROFILES=[
@@ -819,11 +914,13 @@ const PROFILES=[
   {name:"Pacificador",emoji:"☮️",color:"#065f46",desc:"Sos tranquilo/a, empático/a y buen mediador/a.",careers:"Mediación, Diplomacia, Trabajo Social, Psicología, Relaciones Internacionales, Educación."},
 ];
 
-let eneaSection=0,eneaAnswers=Array(40).fill(null);
+const ENEA_TOTAL=ENEA_SECTIONS.reduce((s,x)=>s+x.questions.length,0);
+const ENEA_MAX=ENEA_SECTIONS[0].questions.length*5;
+let eneaSection=0,eneaAnswers=Array(ENEA_TOTAL).fill(null);
 function getOffset(sec){return ENEA_SECTIONS.slice(0,sec).reduce((s,x)=>s+x.questions.length,0);}
 function getBloque(sec){return ENEA_BLOQUES.find(b=>b.secciones.includes(sec));}
 
-function startEneagrama(){eneaAnswers=Array(40).fill(null);eneaSection=0;buildEneaSec();goTo('screen-enea-quiz');}
+function startEneagrama(){eneaAnswers=Array(ENEA_TOTAL).fill(null);eneaSection=0;buildEneaSec();goTo('screen-enea-quiz');}
 function buildEneaSec(){
   const body=document.getElementById('enea-body');
   const sec=ENEA_SECTIONS[eneaSection];
@@ -876,8 +973,9 @@ async function submitEneagrama(){
     const len=ENEA_SECTIONS[pi].questions.length;
     return eneaAnswers.slice(off,off+len).reduce((s,v)=>s+(v||0),0);
   });
-  const topIdx=scores.indexOf(Math.max(...scores));
-  const sorted=scores.map((s,i)=>({i,s})).sort((a,b)=>b.s-a.s);
+  // En un empate decide el azar, para no favorecer siempre al primero de la lista
+  const sorted=scores.map((s,i)=>({i,s,azar:Math.random()})).sort((a,b)=>b.s-a.s||a.azar-b.azar);
+  const topIdx=sorted[0].i;
   const top=PROFILES[topIdx];
   const secondIdx=sorted[1].i;
   document.getElementById('loader-ring').className='loader-ring enea-ring';
@@ -889,7 +987,7 @@ async function submitEneagrama(){
   const instruccionMenorEnea = menor
     ? `ATENCION: Esta persona tiene ${userData.edad} anos y es adolescente. Usa tono cercano y motivador, sin lenguaje corporativo. Habla de carreras universitarias y tecnicas en Argentina (UBA, UNC, UNLP, UNNE, UTN). No uses palabras como reconversion, mercado laboral o perfil profesional. En titular_linkedin escribe una frase motivadora sobre quien es esta persona. En estilo_trabajo describe como aprende y se relaciona con los demas, no como trabaja en una empresa.`
     : `Genera un analisis profundo y personalizado. Areas y carreras orientadas al mercado laboral argentino. Adapta al momento vital.`;
-  const prompt=`Sos un experto en eneagrama y orientacion vocacional, con profundo conocimiento del mercado laboral argentino.\n\nDATOS: Nombre: ${userData.nombre}, Edad: ${userData.edad} anos, Localidad: ${userData.localidad}\nMOMENTO VITAL: ${CONTEXTO_LABELS[contextoEnea]||"No especificado"}\nPUNTAJES: ${scoresSummary}\nTIPO PRINCIPAL: ${top.name} (${scores[topIdx]}/25)\nTIPO SECUNDARIO: ${PROFILES[secondIdx].name} (${sorted[1].s}/25)\nDESCRIPCION BASE: ${top.desc}\nORIENTACION BASE: ${top.careers}\n\n${instruccionMenorEnea}\n\nResponde SOLO con JSON puro (sin markdown ni backticks). IMPORTANTE: no uses comillas dobles dentro de los valores de texto, no uses apostrofes ni caracteres especiales. Solo texto plano:\n{"analisis":"3 parrafos en segunda persona separados por \\n\\n, incorporando tipo secundario","area_principal":"Area vocacional principal (1 sola)","area_principal_desc":"2-3 oraciones en segunda persona","areas":["5-6 areas adicionales"],"fortalezas":["5 fortalezas del tipo"],"desafios":["4 desafios con empatia"],"competencias_linkedin":["6-8 competencias como sustantivos"],"estilo_trabajo":"Frase que empiece con Soy una persona que...","entornos":"2-3 entornos laborales orientados a Argentina","titular_linkedin":"Titular de maximo 10 palabras"}`;
+  const prompt=`Sos un experto en eneagrama y orientacion vocacional, con profundo conocimiento del mercado laboral argentino.\n\nDATOS: Edad: ${userData.edad} anos, Localidad: ${userData.localidad}\nMOMENTO VITAL: ${CONTEXTO_LABELS[contextoEnea]||"No especificado"}\nPUNTAJES: ${scoresSummary}\nTIPO PRINCIPAL: ${top.name} (${scores[topIdx]}/${ENEA_MAX})\nTIPO SECUNDARIO: ${PROFILES[secondIdx].name} (${sorted[1].s}/${ENEA_MAX})\nDESCRIPCION BASE: ${top.desc}\nORIENTACION BASE: ${top.careers}\n\n${instruccionMenorEnea}\n\nResponde SOLO con JSON puro (sin markdown ni backticks). IMPORTANTE: no uses comillas dobles dentro de los valores de texto, no uses apostrofes ni caracteres especiales. Solo texto plano:\n{"analisis":"3 parrafos en segunda persona separados por \\n\\n, incorporando tipo secundario","area_principal":"Area vocacional principal (1 sola)","area_principal_desc":"2-3 oraciones en segunda persona","areas":["5-6 areas adicionales"],"fortalezas":["5 fortalezas del tipo"],"desafios":["4 desafios con empatia"],"competencias_linkedin":["6-8 competencias como sustantivos"],"estilo_trabajo":"Frase que empiece con Soy una persona que...","entornos":"2-3 entornos laborales orientados a Argentina","titular_linkedin":"Titular de maximo 10 palabras"}`;
   try{
     const res=await fetch("/.netlify/functions/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,max_tokens:1200})});
     const data=await res.json();
@@ -955,13 +1053,16 @@ function descargarPDF(tipo){
 
 function restart(){
   vAnswers=new Array(VQUESTIONS.length).fill(null);
-  eneaAnswers=Array(40).fill(null);
+  eneaAnswers=Array(ENEA_TOTAL).fill(null);
   userData={};
+  brechas={};
+  ['c-datos','c-adulto','c-estad'].forEach(id=>{document.getElementById(id).checked=false;});
   contextoVoc=null;
   contextoEnea=null;
   _pendingResult=null;
   _pendingTipo=null;
   ['f-nombre','f-localidad','f-email','f-edad'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  actualizarMenor();
   goTo('screen-intro');
 }
 </script>
