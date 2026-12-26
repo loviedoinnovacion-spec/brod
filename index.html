@@ -480,15 +480,15 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <div class="result-section">
       <div class="section-label">— Tu área vocacional principal</div>
       <div id="result-area-principal" style="background:var(--blue);color:white;padding:24px 28px;margin-bottom:12px;">
-        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.7);margin-bottom:8px;">🏆 Mejor match para vos</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.7);margin-bottom:8px;">Para empezar a mirar</div>
         <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:8px;" id="result-area-nombre">—</div>
-        <div style="font-size:13px;font-weight:300;line-height:1.7;color:rgba(255,255,255,0.9);" id="result-area-desc">—</div>
+        <div style="font-size:15px;font-weight:300;line-height:1.7;color:rgba(255,255,255,0.95);" id="result-area-desc">—</div>
       </div>
       <div class="section-label" style="margin-top:20px;">— Otras áreas afines</div>
       <div class="areas-grid" id="result-areas"></div>
     </div>
     <div class="result-section"><div class="section-label">— Fortalezas laborales</div><div class="strengths-list" id="result-strengths"></div></div>
-    <div class="result-section"><div class="section-label">— Desafíos a trabajar</div><div class="challenges-list" id="result-challenges"></div></div>
+    <div class="result-section"><div class="section-label">— Para probar antes de decidir</div><div class="challenges-list" id="result-challenges"></div></div>
     <div class="result-section"><div class="section-label">— Tu perfil RIASEC</div><div class="scores-grid" id="result-riasec"></div></div>
     <div class="result-section"><div class="section-label">— Titular sugerido para LinkedIn</div><div class="result-card" id="result-titular" style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--blue);text-align:center;padding:28px;">—</div></div>
     <div class="result-section"><div class="section-label">— Cómo describirte en una entrevista</div><div class="result-card" id="result-estilo" style="font-style:italic;font-size:15px;">—</div></div>
@@ -634,7 +634,7 @@ function mostrarResultadoFinal(){
     }
     document.getElementById('result-areas').innerHTML=(Array.isArray(r.areas)?r.areas:[]).map(a=>`<div class="area-chip"><div class="area-dot"></div><span class="area-name">${a}</span></div>`).join('');
     document.getElementById('result-strengths').innerHTML=(Array.isArray(r.fortalezas)?r.fortalezas:[]).map(f=>`<div class="strength-item"><span class="strength-icon">✦</span><span>${f}</span></div>`).join('');
-    document.getElementById('result-challenges').innerHTML=(Array.isArray(r.desafios)?r.desafios:[]).map(d=>`<div class="challenge-item"><span class="challenge-icon">◇</span><span>${d}</span></div>`).join('');
+    document.getElementById('result-challenges').innerHTML=paraProbar(r._letras).map(d=>`<div class="challenge-item"><span class="challenge-icon">◇</span><span>${d}</span></div>`).join('');
     // RIASEC
     const riasecEl=document.getElementById('result-riasec');
     if(riasecEl&&r._riasec){
@@ -805,6 +805,9 @@ async function submitVocacional(){
     const rawText=data.content.map(c=>c.text||'').join('');
     const r=parseAPIJson(rawText);
     r.titulo=tituloPerfil(letras);
+    const area=areaPrincipal(letras);
+    r.area_principal=area.nombre;
+    r.area_principal_desc=area.desc;
     r._letras=letras;
     r._riasec=riasec;
     r._total=total;
@@ -960,7 +963,7 @@ function descargarPDF(tipo){
     const estilo=document.getElementById('result-estilo')?.textContent||'';
     const competencias=Array.from(document.querySelectorAll('#result-competencias .area-name')).map(a=>a.textContent);
     const entornos=document.getElementById('result-entornos')?.textContent||'';
-    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Fortalezas laborales</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Desafíos a trabajar</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Titular para LinkedIn</div><div style="font-size:18px;font-weight:700;color:#1e3a8a;padding:12px 0;">${titular}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estilo}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para LinkedIn y CV</div><div class="pdf-chips">${competencias.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos laborales</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
+    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Fortalezas laborales</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Titular para LinkedIn</div><div style="font-size:18px;font-weight:700;color:#1e3a8a;padding:12px 0;">${titular}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estilo}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para LinkedIn y CV</div><div class="pdf-chips">${competencias.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos laborales</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }else{
     const nombre=document.getElementById('enea-result-name').textContent;
     const sub=document.getElementById('enea-result-sub').textContent;

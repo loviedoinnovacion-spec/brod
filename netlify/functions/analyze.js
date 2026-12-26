@@ -1,4 +1,4 @@
-const { VQUESTIONS, ordenarPerfiles } = require("../../preguntas.js");
+const { VQUESTIONS, ordenarPerfiles, areaPrincipal } = require("../../preguntas.js");
 
 // ── TEXTO PARA LA IA ──
 // La página manda solo puntajes. El texto se arma acá para que nadie pueda usar la clave de IA para otra cosa.
@@ -52,6 +52,7 @@ function promptVocacional(d) {
 
   const { menor, edad, localidad, contexto } = datosPersona(d);
   const orden = ordenarPerfiles(letras);
+  const area = areaPrincipal(letras).nombre;
   const [primero, segundo, tercero] = orden;
   const puntajes = orden.map(({ k, n }) => `${RIASEC[k].name}: ${n}`).join(", ");
   const elegidas = ({ k, n }) => n === 0 ? "" : `\nRespuestas que suman a ${RIASEC[k].name} (${RIASEC[k].desc}):\n` +
@@ -70,15 +71,20 @@ PUNTAJES (sobre ${letras.length} preguntas): ${puntajes}. ${situacion}
 ${[primero, segundo, tercero].map(elegidas).join("\n")}
 
 CÓMO ESCRIBIR
-- Español rioplatense, de vos, frases cortas. Todo lo que afirmes tiene que apoyarse en las respuestas de arriba.
-- No uses frases que le sirvan a cualquiera, como tenés un gran potencial, sos una persona única o tu capacidad de adaptarte.
-- No elogies. El test mide intereses, no capacidades: decí te interesa, preferís o elegiste, no sos muy bueno en ni tenés facilidad para.
+- Tiene que entenderlo alguien de 15 años que lee rápido y que ya no se acuerda de las preguntas.
+- Español rioplatense, de vos. Oraciones de hasta 15 palabras, con una sola idea cada una. Palabras de todos los días.
+- Lo de arriba son opciones que marcó en un test, no cosas que hizo ni lugares donde trabajó. No copies el texto de las opciones: contá con tus palabras qué le interesa.
+  Mal: Elegiste una organización con fuerte misión social y valorás trabajos con colaboración y relaciones humanas, lo que encaja con gestionar equipos y personas.
+  Bien: Te interesa ayudar a otras personas. También te gusta trabajar con gente y no en soledad.
+- Cuando nombres un trabajo, decí qué se hace ahí. No uses palabras como gestionar, impacto, liderazgo, potencial, entorno, perfil, rol ni encajar.
+- Todo lo que afirmes tiene que apoyarse en lo que marcó. No uses frases que le sirvan a cualquiera ni elogios.
+- El test mide intereses, no capacidades: decí te interesa, preferís o te gusta, no sos muy bueno en ni tenés facilidad para.
 - No inventes experiencia, estudios ni datos de la persona. No nombres instituciones.
 - ${instruccion}
 - ${SIN_GENERO}
 
 Respondé SOLO con JSON puro, sin markdown. No uses comillas dobles dentro de los textos:
-{"subtitulo":"una frase de hasta 15 palabras que diga qué combina esta persona","descripcion":"2 párrafos de hasta 45 palabras cada uno, separados por \\n\\n. El primero: qué tienen en común las respuestas del perfil principal, sin repetir los puntajes. El segundo: qué le agrega el segundo perfil y, si las respuestas muestran alguna tensión entre los dos, cuál es","area_principal":"un área concreta, hasta 6 palabras","area_principal_desc":"hasta 30 palabras: por qué esa área, nombrando una respuesta","areas":["4 áreas u ocupaciones concretas y distintas entre sí"],"fortalezas":["3 puntos a favor, de hasta 18 palabras, cada uno apoyado en una respuesta"],"desafios":["2 cosas a probar o a tener en cuenta, de hasta 20 palabras, según lo que menos eligió"],"competencias_linkedin":["5 competencias para el CV, de 1 a 3 palabras"],"estilo_trabajo":"una frase de hasta 25 palabras que empiece con Soy una persona que","entornos":"hasta 25 palabras: en qué lugares de trabajo encajaría y en cuáles le costaría","titular_linkedin":"hasta 8 palabras, sin inventar un cargo"}`;
+{"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"2 párrafos separados por \\n\\n, de 2 o 3 oraciones cada uno. El primero: qué le interesa, según lo que más marcó. El segundo: qué le suma lo que quedó en segundo lugar","areas":["4 trabajos u oficios conocidos, solo el nombre, distintos de ${area}"],"fortalezas":["3 cosas que le gustan y sirven para trabajar, de una oración"],"competencias_linkedin":["5 competencias para el CV, de 1 a 3 palabras"],"estilo_trabajo":"una oración de hasta 20 palabras que empiece con Soy una persona que","entornos":"2 oraciones: en qué lugares de trabajo podría estar a gusto y en cuáles no tanto","titular_linkedin":"hasta 8 palabras, sin inventar un cargo"}`;
 }
 
 function promptEneagrama(d) {

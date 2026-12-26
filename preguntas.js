@@ -36,4 +36,49 @@ function ordenarPerfiles(letras){
     .sort((a,b)=>b.n-a.n||a.primera-b.primera);
 }
 
-if(typeof module!=='undefined')module.exports={VQUESTIONS,ordenarPerfiles};
+// Área principal: textos fijos, uno por cada par de perfiles. No los escribe la IA.
+const AREAS={
+  RI:{nombre:'Técnica y tecnología',desc:'Es entender cómo funciona un equipo y hacerlo andar. Por ejemplo: reparar computadoras, instalar redes o hacer pruebas en un laboratorio.'},
+  RA:{nombre:'Diseño y construcción de objetos',desc:'Es imaginar algo y fabricarlo. Por ejemplo: hacer muebles, ropa, escenografías o piezas en 3D.'},
+  RS:{nombre:'Cuidado y enseñanza práctica',desc:'Es ayudar a otras personas haciendo, no solo hablando. Por ejemplo: enseñar un oficio, entrenar un equipo o trabajar en rehabilitación.'},
+  RE:{nombre:'Oficio o emprendimiento propio',desc:'Es hacer un trabajo práctico y además manejar el negocio. Por ejemplo: tener un taller, una pequeña constructora o un emprendimiento rural.'},
+  RC:{nombre:'Producción y mantenimiento',desc:'Es cuidar que las máquinas, las obras o los materiales estén en orden. Por ejemplo: controlar una producción, manejar un depósito o revisar la seguridad.'},
+  IA:{nombre:'Investigación y comunicación',desc:'Es investigar un tema y contarlo de una forma atractiva. Por ejemplo: hacer periodismo, videos educativos o diseño de páginas y aplicaciones.'},
+  IS:{nombre:'Salud y educación',desc:'Es estudiar un problema de las personas y ayudar a resolverlo. Por ejemplo: trabajar en enfermería, psicología o docencia.'},
+  IE:{nombre:'Desarrollo de proyectos nuevos',desc:'Es buscar una solución a un problema y convertirla en un proyecto. Por ejemplo: crear una aplicación, estudiar un mercado o lanzar un producto.'},
+  IC:{nombre:'Datos y sistemas',desc:'Es juntar información, ordenarla y sacar conclusiones. Por ejemplo: analizar datos, programar o hacer estadísticas.'},
+  AS:{nombre:'Arte y educación con la comunidad',desc:'Es usar el arte o la comunicación para trabajar con otras personas. Por ejemplo: dar talleres, enseñar música o hacer campañas para una causa.'},
+  AE:{nombre:'Comunicación y producción cultural',desc:'Es crear algo y lograr que llegue a la gente. Por ejemplo: hacer publicidad, producir eventos o manejar las redes de una marca.'},
+  AC:{nombre:'Diseño y edición',desc:'Es crear cuidando los detalles y los plazos. Por ejemplo: diseñar libros, editar videos o corregir textos.'},
+  SE:{nombre:'Coordinación de proyectos con personas',desc:'Es organizar a un grupo para lograr algo en común. Por ejemplo: coordinar un club, un centro cultural o un programa de ayuda en un barrio.'},
+  SC:{nombre:'Atención y gestión para las personas',desc:'Es ayudar a que la gente resuelva trámites y problemas. Por ejemplo: trabajar en la administración de una escuela, un hospital o una oficina pública.'},
+  EC:{nombre:'Administración y negocios',desc:'Es hacer que un negocio o una oficina funcione y crezca. Por ejemplo: llevar las cuentas, manejar las ventas o administrar un comercio.'},
+};
+const GUSTOS={
+  R:'hacer cosas prácticas',I:'investigar y entender cómo funcionan las cosas',A:'crear y expresarte',
+  S:'ayudar a otras personas',E:'llevar adelante proyectos',C:'ordenar y organizar'
+};
+function areaPrincipal(letras){
+  const [a,b]=ordenarPerfiles(letras);
+  const par=AREAS[a.k+b.k]||AREAS[b.k+a.k];
+  const porque=!b.n?`En el test elegiste siempre opciones de ${GUSTOS[a.k]}.`
+    :a.n===b.n?`En el test elegiste por igual opciones de ${GUSTOS[a.k]} y de ${GUSTOS[b.k]}.`
+    :`En el test elegiste sobre todo opciones de ${GUSTOS[a.k]}. Después, de ${GUSTOS[b.k]}.`;
+  return {nombre:par.nombre,desc:`${par.desc} ${porque}`};
+}
+
+// "Para probar antes de decidir": dos cosas del perfil principal y una del segundo
+const PRUEBAS={
+  R:['Arreglá o armá algo en tu casa, de principio a fin.','Pedile a alguien que tenga un oficio que te deje mirar cómo trabaja un día.'],
+  I:['Elegí una pregunta que te dé curiosidad y buscá la respuesta en tres fuentes distintas.','Hacé un curso corto y gratis de datos, programación o ciencias.'],
+  A:['Hacé algo tuyo en una semana: un dibujo, un video, un texto o una canción.','Mostrale algo que hayas hecho a otra persona y preguntale qué entendió.'],
+  S:['Ayudá unas horas en un club, un comedor o una biblioteca de tu zona.','Explicale a alguien un tema que conozcas y fijate si lo disfrutás.'],
+  E:['Organizá algo chico, como una rifa, una feria o una salida.','Hablá con alguien que tenga un negocio y preguntale cómo es un día suyo.'],
+  C:['Anotá los gastos de tu casa durante un mes y ordenalos en una planilla.','Ofrecete para llevar la lista, los horarios o las cuentas de un grupo.'],
+};
+function paraProbar(letras){
+  const [a,b]=ordenarPerfiles(letras);
+  return b.n?[...PRUEBAS[a.k],PRUEBAS[b.k][0]]:PRUEBAS[a.k];
+}
+
+if(typeof module!=='undefined')module.exports={VQUESTIONS,ordenarPerfiles,areaPrincipal,paraProbar};
