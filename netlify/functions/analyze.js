@@ -124,9 +124,8 @@ exports.handler = async (event) => {
         d.contexto || "",
         d.perfil || "",
         fecha,
-        // Columnas nuevas (I a R): siempre después de las originales, para no mover las existentes
+        // Columnas nuevas (I a Q): siempre después de las originales, para no mover las existentes
         d.consentimiento || "",
-        d.estadistica || "",
         d.adulto || "",
         b.digital || "",
         b.conexion || "",
@@ -138,7 +137,7 @@ exports.handler = async (event) => {
       ]];
 
       const sheetsResponse = await fetch(
-        `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/A:R:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+        `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/A:Q:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
         {
           method: "POST",
           headers: {

@@ -247,7 +247,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     </div>
     <!-- AVISO DE PRIVACIDAD: BORRADOR, pendiente de revisión legal. Si cambia el texto, cambiar CONSENT_VERSION -->
     <div class="consent-box anim-fadeup-3">
-      <p><strong>Qué hacemos con tus datos.</strong> Espacio BrOD guarda tu nombre, edad, localidad, respuestas y resultado, y tu email solo si lo dejás al final. Los usamos para darte tu resultado y, si lo autorizás, para estadísticas agrupadas.</p>
+      <p><strong>Qué hacemos con tus datos.</strong> Espacio BrOD guarda tu nombre, edad, localidad, respuestas y resultado, y tu email solo si lo dejás al final. Los usamos para darte tu resultado.</p>
       <details>
         <summary>Leer el aviso completo</summary>
         <p><strong>Quién es responsable.</strong> Espacio BrOD - Brechas y Oportunidades Digitales. Contacto: <a href="mailto:brod.brechas@gmail.com">brod.brechas@gmail.com</a>.</p>
@@ -255,7 +255,6 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
         <ul>
           <li>Para armar tu resultado.</li>
           <li>Para avisarte de herramientas y talleres, solo si dejás tu email.</li>
-          <li>Para estadísticas agrupadas, solo si lo autorizás. Nunca publicamos nombres, emails ni respuestas individuales.</li>
         </ul>
         <p><strong>Quién más interviene.</strong> El texto de tu resultado lo escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad, localidad, momento actual y puntajes, sin tu nombre ni tu email. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
         <p><strong>Qué es obligatorio.</strong> Hacer el test es voluntario. Sin nombre, edad y localidad no podemos mostrarte el resultado. El email y las preguntas sobre estudio y trabajo son opcionales.</p>
@@ -265,7 +264,6 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     </div>
     <label class="consent-check anim-fadeup-3"><input type="checkbox" id="c-datos"><span>Leí el aviso y acepto que BrOD use mis datos para darme el resultado.</span></label>
     <label class="consent-check" id="c-adulto-wrap" style="display:none;"><input type="checkbox" id="c-adulto"><span>Tengo menos de 18 años y mi mamá, papá o tutor/a leyó el aviso y me autoriza a hacer el test.</span></label>
-    <label class="consent-check anim-fadeup-3"><input type="checkbox" id="c-estad"><span>Opcional: acepto que mis respuestas se usen en estadísticas agrupadas, sin mi nombre.</span></label>
     <div class="datos-error" id="datos-error"></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;" class="anim-fadeup-4">
       <button class="btn-secondary" onclick="goTo('screen-intro')">← Volver</button>
@@ -279,7 +277,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   <div class="datos-wrap" style="max-width:640px;">
     <div class="step-eyebrow">— Paso 2 de 3 · Estudio y trabajo hoy</div>
     <h2 class="section-title">Cinco preguntas rápidas</h2>
-    <p class="section-sub">Son opcionales y no cambian tu resultado. Nos ayudan a entender qué distancia hay entre lo que la gente sabe y lo que le piden para trabajar o estudiar.</p>
+    <p class="section-sub">Son opcionales y no cambian tu resultado.</p>
     <div id="brechas-body"></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;">
       <button class="btn-secondary" onclick="goTo('screen-datos')">← Volver</button>
@@ -603,7 +601,6 @@ function validarDatos(){
   err.style.display='none';
   userData={nombre:n,edad:edad,localidad:lo,email:'',
     consentimiento:CONSENT_VERSION,
-    estadistica:document.getElementById('c-estad').checked?'Sí':'No',
     adulto:menor?'Sí':'No aplica'};
   document.getElementById('eleccion-saludo').textContent=`¡Hola, ${n.split(' ')[0]}!`;
   buildBrechas();
@@ -1056,7 +1053,7 @@ function restart(){
   eneaAnswers=Array(ENEA_TOTAL).fill(null);
   userData={};
   brechas={};
-  ['c-datos','c-adulto','c-estad'].forEach(id=>{document.getElementById(id).checked=false;});
+  ['c-datos','c-adulto'].forEach(id=>{document.getElementById(id).checked=false;});
   contextoVoc=null;
   contextoEnea=null;
   _pendingResult=null;
