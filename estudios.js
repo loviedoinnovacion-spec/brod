@@ -38,7 +38,7 @@ const ESTUDIOS={
     {n:'Informática',tec:'software',rama:'Ciencias Aplicadas',
      u:[['Licenciatura en Sistemas de Información',['unneC','5'],['unamA','5']],['Ingeniería en Sistemas',['uncaus','5'],['utn','5']],['Ingeniería en Computación',['unamI','5']]],
      t:[['Tecnicatura en Programación',['utnT','2']],['Analista Programador',['unneC','3']],['Analista en Sistemas de Computación',['unamA','3']]]},
-    {n:'Biología, Física, Química y Matemática',tec:'laboratorio',rama:'Ciencias Básicas',
+    {n:'Biología, Física, Química y Matemática',guia:[['Ciencias Básicas','Biología','Física','Matemática','Química']],tec:'laboratorio',rama:'Ciencias Básicas',
      u:[['Licenciatura en Ciencias Biológicas',['unneC','5']],['Licenciatura en Genética',['unamQ','5']],['Licenciatura en Ciencias Químicas',['unneC','5']],['Licenciatura en Ciencias Físicas',['unneC','5']],['Licenciatura en Matemática',['unneC','5']]],
      t:[['Profesorado en Matemática',['unneC','4'],['uncaus','4'],['unamQ','4']],['Profesorado en Biología',['unneC','4'],['unamQ','4']],['Profesorado en Física',['unneC','4'],['unamQ','4']]]},
     {n:'Bioquímica y Farmacia',tec:'laboratorio',rama:'Ciencias Aplicadas',
@@ -60,10 +60,10 @@ const ESTUDIOS={
     {n:'Educación',rama:'Ciencias Humanas',
      u:[['Licenciatura en Ciencias de la Educación',['unneR','5']],['Licenciatura en Educación Inicial',['unneR','5']]],
      t:[['Profesorado en Educación Inicial',['unneR','5']],['Profesorado en Educación Especial',['unamH','4']],['Profesorado en Ciencias de la Educación',['unneR','5'],['unamH','4']]]},
-    {n:'Medicina y otras carreras de salud',tec:'enfermería',rama:'Ciencias de la Salud',
+    {n:'Medicina y otras carreras de salud',guia:[['Ciencias de la Salud','Medicina','Odontología','Paramédicas y Auxiliares de la Medicina']],tec:'enfermería',rama:'Ciencias de la Salud',
      u:[['Licenciatura en Enfermería',['unneC','5']],['Licenciatura en Kinesiología y Fisiatría',['unneC','5']],['Licenciatura en Nutrición',['uncaus','5']],['Medicina',['unneC','6'],['uncaus','6']],['Odontología',['unneC','5']]],
      t:[['Óptico Técnico Contactólogo',['uncaus','3']]]},
-    {n:'Psicología y Servicio Social',tec:'social',rama:'Ciencias Humanas y Ciencias Sociales',
+    {n:'Psicología y Servicio Social',guia:[['Ciencias Humanas','Psicología'],['Ciencias Sociales','Sociología, Antropología y Servicio Social']],tec:'social',rama:'Ciencias Humanas y Ciencias Sociales',
      u:[['Licenciatura en Psicología',['uncaus','5']],['Licenciatura en Trabajo Social',['unamH','5']]],
      t:[]},
    ],cursos:['Cuidado de personas mayores','Peluquería']},
@@ -74,7 +74,7 @@ const ESTUDIOS={
     {n:'Derecho',rama:'Ciencias Sociales',
      u:[['Abogacía',['unneC','6']]],
      t:[['Martillero Público y Corredor de Comercio',['unneC','2']]]},
-    {n:'Ciencias de la Información y la Comunicación',tec:'comunicación',rama:'Ciencias Sociales',
+    {n:'Ciencias de la Información y la Comunicación',guia:[['Ciencias Sociales','Ciencias de la Información y de la Comunicación']],tec:'comunicación',rama:'Ciencias Sociales',
      u:[['Licenciatura en Comunicación Social',['unneC','4'],['unamH','5']]],
      t:[['Tecnicatura en Periodismo',['unneC','3']],['Tecnicatura en Comunicación Social',['unamH','3']]]},
    ],cursos:['Emprendimientos y negocios','Redes sociales y marketing digital','Organización de eventos','Cocina y pastelería']},
@@ -82,7 +82,7 @@ const ESTUDIOS={
     {n:'Economía y Administración',tec:'administración',rama:'Ciencias Sociales',
      u:[['Contador Público',['unneR','5'],['uncaus','5'],['unamE','5']],['Licenciatura en Relaciones Laborales',['unneC','5']]],
      t:[['Tecnicatura Administrativo Contable',['unamE','3']],['Tecnicatura en Administración Pública',['unamE','3']],['Secretariado Ejecutivo',['unamE','2½']],['Analista en Relaciones Laborales',['unneC','2½']]]},
-    {n:'Ciencias de la Información y la Comunicación',tec:'bibliotecología',rama:'Ciencias Sociales',
+    {n:'Ciencias de la Información y la Comunicación',guia:[['Ciencias Sociales','Ciencias de la Información y de la Comunicación']],tec:'bibliotecología',rama:'Ciencias Sociales',
      u:[['Licenciatura en Ciencias de la Información (archivos o bibliotecas)',['unneR','5']],['Licenciatura en Bibliotecología',['unamH','4']]],
      t:[['Archivista',['unneR','3']],['Bibliotecario',['unneR','3']],['Bibliotecología',['unamH','3']]]},
     {n:'Estadística',tec:'datos',rama:'Ciencias Aplicadas',
@@ -90,8 +90,9 @@ const ESTUDIOS={
      t:[]},
    ],cursos:['Informática para administración','Auxiliar contable','Auxiliar de banco']},
 };
-// Para todo el país. La Guía se enlaza desde la página del ministerio, que lleva a guiadecarreras.siu.edu.ar.
-const GUIA_URL='https://www.argentina.gob.ar/capital-humano/educacion/universidades/direccion-nacional-de-gestion-universitaria/guia-de-carreras';
+// Para todo el país. En la Guía se elige provincia, área (rama) y disciplina: son los nombres de sus listas.
+const NEA=['Corrientes','Chaco','Misiones','Formosa'];
+const GUIA_URL='https://guiadecarreras.siu.edu.ar/carreras_de_pregrado_y_grado.php';
 const TECNICATURAS_URL='https://catalogo-inet.educacion.gob.ar/titulos-nivel-superior-tecnico';
 const CURSOS_URL='https://formando.capitalhumano.gob.ar/capacitacionlaboral/';
 // Todas las áreas del perfil principal y la primera del segundo.
@@ -105,7 +106,7 @@ function queEstudiar(letras,momento){
   return {cortoPrimero,cursos:[...new Set([...ESTUDIOS[a.k].cursos,...(b.n?ESTUDIOS[b.k].cursos.slice(0,2):[])])].map((x,i)=>i?x[0].toLowerCase()+x.slice(1):x),
     areas:areas.map(x=>{
       const grupos=[{titulo:'Carreras universitarias en el NEA',carreras:orden(x.u)},{titulo:'Tecnicaturas y profesorados en el NEA',carreras:orden(x.t)}].filter(g=>g.carreras.length);
-      return {n:x.n,rama:x.rama,tec:x.tec,ejemplo:x.u[0][0].replace('Licenciatura en ',''),grupos:cortoPrimero?grupos.reverse():grupos};
+      return {n:x.n,rama:x.rama,tec:x.tec,guia:x.guia||[[x.rama,x.n]],grupos:cortoPrimero?grupos.reverse():grupos};
     })};
 }
-if(typeof module!=='undefined')module.exports={LUGARES,ESTUDIOS,ESTUDIOS_REVISADO,GUIA_URL,TECNICATURAS_URL,CURSOS_URL};
+if(typeof module!=='undefined')module.exports={NEA,LUGARES,ESTUDIOS,ESTUDIOS_REVISADO,GUIA_URL,TECNICATURAS_URL,CURSOS_URL};
