@@ -1,4 +1,4 @@
-const { VQUESTIONS, ordenarPerfiles, areaPrincipal } = require("../../preguntas.js");
+const { VQUESTIONS, ordenarPerfiles, areaPrincipal, contactoValido } = require("../../preguntas.js");
 
 // ── TEXTO PARA LA IA ──
 // La página manda solo puntajes. El texto se arma acá para que nadie pueda usar la clave de IA para otra cosa.
@@ -89,6 +89,110 @@ function armarPedido(d) {
   return { prompt: null };
 }
 
+const PLANILLA = "15KkYubGSsS7x2k259YWmBtVRtdgK-la8haSmqiuaJcU";
+
+async function tokenGoogle() {
+  // 1. Obtener token de acceso con JWT
+  const serviceEmail = process.env.GOOGLE_SERVICE_EMAIL;
+  const privateKey = process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n');
+
+  // Crear JWT para autenticación
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: "RS256", typ: "JWT" };
+  const payload = {
+    iss: serviceEmail,
+    scope: "https://www.googleapis.com/auth/spreadsheets",
+    aud: "https://oauth2.googleapis.com/token",
+    exp: now + 3600,
+    iat: now
+  };
+
+  // Encodear JWT
+  const base64url = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64')
+    .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+
+  const signingInput = `${base64url(header)}.${base64url(payload)}`;
+
+  // Firmar con RSA-SHA256
+  const crypto = require('crypto');
+  const sign = crypto.createSign('RSA-SHA256');
+  sign.update(signingInput);
+  const signature = sign.sign(privateKey, 'base64')
+    .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+
+  const jwt = `${signingInput}.${signature}`;
+
+  // 2. Obtener access token
+  const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`
+  });
+
+  const tokenData = await tokenResponse.json();
+  if (!tokenData.access_token) {
+    console.log("Error obteniendo token:", JSON.stringify(tokenData));
+    throw new Error("No se pudo obtener token de Google");
+  }
+  return tokenData.access_token;
+}
+
+async function agregarFila(rango, fila) {
+  const token = await tokenGoogle();
+  const respuesta = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${PLANILLA}/values/${rango}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+    {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ values: [fila] })
+    }
+  );
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw new Error("Google Sheets rechazó la fila: " + (datos.error && datos.error.message));
+  }
+}
+
+const responder = (statusCode, cuerpo) => ({
+  statusCode,
+  headers: { "Access-Control-Allow-Origin": "*" },
+  body: JSON.stringify(cuerpo)
+});
+
+const ahora = () => new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
+
+// Las versiones de prueba de Netlify (algo--sitio.netlify.app) no escriben en la planilla real
+const esPrueba = (event) => ((event.headers && event.headers.host) || "").includes("--");
+
+// Pedido de encuentro virtual: va a su propia hoja, "Encuentros"
+async function guardarEncuentro(e) {
+  const corto = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 100);
+  const edad = parseInt(e.edad, 10);
+  if (!corto(e.nombre) || !(edad > 0 && edad < 120) || !contactoValido(e.contacto)) return responder(400, { error: "Pedido inválido" });
+  try {
+    await agregarFila("Encuentros!A:J", [
+      ahora(),
+      "pendiente",
+      corto(e.nombre),
+      String(edad),
+      corto(e.provincia),
+      corto(e.localidad),
+      corto(e.contacto),
+      edad < 18 ? "Persona adulta de confianza" : "La persona que hizo el test",
+      corto(e.perfil),
+      corto(e.consentimiento)
+    ]);
+    console.log("Pedido de encuentro guardado");
+    return responder(200, { ok: true });
+  } catch (err) {
+    console.error("Error guardando el pedido de encuentro:", err.message);
+    return responder(502, { error: "No se pudo guardar" });
+  }
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod === "OPTIONS") {
     return {
@@ -103,7 +207,7 @@ exports.handler = async (event) => {
 
   const body = JSON.parse(event.body);
   // No registrar datos personales en los logs
-  console.log("Pedido recibido:", body.analizar ? "analizar" : body.guardar ? "guardar" : "desconocido");
+  console.log("Pedido recibido:", body.analizar ? "analizar" : body.guardar ? "guardar" : body.encuentro ? "encuentro" : "desconocido");
 
   // ── LLAMADA A LA API DE ANTHROPIC ──
   if (body.analizar) {
@@ -163,9 +267,7 @@ exports.handler = async (event) => {
     const d = body.guardar;
     const b = d.brechas || {};
 
-    // Las versiones de prueba de Netlify (algo--sitio.netlify.app) no escriben en la planilla real
-    const host = (event.headers && event.headers.host) || "";
-    if (host.includes("--")) {
+    if (esPrueba(event)) {
       console.log("Versión de prueba: no se guarda");
       return {
         statusCode: 200,
@@ -175,53 +277,8 @@ exports.handler = async (event) => {
     }
 
     try {
-      // 1. Obtener token de acceso con JWT
-      const serviceEmail = process.env.GOOGLE_SERVICE_EMAIL;
-      const privateKey = process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n');
-      const spreadsheetId = "15KkYubGSsS7x2k259YWmBtVRtdgK-la8haSmqiuaJcU";
-
-      // Crear JWT para autenticación
-      const now = Math.floor(Date.now() / 1000);
-      const header = { alg: "RS256", typ: "JWT" };
-      const payload = {
-        iss: serviceEmail,
-        scope: "https://www.googleapis.com/auth/spreadsheets",
-        aud: "https://oauth2.googleapis.com/token",
-        exp: now + 3600,
-        iat: now
-      };
-
-      // Encodear JWT
-      const base64url = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64')
-        .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-
-      const signingInput = `${base64url(header)}.${base64url(payload)}`;
-
-      // Firmar con RSA-SHA256
-      const crypto = require('crypto');
-      const sign = crypto.createSign('RSA-SHA256');
-      sign.update(signingInput);
-      const signature = sign.sign(privateKey, 'base64')
-        .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-
-      const jwt = `${signingInput}.${signature}`;
-
-      // 2. Obtener access token
-      const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`
-      });
-
-      const tokenData = await tokenResponse.json();
-      if (!tokenData.access_token) {
-        console.log("Error obteniendo token:", JSON.stringify(tokenData));
-        throw new Error("No se pudo obtener token de Google");
-      }
-
-      // 3. Agregar fila a Google Sheets
-      const fecha = new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
-      const values = [[
+      const fecha = ahora();
+      const fila = [
         d.nombre || "",
         d.email || "",
         d.edad || "",
@@ -246,24 +303,9 @@ exports.handler = async (event) => {
         b.ia_dato || "",
         b.ia_aprender || "",
         d.provincia || "" // V
-      ]];
+      ];
 
-      const sheetsResponse = await fetch(
-        `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/A:V:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
-        {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${tokenData.access_token}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ values })
-        }
-      );
-
-      const sheetsData = await sheetsResponse.json();
-      if (!sheetsResponse.ok) {
-        throw new Error("Google Sheets rechazó la fila: " + (sheetsData.error && sheetsData.error.message));
-      }
+      await agregarFila("A:V", fila);
       console.log("Fila guardada en Google Sheets");
 
       return {
@@ -280,6 +322,12 @@ exports.handler = async (event) => {
         body: JSON.stringify({ error: err.message })
       };
     }
+  }
+
+  // ── PEDIDO DE ENCUENTRO VIRTUAL ──
+  if (body.encuentro) {
+    if (esPrueba(event)) return responder(200, { ok: true, prueba: true });
+    return guardarEncuentro(body.encuentro);
   }
 
   return { statusCode: 400, body: "Bad request" };

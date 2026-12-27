@@ -229,4 +229,22 @@ const ENEA_TEXTOS=[
    pensar:['¿Qué cosas te dan tranquilidad?','¿Qué opinión tuya te gustaría contar más seguido?','¿Qué querés elegir vos esta semana?']},
 ];
 
-if(typeof module!=='undefined')module.exports={ENEA_TEXTOS,VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,competenciasParaElegir,presentacion,paraProbar};
+
+// Invitación al encuentro virtual gratuito, al final del informe. El pedido se guarda en la hoja "Encuentros" de la planilla.
+// Con activo:false la invitación no aparece.
+const ENCUENTRO={
+  activo:true,
+  titulo:'Del resultado a tu hoja de ruta',
+  texto:'Alguien del equipo de BrOD te explica tu resultado y arma con vos los primeros pasos. Es un encuentro virtual de 20 minutos. El primero es gratis.',
+  menores:'Podés venir con una persona adulta de confianza.',
+  boton:'Quiero mi encuentro',
+  listo:'¡Listo! Recibimos tu pedido.'
+};
+// Email, o teléfono de 8 a 15 números
+function contactoValido(texto){
+  const t=String(texto||'').trim();
+  if(t.length>100)return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t)||(/^[+\d\s().-]+$/.test(t)&&/^\d{8,15}$/.test(t.replace(/\D/g,'')));
+}
+
+if(typeof module!=='undefined')module.exports={ENEA_TEXTOS,VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,competenciasParaElegir,presentacion,paraProbar,contactoValido};

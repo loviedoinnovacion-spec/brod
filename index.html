@@ -277,8 +277,8 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     </div>
     <!-- AVISO DE PRIVACIDAD: BORRADOR, pendiente de revisión legal. Si cambia el texto, cambiar CONSENT_VERSION -->
     <div class="consent-box anim-fadeup-3">
-      <p><strong>Qué hacemos con tus datos.</strong> Espacio BrOD guarda tu nombre, edad, provincia, localidad, lo que estás buscando, tus respuestas y tu resultado. Tu género, tu email y las preguntas opcionales, solo si querés contestar. Los usamos para darte tu resultado y para lo que explica el aviso completo.</p>
-      <p id="aviso-menor" style="display:none;"><strong>Como tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email.</p>
+      <p><strong>Qué hacemos con tus datos.</strong> Espacio BrOD guarda tu nombre, edad, provincia, localidad, lo que estás buscando, tus respuestas y tu resultado. Tu género, tu email y las preguntas opcionales, solo si querés contestar. Un teléfono o un email de contacto, solo si pedís un encuentro con el equipo. Los usamos para darte tu resultado y para lo que explica el aviso completo.</p>
+      <p id="aviso-menor" style="display:none;"><strong>Como tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email. Si pedís un encuentro con el equipo, te pedimos el contacto de una persona adulta de confianza.</p>
       <details>
         <summary>Leer el aviso completo</summary>
         <p><strong>Quién es responsable.</strong> Espacio BrOD - Brechas y Oportunidades Digitales. Contacto: <a href="mailto:brod.brechas@gmail.com">brod.brechas@gmail.com</a>.</p>
@@ -287,11 +287,12 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
           <li>Para armar tu resultado. En el perfil vocacional, lo que estás buscando define qué partes tiene tu informe.</li>
           <li>Lo que estás buscando y, si nos lo contás, tu género y cómo usás la inteligencia artificial, para saber cuántas personas hay en cada caso y pensar qué cursos ofrecer. Siempre en grupo y sin nombres.</li>
           <li>Para avisarte de herramientas y talleres, solo si dejás tu email.</li>
+          <li>Para coordinar el encuentro virtual con alguien del equipo, solo si lo pedís. Usamos el teléfono o el email que nos dejes para eso y nada más.</li>
         </ul>
         <p><strong>Quién más interviene.</strong> Una parte del resultado del perfil vocacional la escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad, tu localidad, tu momento actual si te lo preguntamos, las opciones que elegiste y tus puntajes. En el eneagrama no usamos inteligencia artificial. Nunca le enviamos tu nombre, tu email, tu género, lo que estás buscando ni lo que respondés en las preguntas opcionales. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
         <p><strong>Qué es obligatorio.</strong> Hacer el test es voluntario. Sin nombre, edad, provincia y localidad no podemos mostrarte el resultado. En el perfil vocacional también tenés que elegir qué estás buscando. El email, el género y las seis preguntas sobre tecnología y aprendizaje son opcionales.</p>
         <p><strong>Tus derechos.</strong> Podés pedir gratis ver, corregir o borrar tus datos escribiendo a ese correo (Ley 25.326). Si no te respondemos, podés reclamar ante la Agencia de Acceso a la Información Pública.</p>
-        <p><strong>Si tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email.</p>
+        <p><strong>Si tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email. Si pedís un encuentro con el equipo, te pedimos el contacto de una persona adulta de confianza.</p>
       </details>
     </div>
     <label class="consent-check anim-fadeup-3"><input type="checkbox" id="c-datos"><span>Leí el aviso y acepto que BrOD use mis datos para darme el resultado.</span></label>
@@ -540,6 +541,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
         <button class="btn-primary" id="btn-ver-trabajo" onclick="sumarParte('trabajo')">Ver de qué puedo trabajar</button>
       </div>
     </div>
+    <div class="consent-box" id="result-encuentro" hidden></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
       <button class="btn-secondary" onclick="restart()">↺ Volver a empezar</button>
       <button class="btn-secondary" onclick="goTo('screen-eleccion')">← Otras herramientas</button>
@@ -588,7 +590,7 @@ function goTo(id){
 }
 
 // ── DATOS USUARIO ──
-const CONSENT_VERSION='borrador-2026-12i';
+const CONSENT_VERSION='borrador-2026-12k';
 const TEST_VERSION='4';
 let userData={};
 function esMenor(){
@@ -699,6 +701,44 @@ function mostrarPartes(){
   document.getElementById('btn-ver-trabajo').hidden=partes.trabajo;
   document.getElementById('result-ampliar').hidden=partes.estudio&&partes.trabajo;
 }
+// ── ENCUENTRO VIRTUAL ── El contacto se guarda solo si la persona lo pide. A menores de 18 se les pide el de una persona adulta.
+function tituloEncuentro(){
+  return `<p style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:8px;">${ENCUENTRO.titulo}</p>`;
+}
+function textoEncuentro(){
+  return ENCUENTRO.texto+(esMenor()?` ${ENCUENTRO.menores}`:'');
+}
+function mostrarEncuentro(){
+  const caja=document.getElementById('result-encuentro');
+  caja.hidden=!ENCUENTRO.activo;
+  if(!ENCUENTRO.activo)return;
+  caja.innerHTML=`${tituloEncuentro()}<p style="font-size:15px;">${textoEncuentro()}</p><button class="btn-primary" id="btn-encuentro" onclick="pedirContacto()">${ENCUENTRO.boton}</button>`;
+}
+function pedirContacto(){
+  const menor=esMenor();
+  document.getElementById('result-encuentro').innerHTML=`${tituloEncuentro()}<label for="f-contacto" style="display:block;font-size:15px;font-weight:500;color:var(--ink);margin-bottom:8px;">${menor?'Dejanos el teléfono o el email de una persona adulta de confianza':'Dejanos un teléfono o un email'}</label><input class="form-input" id="f-contacto" type="text" maxlength="100" autocomplete="off" style="font-size:16px;" aria-describedby="n-contacto encuentro-error"><p id="n-contacto" style="margin:10px 0 14px;">${menor?'Contale antes que le vamos a escribir. Usamos':'Elegí el que prefieras. Usamos'} ese dato solo para coordinar el encuentro.</p><div class="datos-error" id="encuentro-error" role="alert"></div><button class="btn-primary" id="btn-encuentro" onclick="enviarEncuentro()">Enviar mi pedido</button>`;
+  document.getElementById('f-contacto').focus();
+}
+async function enviarEncuentro(){
+  const contacto=document.getElementById('f-contacto').value.trim(),err=document.getElementById('encuentro-error'),btn=document.getElementById('btn-encuentro');
+  const avisar=t=>{err.textContent=t;err.style.display=t?'block':'none';};
+  if(!contactoValido(contacto)){avisar('Revisá el dato: escribí un email completo o un teléfono con la característica.');return;}
+  avisar('');btn.disabled=true;btn.textContent='Enviando…';
+  try{
+    const {nombre,edad,provincia,localidad,consentimiento}=userData;
+    const res=await fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({encuentro:{nombre,edad,provincia,localidad,consentimiento,contacto,perfil:document.getElementById('result-title').textContent}})});
+    if(!res.ok||!(await res.json()).ok)throw new Error('no se guardó');
+    const caja=document.getElementById('result-encuentro');
+    caja.innerHTML=`${tituloEncuentro()}<p style="font-size:15px;margin-bottom:0;" role="status"><strong>${ENCUENTRO.listo}</strong> Alguien del equipo ${esMenor()?'se va a comunicar con la persona adulta que nos dijiste':'te va a contactar'} para acordar día y hora.</p>`;
+  }catch(e){
+    btn.disabled=false;btn.textContent='Enviar mi pedido';
+    avisar('No pudimos guardar tu pedido. Probá de nuevo o escribinos a brod.brechas@gmail.com.');
+  }
+}
+// Un PDF no puede guardar el pedido: dice dónde hacerlo
+function encuentroPDF(){
+  return ENCUENTRO.activo?`<div class="pdf-section"><div class="pdf-section-label">— ${ENCUENTRO.titulo}</div><div class="pdf-text"><p>${textoEncuentro()} Pedilo al final de tu resultado, en <a href="https://brod-orientacion.netlify.app">brod-orientacion.netlify.app</a>. Si ya cerraste la página, escribinos a brod.brechas@gmail.com.</p></div></div>`:'';
+}
 function sumarParte(parte){
   partes[parte]=true;
   mostrarPartes();
@@ -767,6 +807,8 @@ function mostrarResultadoFinal(){
     const b=buscaElegida()||{};
     partes={estudio:!!b.estudio,trabajo:!!b.trabajo};
     mostrarPartes();
+    mostrarEncuentro();
+    mostrarEncuentro();
     // Guardar lead
     guardarResultado({herramienta:'Perfil Vocacional',contexto:CONTEXTO_LABELS[contextoVoc]||'',perfil:r.titulo||'Sin titulo',puntajes:Object.entries(r._riasec||{}).map(([k,v])=>`${RIASEC_LABELS[k].name}: ${v}`).join('; ')});
 
@@ -1124,7 +1166,7 @@ function descargarPDF(tipo){
     const estudioPDF=partes.estudio?`<div class="pdf-section"><div class="pdf-section-label">— Qué podés estudiar</div><div class="pdf-text">${textoEstudios(_pendingResult._letras,contextoVoc,userData.provincia,true)}</div></div>`:'';
     const trabajoPDF=partes.trabajo?`<div class="pdf-section"><div class="pdf-section-label">— Trabajos y oficios para mirar</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo presentarte</div><div class="pdf-text">${presentarte}</div></div><div class="pdf-section"><div class="pdf-section-label">— Dónde podrías estar a gusto</div><div class="pdf-list-item">${entornos}</div></div>`:'';
     const cursosPDF=partes.trabajo&&!partes.estudio?`<div class="pdf-section"><div class="pdf-section-label">— Cursos cortos y oficios</div><div class="pdf-text">${document.getElementById('result-cursos').innerHTML}</div></div>`:'';
-    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}${u.provincia===FUERA?'':`, ${u.provincia}`}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Tu área vocacional principal</div><div class="pdf-text"><p><strong>${document.getElementById('result-area-nombre').textContent}.</strong> ${document.getElementById('result-area-desc').textContent}</p></div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div>${estudioPDF}${trabajoPDF}${cursosPDF}<div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Tu perfil RIASEC</div>${riasec.map(x=>`<div class="pdf-list-item">${x}</div>`).join('')}</div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
+    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}${u.provincia===FUERA?'':`, ${u.provincia}`}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Tu área vocacional principal</div><div class="pdf-text"><p><strong>${document.getElementById('result-area-nombre').textContent}.</strong> ${document.getElementById('result-area-desc').textContent}</p></div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div>${estudioPDF}${trabajoPDF}${cursosPDF}<div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Tu perfil RIASEC</div>${riasec.map(x=>`<div class="pdf-list-item">${x}</div>`).join('')}</div>${encuentroPDF()}<div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">${ENCUENTRO.activo?'También podés escribirnos:':'Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:'}<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }else{
     const nombre=document.getElementById('enea-result-name').textContent;
     const sub=document.getElementById('enea-result-sub').textContent;
