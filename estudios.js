@@ -98,9 +98,9 @@ const CURSOS_URL='https://formando.capitalhumano.gob.ar/capacitacionlaboral/';
 // Todas las áreas del perfil principal y la primera del segundo.
 // Para quien suma algo nuevo o vuelve al mercado, primero lo más corto.
 function queEstudiar(letras,momento){
-  const [a,b]=ordenarPerfiles(letras),cortoPrimero=['horizontes','regreso'].includes(momentoValido(momento));
+  const [a,b]=ordenarPerfiles(letras),otros=perfilesParaMostrar(letras).slice(1),cortoPrimero=['horizontes','regreso'].includes(momentoValido(momento));
   const areas=[...ESTUDIOS[a.k].areas];
-  if(b.n){const otra=ESTUDIOS[b.k].areas[0];if(!areas.some(x=>x.n===otra.n))areas.push(otra)}
+  otros.forEach(p=>{const otra=ESTUDIOS[p.k].areas[0];if(!areas.some(x=>x.n===otra.n))areas.push(otra);});
   const largo=x=>Math.min(...x.slice(1).map(([,años])=>años?parseFloat(años.replace('½','.5')):9));
   const orden=l=>cortoPrimero?[...l].sort((x,y)=>largo(x)-largo(y)):l;
   return {cortoPrimero,cursos:[...new Set([...ESTUDIOS[a.k].cursos,...(b.n?ESTUDIOS[b.k].cursos.slice(0,2):[])])].map((x,i)=>i?x[0].toLowerCase()+x.slice(1):x),

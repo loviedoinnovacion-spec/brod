@@ -58,16 +58,30 @@ const GUSTOS={
   R:'hacer cosas prácticas',I:'investigar y entender cómo funcionan las cosas',A:'crear y expresarte',
   S:'ayudar a otras personas',E:'llevar adelante proyectos',C:'ordenar y organizar'
 };
+// Criterio nuestro, no de una norma: las respuestas están repartidas si entre el primer perfil y el tercero
+// hay una respuesta de diferencia o ninguna. En ese caso se muestran tres perfiles y los caminos que forman.
+function respuestasRepartidas(letras){
+  const [a,,c]=ordenarPerfiles(letras);
+  return c.n>0&&a.n-c.n<=1;
+}
+function perfilesParaMostrar(letras){
+  return ordenarPerfiles(letras).slice(0,respuestasRepartidas(letras)?3:2).filter(p=>p.n);
+}
+const areaDelPar=(a,b)=>AREAS[a.k+b.k]||AREAS[b.k+a.k];
+function caminos(letras){
+  const [a,b,c]=ordenarPerfiles(letras);
+  return [[a,b],[a,c],[b,c]].map(([x,y])=>areaDelPar(x,y));
+}
 function areaPrincipal(letras){
   const [a,b]=ordenarPerfiles(letras);
-  const par=AREAS[a.k+b.k]||AREAS[b.k+a.k];
+  const par=areaDelPar(a,b);
   const porque=!b.n?`En el test elegiste siempre opciones de ${GUSTOS[a.k]}.`
     :a.n===b.n?`En el test elegiste por igual opciones de ${GUSTOS[a.k]} y de ${GUSTOS[b.k]}.`
     :`En el test elegiste sobre todo opciones de ${GUSTOS[a.k]}. Después, de ${GUSTOS[b.k]}.`;
   return {nombre:par.nombre,desc:`${par.desc} ${porque}`};
 }
 
-// "Lo que más te interesa": dos cosas del perfil principal y una del segundo
+// "Lo que más te interesa": dos cosas del perfil principal y una de cada uno de los otros
 const INTERESES={
   R:['Hacer cosas con las manos o con herramientas.','Ver un resultado concreto de lo que hacés.'],
   I:['Entender cómo funcionan las cosas.','Investigar un tema a fondo.'],
@@ -77,8 +91,8 @@ const INTERESES={
   C:['Que las cosas estén ordenadas.','Tener claro qué hay que hacer y cómo.'],
 };
 function loQueInteresa(letras){
-  const [a,b]=ordenarPerfiles(letras);
-  return b.n?[...INTERESES[a.k],INTERESES[b.k][0]]:INTERESES[a.k];
+  const [a,...otros]=perfilesParaMostrar(letras);
+  return [...INTERESES[a.k],...otros.map(p=>INTERESES[p.k][0])];
 }
 
 // "Así aparece tu perfil en los avisos": frases textuales de avisos reales.
@@ -113,9 +127,8 @@ const AVISOS={
 };
 // Los dos perfiles principales: hasta tres frases del primero y dos del segundo
 function enLosAvisos(letras){
-  const [a,b]=ordenarPerfiles(letras);
   const de=(k,n)=>({k,nota:AVISOS[k].nota||'',frases:AVISOS[k].frases.slice(0,n)});
-  return b.n?[de(a.k,3),de(b.k,2)]:[de(a.k,3)];
+  return perfilesParaMostrar(letras).map((p,i)=>de(p.k,i?2:3));
 }
 
 // Textos que cambian según el momento que eligió la persona antes de empezar.
@@ -247,4 +260,4 @@ function contactoValido(texto){
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t)||(/^[+\d\s().-]+$/.test(t)&&/^\d{8,15}$/.test(t.replace(/\D/g,'')));
 }
 
-if(typeof module!=='undefined')module.exports={ENEA_TEXTOS,VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,competenciasParaElegir,presentacion,paraProbar,contactoValido};
+if(typeof module!=='undefined')module.exports={ENEA_TEXTOS,VQUESTIONS,ordenarPerfiles,respuestasRepartidas,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,competenciasParaElegir,presentacion,paraProbar,contactoValido};

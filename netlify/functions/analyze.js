@@ -1,4 +1,4 @@
-const { VQUESTIONS, ordenarPerfiles, areaPrincipal, contactoValido } = require("../../preguntas.js");
+const { VQUESTIONS, ordenarPerfiles, areaPrincipal, respuestasRepartidas, contactoValido } = require("../../preguntas.js");
 
 // ── TEXTO PARA LA IA ──
 // La página manda solo puntajes. El texto se arma acá para que nadie pueda usar la clave de IA para otra cosa.
@@ -52,7 +52,7 @@ function promptVocacional(d) {
   const elegidas = ({ k, n }) => n === 0 ? "" : `\nRespuestas que suman a ${RIASEC[k].name} (${RIASEC[k].desc}):\n` +
     letras.map((l, i) => l === k ? `- ${VQUESTIONS[i].text} ${VQUESTIONS[i].opts[VQUESTIONS[i].dims.indexOf(k)]}` : "").filter(Boolean).join("\n");
   const situacion = segundo.n === 0 ? "Todas las respuestas van al mismo perfil."
-    : primero.n - tercero.n <= 1 ? "Las respuestas quedaron muy repartidas: decí que le interesan varias cosas y que eso le abre opciones. No digas que le falta un perfil claro."
+    : respuestasRepartidas(letras) ? "Las respuestas quedaron muy repartidas: decí que le interesan varias cosas y que eso le abre opciones. No digas que le falta un perfil claro."
     : primero.n === segundo.n ? "Los dos primeros perfiles empatan: tratalos con el mismo peso."
     : "";
   const instruccion = menor
@@ -137,6 +137,26 @@ async function tokenGoogle() {
   return tokenData.access_token;
 }
 
+// "¿Te representa este resultado?": se anota en la fila que tiene ese código
+async function guardarRepresenta(d) {
+  if (!d || !/^[0-9a-f]{24}$/.test(d.id) || !["Mucho", "Más o menos", "Poco"].includes(d.respuesta)) return responder(400, { error: "Pedido inválido" });
+  try {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${PLANILLA}/values/`;
+    const headers = { "Authorization": `Bearer ${await tokenGoogle()}`, "Content-Type": "application/json" };
+    const leida = await fetch(`${url}W:W?majorDimension=COLUMNS`, { headers });
+    const columna = await leida.json();
+    if (!leida.ok) throw new Error(columna.error && columna.error.message);
+    const fila = ((columna.values || [[]])[0] || []).lastIndexOf(d.id) + 1;
+    if (!fila) return responder(404, { error: "No se encontró el resultado" });
+    const escrita = await fetch(`${url}X${fila}?valueInputOption=RAW`, { method: "PUT", headers, body: JSON.stringify({ values: [[d.respuesta]] }) });
+    if (!escrita.ok) throw new Error("Google Sheets rechazó la respuesta");
+    return responder(200, { ok: true });
+  } catch (err) {
+    console.error("Error guardando si el resultado representa:", err.message);
+    return responder(502, { error: "No se pudo guardar" });
+  }
+}
+
 async function agregarFila(rango, fila) {
   const token = await tokenGoogle();
   const respuesta = await fetch(
@@ -207,7 +227,7 @@ exports.handler = async (event) => {
 
   const body = JSON.parse(event.body);
   // No registrar datos personales en los logs
-  console.log("Pedido recibido:", body.analizar ? "analizar" : body.guardar ? "guardar" : body.encuentro ? "encuentro" : "desconocido");
+  console.log("Pedido recibido:", body.analizar ? "analizar" : body.guardar ? "guardar" : body.encuentro ? "encuentro" : body.representa ? "representa" : "desconocido");
 
   // ── LLAMADA A LA API DE ANTHROPIC ──
   if (body.analizar) {
@@ -287,7 +307,7 @@ exports.handler = async (event) => {
         d.contexto || "",
         d.perfil || "",
         fecha,
-        // Columnas nuevas (I a V): siempre después de las originales, para no mover las existentes
+        // Columnas nuevas (I a X): siempre después de las originales, para no mover las existentes
         d.consentimiento || "",
         b.digital || "",
         b.conexion || "",
@@ -302,10 +322,12 @@ exports.handler = async (event) => {
         b.ia_uso || "",
         b.ia_dato || "",
         b.ia_aprender || "",
-        d.provincia || "" // V
+        d.provincia || "", // V
+        /^[0-9a-f]{24}$/.test(d.id) ? d.id : "", // W: código al azar, para anotar después la columna X
+        "" // X: ¿te representa este resultado?
       ];
 
-      await agregarFila("A:V", fila);
+      await agregarFila("A:X", fila);
       console.log("Fila guardada en Google Sheets");
 
       return {
@@ -328,6 +350,11 @@ exports.handler = async (event) => {
   if (body.encuentro) {
     if (esPrueba(event)) return responder(200, { ok: true, prueba: true });
     return guardarEncuentro(body.encuentro);
+  }
+
+  if (body.representa) {
+    if (esPrueba(event)) return responder(200, { ok: true, prueba: true });
+    return guardarRepresenta(body.representa);
   }
 
   return { statusCode: 400, body: "Bad request" };

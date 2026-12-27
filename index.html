@@ -154,6 +154,10 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .enea-result-hero::before { content: ''; position: absolute; top: -50%; left: -20%; width: 80%; height: 200%; background: radial-gradient(ellipse, rgba(255,255,255,0.08) 0%, transparent 60%); pointer-events: none; }
 .result-badge, .enea-result-badge { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 20px; }
 .result-title { font-family: 'Playfair Display', serif; font-size: clamp(36px, 6vw, 64px); font-weight: 900; line-height: 1.1; margin-bottom: 16px; color: white; }
+.result-perfil { font-size: 14px; font-weight: 500; color: white; margin-bottom: 14px; }
+.result-perfil:empty { display: none; }
+.camino { background: var(--blue); color: white; padding: 22px 26px; margin-bottom: 12px; font-size: 15px; font-weight: 300; line-height: 1.7; }
+.camino strong { display: block; font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
 .result-subtitle { font-size: 16px; color: rgba(255,255,255,0.8); font-weight: 300; max-width: 500px; margin: 0 auto; line-height: 1.6; }
 .enea-result-emoji { font-size: 64px; margin-bottom: 16px; display: block; }
 .enea-result-tipo { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 8px; }
@@ -308,6 +312,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
         <ul>
           <li>Para armar tu resultado. En el perfil vocacional, lo que estás buscando define qué partes tiene tu informe.</li>
           <li>Lo que estás buscando y, si nos lo contás, tu género y cómo usás la inteligencia artificial, para saber cuántas personas hay en cada caso y pensar qué cursos ofrecer. Siempre en grupo y sin nombres.</li>
+          <li>Si nos contás si el resultado te representa, para saber cómo mejorar el test. Es opcional.</li>
           <li>Para avisarte de herramientas y talleres, solo si dejás tu email.</li>
           <li>Para coordinar el encuentro virtual con alguien del equipo, solo si lo pedís. Usamos el teléfono o el email que nos dejes para eso y nada más.</li>
         </ul>
@@ -535,20 +540,14 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 <!-- RESULTADO VOCACIONAL -->
 <div id="screen-result" class="screen" style="flex-direction:column;">
   <div class="result-hero">
-    <div class="result-badge">BrOD · Tu perfil vocacional</div>
+    <div class="result-badge">BrOD · Tu perfil vocacional y laboral</div>
     <h2 class="result-title" id="result-title">—</h2>
+    <p class="result-perfil" id="result-perfil"></p>
     <p class="result-subtitle" id="result-subtitle">—</p>
   </div>
   <div class="result-body">
+    <div class="result-section"><div class="section-label" id="result-area-label">— De qué se trata</div><div id="result-area"></div></div>
     <div class="result-section"><div class="section-label">— Por qué te salió esto</div><div class="result-card"><div id="result-porque"></div><div id="result-desc">—</div></div></div>
-    <div class="result-section">
-      <div class="section-label">— Tu área vocacional principal</div>
-      <div id="result-area-principal" style="background:var(--blue);color:white;padding:24px 28px;margin-bottom:12px;">
-        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.7);margin-bottom:8px;">Para empezar a mirar</div>
-        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:8px;" id="result-area-nombre">—</div>
-        <div style="font-size:15px;font-weight:300;line-height:1.7;color:rgba(255,255,255,0.95);" id="result-area-desc">—</div>
-      </div>
-    </div>
     <div class="result-section"><div class="section-label">— Lo que más te interesa</div><div class="strengths-list" id="result-strengths"></div></div>
     <div class="result-section" data-parte="estudio"><div class="section-label">— Qué podés estudiar</div><div class="result-card" id="result-estudios"></div></div>
     <div class="result-section" data-parte="trabajo"><div class="section-label">— Trabajos y oficios para mirar</div><div class="areas-grid" id="result-areas"></div></div>
@@ -558,6 +557,8 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <div class="result-section" data-parte="cursos"><div class="section-label">— Cursos cortos y oficios</div><div class="result-card" id="result-cursos"></div></div>
     <div class="result-section"><div class="section-label">— Para probar antes de decidir</div><p id="result-probar-intro" style="font-size:15px;font-weight:300;color:var(--ink2);margin-bottom:12px;"></p><div class="challenges-list" id="result-challenges"></div></div>
     <div class="result-section"><div class="section-label">— Tu perfil RIASEC</div><div class="scores-grid" id="result-riasec"></div></div>
+    <div class="result-section" id="result-base"><div class="section-label">— En qué se basa este test</div><div class="result-card"><p id="result-base-texto"></p></div></div>
+    <div class="consent-box" id="result-representa" hidden></div>
     <div class="consent-box" id="result-ampliar" hidden>
       <p><strong>¿Querés ver algo más?</strong> No hace falta que repitas el test.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap;">
@@ -616,7 +617,7 @@ function goTo(id){
 }
 
 // ── DATOS USUARIO ──
-const CONSENT_VERSION='borrador-2026-12l';
+const CONSENT_VERSION='borrador-2026-12m';
 const TEST_VERSION='4';
 let userData={};
 function esMenor(){
@@ -852,7 +853,7 @@ async function enviarEncuentro(){
   avisar('');btn.disabled=true;btn.textContent='Enviando…';
   try{
     const {nombre,edad,provincia,localidad,consentimiento}=userData;
-    const res=await fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({encuentro:{nombre,edad,provincia,localidad,consentimiento,contacto,perfil:document.getElementById('result-title').textContent}})});
+    const res=await fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({encuentro:{nombre,edad,provincia,localidad,consentimiento,contacto,perfil:_pendingResult.titulo}})});
     if(!res.ok||!(await res.json()).ok)throw new Error('no se guardó');
     const caja=document.getElementById('result-encuentro');
     caja.innerHTML=`${tituloEncuentro()}<p style="font-size:15px;margin-bottom:0;" role="status"><strong>${ENCUENTRO.listo}</strong> Alguien del equipo ${esMenor()?'se va a comunicar con la persona adulta que nos dijiste':'te va a contactar'} para acordar día y hora.</p>`;
@@ -872,8 +873,30 @@ function sumarParte(parte){
 }
 
 // ── GUARDAR RESULTADO ──
+let codigoResultado='',resultadoGuardado=null;
+// Código al azar, sin datos de la persona: sirve para anotar su respuesta en la misma fila de la planilla
+function nuevoCodigo(){return [...crypto.getRandomValues(new Uint8Array(12))].map(n=>n.toString(16).padStart(2,'0')).join('');}
+function mostrarRepresenta(){
+  const caja=document.getElementById('result-representa');
+  caja.hidden=false;
+  caja.innerHTML=`<p style="font-size:16px;color:var(--ink);"><strong>¿Te representa este resultado?</strong></p><p>Es opcional. Nos ayuda a mejorar el test.</p><div style="display:flex;gap:8px;flex-wrap:wrap;">${REPRESENTA.map(o=>`<button type="button" class="brecha-btn" aria-pressed="false" onclick="responderRepresenta(this)">${o}</button>`).join('')}</div><p id="representa-aviso" role="status" style="margin:10px 0 0;" hidden></p>`;
+}
+async function responderRepresenta(boton){
+  const caja=document.getElementById('result-representa'),aviso=document.getElementById('representa-aviso'),botones=[...caja.querySelectorAll('button')];
+  const codigo=codigoResultado;
+  botones.forEach(b=>{b.disabled=true;b.setAttribute('aria-pressed',b===boton);});
+  await resultadoGuardado; // primero tiene que existir la fila
+  let ok=false;
+  try{
+    const res=await fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({representa:{id:codigo,respuesta:boton.textContent}})});
+    ok=res.ok;
+  }catch(e){}
+  botones.forEach(b=>{b.disabled=false;if(!ok)b.setAttribute('aria-pressed',false);});
+  aviso.textContent=ok?'¡Gracias por contarnos!':'No pudimos guardar tu respuesta. Si querés, probá de nuevo.';
+  aviso.hidden=false;
+}
 function guardarResultado(extra){
-  fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guardar:{...userData,brechas,version:TEST_VERSION,...extra}})}).catch(()=>{});
+  return fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guardar:{...userData,brechas,version:TEST_VERSION,...extra}})}).catch(()=>{});
 }
 
 // ── RESULTADO PENDIENTE ──
@@ -907,14 +930,16 @@ function mostrarResultadoFinal(){
     if(!r){goTo('screen-intro');return;}
     goTo('screen-result');
     borrarAvance();
-    document.getElementById('result-title').textContent=r.titulo||'Tu perfil';
+    const repartidas=respuestasRepartidas(r._letras);
+    document.getElementById('result-title').textContent=repartidas?'Tenés varios intereses':r.area_principal;
+    document.getElementById('result-perfil').textContent=`Perfil ${nombresPerfiles(r._letras)}`;
     document.getElementById('result-subtitle').textContent=r.subtitulo||'';
+    document.getElementById('result-area-label').textContent=repartidas?'— Más de un camino para mirar':'— De qué se trata';
+    document.getElementById('result-area').innerHTML=textoArea(r._letras);
+    document.getElementById('result-base').hidden=false;
+    document.getElementById('result-base-texto').textContent=BASE_TEST;
     document.getElementById('result-porque').innerHTML=textoPorque(r._letras);
     document.getElementById('result-desc').innerHTML=((r.descripcion||'').split('\n\n').map(p=>`<p>${p}</p>`).join(''))||'—';
-    if(r.area_principal){
-      document.getElementById('result-area-nombre').textContent=r.area_principal;
-      document.getElementById('result-area-desc').textContent=r.area_principal_desc||'';
-    }
     document.getElementById('result-areas').innerHTML=(Array.isArray(r.areas)?r.areas:[]).map(a=>`<div class="area-chip"><div class="area-dot"></div><span class="area-name">${a}</span></div>`).join('');
     document.getElementById('result-avisos').innerHTML=textoAvisos(r._letras,contextoVoc);
     document.getElementById('result-estudios').innerHTML=textoEstudios(r._letras,contextoVoc,userData.provincia);
@@ -935,9 +960,10 @@ function mostrarResultadoFinal(){
     partes={estudio:!!b.estudio,trabajo:!!b.trabajo};
     mostrarPartes();
     mostrarEncuentro();
-    mostrarEncuentro();
     // Guardar lead
-    guardarResultado({herramienta:'Perfil Vocacional',contexto:CONTEXTO_LABELS[contextoVoc]||'',perfil:r.titulo||'Sin titulo',puntajes:Object.entries(r._riasec||{}).map(([k,v])=>`${RIASEC_LABELS[k].name}: ${v}`).join('; ')});
+    codigoResultado=nuevoCodigo();
+    mostrarRepresenta();
+    resultadoGuardado=guardarResultado({id:codigoResultado,herramienta:'Perfil Vocacional',contexto:CONTEXTO_LABELS[contextoVoc]||'',perfil:r.titulo||'Sin titulo',puntajes:Object.entries(r._riasec||{}).map(([k,v])=>`${RIASEC_LABELS[k].name}: ${v}`).join('; ')});
 
   } else {
     // ── ENEAGRAMA ──
@@ -1009,6 +1035,20 @@ const RIASEC_LABELS={
 };
 
 // "Social y Emprendedor": los dos perfiles más elegidos
+const BASE_TEST='Se basa en el modelo de John Holland, muy usado en orientación vocacional. Las 24 preguntas son de BrOD. El resultado te orienta, no decide por vos: tomalo como un punto de partida.';
+const REPRESENTA=['Mucho','Más o menos','Poco'];
+function nombresPerfiles(letras){
+  const p=perfilesParaMostrar(letras);
+  return p.length<3?tituloPerfil(letras):`${RIASEC_LABELS[p[0].k].name}, ${RIASEC_LABELS[p[1].k].name} ${p[2].k==='I'?'e':'y'} ${RIASEC_LABELS[p[2].k].name}`;
+}
+// Con las respuestas repartidas muestra tres caminos; si no, qué quiere decir el área principal
+function textoArea(letras,pdf){
+  if(!respuestasRepartidas(letras)){const d=areaPrincipal(letras).desc;return pdf?`<p>${d}</p>`:`<div class="camino">${d}</div>`;}
+  const intro='Te interesan cosas distintas y ninguna se destaca sobre las demás. Eso te deja más de un camino para mirar:';
+  const lista=caminos(letras);
+  return pdf?`<p>${intro}</p>${lista.map(c=>`<p style="margin-top:8px;"><strong>${c.nombre}.</strong> ${c.desc}</p>`).join('')}`
+    :`<p style="font-size:15px;font-weight:300;color:var(--ink2);line-height:1.7;margin-bottom:14px;">${intro}</p>${lista.map(c=>`<div class="camino"><strong>${c.nombre}</strong>${c.desc}</div>`).join('')}`;
+}
 function tituloPerfil(letras){
   const [a,b]=ordenarPerfiles(letras);
   if(!b.n)return RIASEC_LABELS[a.k].name;
@@ -1019,13 +1059,12 @@ function textoPorque(letras){
   const [a,b,c]=ordenarPerfiles(letras);
   const nom=x=>`<strong>${RIASEC_LABELS[x.k].name}</strong>`;
   const vez=x=>x.n===1?'1 vez':`${x.n} veces`;
-  const parejo=b.n&&a.n-c.n<=1;
   const cuenta=!b.n?`En las ${letras.length} preguntas elegiste la opción del perfil ${nom(a)}.`
     :a.n===b.n?`De ${letras.length} preguntas, elegiste ${vez(a)} la opción del perfil ${nom(a)} y otras ${a.n} la del perfil ${nom(b)}: es un empate.`
     :`De ${letras.length} preguntas, elegiste ${vez(a)} la opción del perfil ${nom(a)} y ${vez(b)} la del perfil ${nom(b)}.`;
   const ej=letras.map((l,i)=>({l,i})).filter(x=>x.l===a.k);
   const tres=ej.length<=3?ej:[ej[0],ej[Math.floor(ej.length/2)],ej[ej.length-1]];
-  return `<p>${cuenta}${parejo?' Tus respuestas quedaron muy repartidas, así que tomá este resultado como un punto de partida.':''}</p>`
+  return `<p>${cuenta}${respuestasRepartidas(letras)?` También elegiste ${vez(c)} la del perfil ${nom(c)}.`:''}</p>`
     +`<p>Algunas respuestas que te llevaron a ${nom(a)}:</p><ul class="porque-lista">${tres.map(({i})=>`<li>${VQUESTIONS[i].text} <strong>${VQUESTIONS[i].opts[VQUESTIONS[i].dims.indexOf(a.k)]}.</strong></li>`).join('')}</ul>`;
 }
 
@@ -1163,18 +1202,19 @@ async function submitVocacional(){
     const rawText=data.content.map(c=>c.text||'').join('');
     const r=parseAPIJson(rawText);
     r.titulo=tituloPerfil(letras);
-    const area=areaPrincipal(letras);
-    r.area_principal=area.nombre;
-    r.area_principal_desc=area.desc;
+    r.area_principal=areaPrincipal(letras).nombre;
     r._letras=letras;
     r._riasec=riasec;
     r._total=total;
     mostrarEmailAntes(r,'vocacional');
   }catch(err){
     goTo('screen-result');
-    document.querySelectorAll('[data-parte],#result-ampliar').forEach(e=>{e.hidden=true;});
+    document.querySelectorAll('[data-parte],#result-ampliar,#result-encuentro,#result-base,#result-representa').forEach(e=>{e.hidden=true;});
     document.getElementById('result-title').textContent='Algo salió mal';
     document.getElementById('result-subtitle').textContent='Hubo un problema al procesar tu perfil.';
+    document.getElementById('result-perfil').textContent='';
+    document.getElementById('result-area-label').textContent='— Qué pasó';
+    document.getElementById('result-area').innerHTML='';
     document.getElementById('result-porque').innerHTML='';
     document.getElementById('result-desc').innerHTML=`<div class="error-box">${err.message}<br><br><button onclick="submitVocacional()" style="margin-top:12px;background:var(--blue);color:white;border:none;padding:12px 28px;font-family:Outfit,sans-serif;font-size:13px;font-weight:600;cursor:pointer;">↺ Reintentar</button></div>`;
   }
@@ -1296,7 +1336,7 @@ function descargarPDF(tipo){
     const estudioPDF=partes.estudio?`<div class="pdf-section"><div class="pdf-section-label">— Qué podés estudiar</div><div class="pdf-text">${textoEstudios(_pendingResult._letras,contextoVoc,userData.provincia,true)}</div></div>`:'';
     const trabajoPDF=partes.trabajo?`<div class="pdf-section"><div class="pdf-section-label">— Trabajos y oficios para mirar</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo presentarte</div><div class="pdf-text">${presentarte}</div></div><div class="pdf-section"><div class="pdf-section-label">— Dónde podrías estar a gusto</div><div class="pdf-list-item">${entornos}</div></div>`:'';
     const cursosPDF=partes.trabajo&&!partes.estudio?`<div class="pdf-section"><div class="pdf-section-label">— Cursos cortos y oficios</div><div class="pdf-text">${document.getElementById('result-cursos').innerHTML}</div></div>`:'';
-    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}${u.provincia===FUERA?'':`, ${u.provincia}`}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Tu área vocacional principal</div><div class="pdf-text"><p><strong>${document.getElementById('result-area-nombre').textContent}.</strong> ${document.getElementById('result-area-desc').textContent}</p></div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div>${estudioPDF}${trabajoPDF}${cursosPDF}<div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Tu perfil RIASEC</div>${riasec.map(x=>`<div class="pdf-list-item">${x}</div>`).join('')}</div>${encuentroPDF()}<div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">${ENCUENTRO.activo?'También podés escribirnos:':'Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:'}<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
+    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil vocacional y laboral</div><div class="pdf-title">${titulo}</div><div class="pdf-sub"><strong>${document.getElementById('result-perfil').textContent}</strong></div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}${u.provincia===FUERA?'':`, ${u.provincia}`}</div></div><div class="pdf-section"><div class="pdf-section-label">${document.getElementById('result-area-label').textContent}</div><div class="pdf-text">${textoArea(_pendingResult._letras,true)}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div>${estudioPDF}${trabajoPDF}${cursosPDF}<div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Tu perfil RIASEC</div>${riasec.map(x=>`<div class="pdf-list-item">${x}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— En qué se basa este test</div><div class="pdf-text"><p>${BASE_TEST}</p></div></div>${encuentroPDF()}<div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">${ENCUENTRO.activo?'También podés escribirnos:':'Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:'}<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }else{
     const nombre=document.getElementById('enea-result-name').textContent;
     const sub=document.getElementById('enea-result-sub').textContent;
