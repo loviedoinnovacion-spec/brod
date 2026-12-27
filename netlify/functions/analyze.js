@@ -169,6 +169,9 @@ exports.handler = async (event) => {
       rawText = data.content.map(c => c.text || '').join('');
       // "con vos misma" -> "con vos": la IA a veces supone el género igual
       rawText = rawText.replace(/\b(contigo|vos|ti) mism[oa]\b/gi, (m, p) => p.toLowerCase() === 'contigo' ? 'con vos' : p[0] === 'V' ? 'Vos' : 'vos');
+      // Verbos que la IA a veces escribe mal en vez de con la forma de vos
+      const deVos = { podes: 'podés', 'podás': 'puedas', prefieres: 'preferís', puedes: 'podés', tienes: 'tenés', valoras: 'valorás' };
+      rawText = rawText.replace(/(^|[^\p{L}])(podes|podás|prefieres|puedes|tienes|valoras)(?!\p{L})/gu, (m, antes, verbo) => antes + deVos[verbo]);
       // El resultado cuenta solo lo que atrae: se saca la oración que diga qué le molesta o le cuesta
       if (pedido.vocacional) rawText = rawText.replace(/ ?\b(No |También )?te (molesta|aburre|cuesta|incomoda|estresa|frustra)n?\b[^."\\]*\./gi, '');
     } else if (data.error) {
