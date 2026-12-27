@@ -527,7 +527,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     </div>
     <div class="result-section"><div class="section-label">— Lo que más te interesa</div><div class="strengths-list" id="result-strengths"></div></div>
     <div class="result-section" data-parte="estudio"><div class="section-label">— Qué podés estudiar</div><div class="result-card" id="result-estudios"></div></div>
-    <div class="result-section" data-parte="trabajo"><div class="section-label">— Trabajos y oficios para mirar</div><div class="areas-grid" id="result-areas"></div></div>
+    <div class="result-section" data-parte="trabajo"><div class="section-label">— Trabajos y oficios para mirar</div><div id="result-areas"></div></div>
     <div class="result-section" data-parte="trabajo"><div class="section-label">— Así aparece tu perfil en los avisos</div><div class="result-card" id="result-avisos"></div></div>
     <div class="result-section" data-parte="trabajo"><div class="section-label">— Cómo presentarte</div><div class="result-card" id="result-presentarte"></div></div>
     <div class="result-section" data-parte="trabajo"><div class="section-label">— Dónde podrías estar a gusto</div><div class="result-card" id="result-entornos">—</div></div>
@@ -580,6 +580,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 
 <script src="preguntas.js"></script>
 <script src="estudios.js"></script>
+<script src="trabajos.js"></script>
 <script src="localidades.js"></script>
 <script>
 // ── NAVEGACIÓN ──
@@ -694,6 +695,14 @@ function despuesDeIntro(){
   else startVocacional();
 }
 // "De qué trabajar" lleva los cursos cortos aparte; con estudios a la vista ya están en esa parte
+function textoTrabajos(letras,pdf){
+  const t=trabajosParaMirar(letras);
+  const grupo=(titulo,lista)=>pdf
+    ?`<div class="pdf-text"><p><strong>${titulo}</strong></p></div><div class="pdf-chips" style="margin:6px 0 12px;">${lista.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div>`
+    :`<p style="font-size:15px;font-weight:500;color:var(--ink);margin-bottom:10px;">${titulo}</p><div class="areas-grid" style="margin-bottom:20px;">${lista.map(a=>`<div class="area-chip"><div class="area-dot"></div><span class="area-name">${a}</span></div>`).join('')}</div>`;
+  const nota='Que no pidan un título no quiere decir que no haya que aprender: pueden pedirte un curso, práctica o una matrícula. No son las únicas opciones. Qué trabajos van con cada perfil lo decidimos en BrOD.';
+  return grupo('No suelen pedir título terciario ni universitario',t.sin)+grupo('Suelen pedir título',t.con)+(pdf?`<div class="pdf-text"><p>${nota}</p></div>`:`<p style="font-size:13px;color:var(--muted);line-height:1.6;">${nota}</p>`);
+}
 function mostrarPartes(){
   const ver={...partes,cursos:partes.trabajo&&!partes.estudio};
   document.querySelectorAll('[data-parte]').forEach(e=>{e.hidden=!ver[e.dataset.parte];});
@@ -788,7 +797,7 @@ function mostrarResultadoFinal(){
       document.getElementById('result-area-nombre').textContent=r.area_principal;
       document.getElementById('result-area-desc').textContent=r.area_principal_desc||'';
     }
-    document.getElementById('result-areas').innerHTML=(Array.isArray(r.areas)?r.areas:[]).map(a=>`<div class="area-chip"><div class="area-dot"></div><span class="area-name">${a}</span></div>`).join('');
+    document.getElementById('result-areas').innerHTML=textoTrabajos(r._letras);
     document.getElementById('result-avisos').innerHTML=textoAvisos(r._letras,contextoVoc);
     document.getElementById('result-estudios').innerHTML=textoEstudios(r._letras,contextoVoc,userData.provincia);
     document.getElementById('result-cursos').innerHTML=textoCursos(queEstudiar(r._letras,contextoVoc).cursos);
@@ -1157,14 +1166,13 @@ function descargarPDF(tipo){
     const titulo=document.getElementById('result-title').textContent;
     const subtitulo=document.getElementById('result-subtitle').textContent;
     const desc=document.getElementById('result-porque').innerHTML+document.getElementById('result-desc').innerHTML;
-    const areas=Array.from(document.querySelectorAll('#result-areas .area-name')).map(a=>a.textContent);
     const fortalezas=Array.from(document.querySelectorAll('#result-strengths .strength-item span:last-child')).map(a=>a.textContent);
     const desafios=Array.from(document.querySelectorAll('#result-challenges .challenge-item span:last-child')).map(a=>a.textContent);
     const presentarte=presentartePDF();
     const entornos=document.getElementById('result-entornos')?.textContent||'';
     const riasec=Array.from(document.querySelectorAll('#result-riasec .score-row')).map(x=>`${x.querySelector('.score-label').textContent}: ${x.querySelector('.score-val').textContent}`);
     const estudioPDF=partes.estudio?`<div class="pdf-section"><div class="pdf-section-label">— Qué podés estudiar</div><div class="pdf-text">${textoEstudios(_pendingResult._letras,contextoVoc,userData.provincia,true)}</div></div>`:'';
-    const trabajoPDF=partes.trabajo?`<div class="pdf-section"><div class="pdf-section-label">— Trabajos y oficios para mirar</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo presentarte</div><div class="pdf-text">${presentarte}</div></div><div class="pdf-section"><div class="pdf-section-label">— Dónde podrías estar a gusto</div><div class="pdf-list-item">${entornos}</div></div>`:'';
+    const trabajoPDF=partes.trabajo?`<div class="pdf-section"><div class="pdf-section-label">— Trabajos y oficios para mirar</div>${textoTrabajos(_pendingResult._letras,true)}</div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo presentarte</div><div class="pdf-text">${presentarte}</div></div><div class="pdf-section"><div class="pdf-section-label">— Dónde podrías estar a gusto</div><div class="pdf-list-item">${entornos}</div></div>`:'';
     const cursosPDF=partes.trabajo&&!partes.estudio?`<div class="pdf-section"><div class="pdf-section-label">— Cursos cortos y oficios</div><div class="pdf-text">${document.getElementById('result-cursos').innerHTML}</div></div>`:'';
     pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}${u.provincia===FUERA?'':`, ${u.provincia}`}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Tu área vocacional principal</div><div class="pdf-text"><p><strong>${document.getElementById('result-area-nombre').textContent}.</strong> ${document.getElementById('result-area-desc').textContent}</p></div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div>${estudioPDF}${trabajoPDF}${cursosPDF}<div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Tu perfil RIASEC</div>${riasec.map(x=>`<div class="pdf-list-item">${x}</div>`).join('')}</div>${encuentroPDF()}<div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">${ENCUENTRO.activo?'También podés escribirnos:':'Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:'}<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }else{

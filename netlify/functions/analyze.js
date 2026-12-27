@@ -1,4 +1,4 @@
-const { VQUESTIONS, ordenarPerfiles, areaPrincipal, contactoValido } = require("../../preguntas.js");
+const { VQUESTIONS, ordenarPerfiles, contactoValido } = require("../../preguntas.js");
 
 // ── TEXTO PARA LA IA ──
 // La página manda solo puntajes. El texto se arma acá para que nadie pueda usar la clave de IA para otra cosa.
@@ -46,7 +46,6 @@ function promptVocacional(d) {
 
   const { menor, edad, localidad, contexto } = datosPersona(d);
   const orden = ordenarPerfiles(letras);
-  const area = areaPrincipal(letras).nombre;
   const [primero, segundo, tercero] = orden;
   const puntajes = orden.map(({ k, n }) => `${RIASEC[k].name}: ${n}`).join(", ");
   const elegidas = ({ k, n }) => n === 0 ? "" : `\nRespuestas que suman a ${RIASEC[k].name} (${RIASEC[k].desc}):\n` +
@@ -81,7 +80,7 @@ CÓMO ESCRIBIR
 - ${SIN_GENERO} En vez de no sentado escribí en movimiento; en vez de ser preciso, la precisión; en vez de trabajar solo, trabajar por tu cuenta.
 
 Respondé SOLO con JSON puro, sin markdown. No uses comillas dobles dentro de los textos:
-{"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"siempre 2 párrafos separados por \\n\\n, de 2 oraciones cada uno, de hasta 15 palabras por oración. El primero: qué le interesa, según lo que más marcó. El segundo: qué más le interesa, según lo que quedó en segundo lugar","areas":["4 trabajos conocidos que existan en Argentina, distintos de ${area}: primero 2 que se puedan hacer sin título terciario ni universitario y después 2 que suelan pedirlo. Cada uno de 1 a 4 palabras, con el nombre de la actividad y no de la persona: Carpintería y no Carpintero. A los 2 últimos agregales al final (suele pedir título), por ejemplo: Enfermería (suele pedir título). Sin otras aclaraciones"],"entornos":"una oración que empiece con Podrías estar a gusto en y nombre 3 lugares de trabajo concretos, sin adjetivos"}`;
+{"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"siempre 2 párrafos separados por \\n\\n, de 2 oraciones cada uno, de hasta 15 palabras por oración. El primero: qué le interesa, según lo que más marcó. El segundo: qué más le interesa, según lo que quedó en segundo lugar","entornos":"una oración que empiece con Podrías estar a gusto en y nombre 3 lugares de trabajo concretos, sin adjetivos"}`;
 }
 
 function armarPedido(d) {
