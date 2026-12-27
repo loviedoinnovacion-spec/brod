@@ -23,29 +23,30 @@ const LUGARES={
   unaf:{n:'UNaF, Formosa',url:'https://frn.unf.edu.ar/'},
 };
 // Cada carrera: [nombre, [lugar, años], [lugar, años]…]. Sin años: la página oficial no los mostraba.
+// tec: palabra que da resultados en el catálogo nacional de tecnicaturas, probada el 27/12/2026 en 9 provincias.
 // u: carreras universitarias. t: tecnicaturas y profesorados.
 const ESTUDIOS={
   R:{areas:[
-    {n:'Ingeniería',rama:'Ciencias Aplicadas',
+    {n:'Ingeniería',tec:'mantenimiento',rama:'Ciencias Aplicadas',
      u:[['Ingeniería Civil',['unneR','5'],['unamI','5'],['unaf','5']],['Ingeniería Electromecánica',['unneR','5'],['utn','5'],['unamI','5']],['Ingeniería Mecánica',['unneR','5']],['Ingeniería Eléctrica',['unneC','5']]],
      t:[['Tecnicatura en Mecatrónica',['utnT','2½']],['Tecnicatura en Operaciones y Mantenimiento de Redes Eléctricas',['utnT','2½']]]},
-    {n:'Ciencias Agropecuarias',rama:'Ciencias Aplicadas',
+    {n:'Ciencias Agropecuarias',tec:'agro',rama:'Ciencias Aplicadas',
      u:[['Ingeniería Agronómica',['unneC','5'],['uncaus','5']],['Ingeniería Forestal',['unamF','5'],['unaf','5']],['Ingeniería Zootecnista',['uncaus','5'],['unaf']]],
      t:[['Tecnicatura en Mecanización Agraria',['unneC','3']],['Tecnicatura en Apicultura',['unneC','3']],['Tecnicatura de Guardaparque',['unamG','2½']]]},
    ],cursos:['Electricidad domiciliaria','Soldadura','Carpintería','Mecánica de motos','Reparación de equipos de refrigeración']},
   I:{areas:[
-    {n:'Informática',rama:'Ciencias Aplicadas',
+    {n:'Informática',tec:'software',rama:'Ciencias Aplicadas',
      u:[['Licenciatura en Sistemas de Información',['unneC','5'],['unamA','5']],['Ingeniería en Sistemas',['uncaus','5'],['utn','5']],['Ingeniería en Computación',['unamI','5']]],
      t:[['Tecnicatura en Programación',['utnT','2']],['Analista Programador',['unneC','3']],['Analista en Sistemas de Computación',['unamA','3']]]},
-    {n:'Biología, Física, Química y Matemática',rama:'Ciencias Básicas',
+    {n:'Biología, Física, Química y Matemática',tec:'laboratorio',rama:'Ciencias Básicas',
      u:[['Licenciatura en Ciencias Biológicas',['unneC','5']],['Licenciatura en Genética',['unamQ','5']],['Licenciatura en Ciencias Químicas',['unneC','5']],['Licenciatura en Ciencias Físicas',['unneC','5']],['Licenciatura en Matemática',['unneC','5']]],
      t:[['Profesorado en Matemática',['unneC','4'],['uncaus','4'],['unamQ','4']],['Profesorado en Biología',['unneC','4'],['unamQ','4']],['Profesorado en Física',['unneC','4'],['unamQ','4']]]},
-    {n:'Bioquímica y Farmacia',rama:'Ciencias Aplicadas',
+    {n:'Bioquímica y Farmacia',tec:'laboratorio',rama:'Ciencias Aplicadas',
      u:[['Bioquímica',['unneC','6'],['unamQ','5½']],['Farmacia',['uncaus','5'],['unamQ','5']]],
      t:[['Tecnicatura en Microbiología',['unamQ','2']]]},
    ],cursos:['Programación','Dibujo por computadora (CAD)','Armado y reparación de PC']},
   A:{areas:[
-    {n:'Arquitectura y Diseño',rama:'Ciencias Aplicadas',
+    {n:'Arquitectura y Diseño',tec:'diseño',rama:'Ciencias Aplicadas',
      u:[['Arquitectura',['unneR','6'],['unamD','5']],['Diseño Gráfico',['unneR','4'],['unamD','4']],['Diseño Industrial',['unneR','5'],['unamD','5']]],
      t:[['Tecnicatura en Diseño de Imagen, Sonido y Multimedia',['unneR','3']]]},
     {n:'Artes',rama:'Ciencias Humanas',
@@ -59,36 +60,39 @@ const ESTUDIOS={
     {n:'Educación',rama:'Ciencias Humanas',
      u:[['Licenciatura en Ciencias de la Educación',['unneR','5']],['Licenciatura en Educación Inicial',['unneR','5']]],
      t:[['Profesorado en Educación Inicial',['unneR','5']],['Profesorado en Educación Especial',['unamH','4']],['Profesorado en Ciencias de la Educación',['unneR','5'],['unamH','4']]]},
-    {n:'Medicina y otras carreras de salud',rama:'Ciencias de la Salud',
+    {n:'Medicina y otras carreras de salud',tec:'enfermería',rama:'Ciencias de la Salud',
      u:[['Licenciatura en Enfermería',['unneC','5']],['Licenciatura en Kinesiología y Fisiatría',['unneC','5']],['Licenciatura en Nutrición',['uncaus','5']],['Medicina',['unneC','6'],['uncaus','6']],['Odontología',['unneC','5']]],
      t:[['Óptico Técnico Contactólogo',['uncaus','3']]]},
-    {n:'Psicología y Servicio Social',rama:'Ciencias Humanas y Ciencias Sociales',
+    {n:'Psicología y Servicio Social',tec:'social',rama:'Ciencias Humanas y Ciencias Sociales',
      u:[['Licenciatura en Psicología',['uncaus','5']],['Licenciatura en Trabajo Social',['unamH','5']]],
      t:[]},
    ],cursos:['Cuidado de personas mayores','Peluquería']},
   E:{areas:[
-    {n:'Economía y Administración',rama:'Ciencias Sociales',
+    {n:'Economía y Administración',tec:'administración',rama:'Ciencias Sociales',
      u:[['Licenciatura en Administración',['unneR','5'],['uncaus','5'],['unamE','5']],['Licenciatura en Marketing',['unamE','4']],['Licenciatura en Comercio Exterior',['unneL','5']],['Licenciatura en Turismo',['unneC','5'],['unamH','5']]],
      t:[['Tecnicatura en Administración de Empresas',['unneZ','2½']],['Tecnicatura en Logística',['utnT','2½']],['Tecnicatura en Agronegocios',['unaf','2']],['Tecnicatura en Turismo',['unneC','3']]]},
     {n:'Derecho',rama:'Ciencias Sociales',
      u:[['Abogacía',['unneC','6']]],
      t:[['Martillero Público y Corredor de Comercio',['unneC','2']]]},
-    {n:'Ciencias de la Información y la Comunicación',rama:'Ciencias Sociales',
+    {n:'Ciencias de la Información y la Comunicación',tec:'comunicación',rama:'Ciencias Sociales',
      u:[['Licenciatura en Comunicación Social',['unneC','4'],['unamH','5']]],
      t:[['Tecnicatura en Periodismo',['unneC','3']],['Tecnicatura en Comunicación Social',['unamH','3']]]},
    ],cursos:['Emprendimientos y negocios','Redes sociales y marketing digital','Organización de eventos','Cocina y pastelería']},
   C:{areas:[
-    {n:'Economía y Administración',rama:'Ciencias Sociales',
+    {n:'Economía y Administración',tec:'administración',rama:'Ciencias Sociales',
      u:[['Contador Público',['unneR','5'],['uncaus','5'],['unamE','5']],['Licenciatura en Relaciones Laborales',['unneC','5']]],
      t:[['Tecnicatura Administrativo Contable',['unamE','3']],['Tecnicatura en Administración Pública',['unamE','3']],['Secretariado Ejecutivo',['unamE','2½']],['Analista en Relaciones Laborales',['unneC','2½']]]},
-    {n:'Ciencias de la Información y la Comunicación',rama:'Ciencias Sociales',
+    {n:'Ciencias de la Información y la Comunicación',tec:'bibliotecología',rama:'Ciencias Sociales',
      u:[['Licenciatura en Ciencias de la Información (archivos o bibliotecas)',['unneR','5']],['Licenciatura en Bibliotecología',['unamH','4']]],
      t:[['Archivista',['unneR','3']],['Bibliotecario',['unneR','3']],['Bibliotecología',['unamH','3']]]},
-    {n:'Estadística',rama:'Ciencias Aplicadas',
+    {n:'Estadística',tec:'datos',rama:'Ciencias Aplicadas',
      u:[['Licenciatura en Tratamiento y Análisis de Datos',['unamH','5']]],
      t:[]},
    ],cursos:['Informática para administración','Auxiliar contable','Auxiliar de banco']},
 };
+// Para todo el país. La Guía se enlaza desde la página del ministerio, que lleva a guiadecarreras.siu.edu.ar.
+const GUIA_URL='https://www.argentina.gob.ar/capital-humano/educacion/universidades/direccion-nacional-de-gestion-universitaria/guia-de-carreras';
+const TECNICATURAS_URL='https://catalogo-inet.educacion.gob.ar/titulos-nivel-superior-tecnico';
 const CURSOS_URL='https://formando.capitalhumano.gob.ar/capacitacionlaboral/';
 // Todas las áreas del perfil principal y la primera del segundo.
 // Para quien suma algo nuevo o vuelve al mercado, primero lo más corto.
@@ -100,8 +104,8 @@ function queEstudiar(letras,momento){
   const orden=l=>cortoPrimero?[...l].sort((x,y)=>largo(x)-largo(y)):l;
   return {cortoPrimero,cursos:[...new Set([...ESTUDIOS[a.k].cursos,...(b.n?ESTUDIOS[b.k].cursos.slice(0,2):[])])].map((x,i)=>i?x[0].toLowerCase()+x.slice(1):x),
     areas:areas.map(x=>{
-      const grupos=[{titulo:'Carreras universitarias',carreras:orden(x.u)},{titulo:'Tecnicaturas y profesorados',carreras:orden(x.t)}].filter(g=>g.carreras.length);
-      return {n:x.n,rama:x.rama,grupos:cortoPrimero?grupos.reverse():grupos};
+      const grupos=[{titulo:'Carreras universitarias en el NEA',carreras:orden(x.u)},{titulo:'Tecnicaturas y profesorados en el NEA',carreras:orden(x.t)}].filter(g=>g.carreras.length);
+      return {n:x.n,rama:x.rama,tec:x.tec,ejemplo:x.u[0][0].replace('Licenciatura en ',''),grupos:cortoPrimero?grupos.reverse():grupos};
     })};
 }
-if(typeof module!=='undefined')module.exports={LUGARES,ESTUDIOS,ESTUDIOS_REVISADO,CURSOS_URL};
+if(typeof module!=='undefined')module.exports={LUGARES,ESTUDIOS,ESTUDIOS_REVISADO,GUIA_URL,TECNICATURAS_URL,CURSOS_URL};
