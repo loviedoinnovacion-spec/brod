@@ -65,7 +65,7 @@ function promptVocacional(d) {
   const elegidas = ({ k, n }) => n === 0 ? "" : `\nRespuestas que suman a ${RIASEC[k].name} (${RIASEC[k].desc}):\n` +
     letras.map((l, i) => l === k ? `- ${VQUESTIONS[i].text} ${VQUESTIONS[i].opts[VQUESTIONS[i].dims.indexOf(k)]}` : "").filter(Boolean).join("\n");
   const situacion = segundo.n === 0 ? "Todas las respuestas van al mismo perfil."
-    : primero.n - tercero.n <= 1 ? "Las respuestas quedaron muy repartidas: decilo y no exageres la diferencia entre perfiles."
+    : primero.n - tercero.n <= 1 ? "Las respuestas quedaron muy repartidas: decí que le interesan varias cosas y que eso le abre opciones. No digas que le falta un perfil claro."
     : primero.n === segundo.n ? "Los dos primeros perfiles empatan: tratalos con el mismo peso."
     : "";
   const instruccion = menor
@@ -86,13 +86,16 @@ CÓMO ESCRIBIR
   Bien: Te interesa ayudar a otras personas. También te gusta trabajar con gente y no en soledad.
 - Cuando nombres un trabajo, decí qué se hace ahí. No uses palabras como gestionar, impacto, liderazgo, potencial, entorno, perfil, rol ni encajar.
 - Todo lo que afirmes tiene que apoyarse en lo que marcó. No uses frases que le sirvan a cualquiera ni elogios.
-- El test mide intereses, no capacidades: decí te interesa, preferís o te gusta, no sos muy bueno en ni tenés facilidad para.
+- El test mide intereses, no capacidades: decí te interesa, preferís o te gusta. No digas lo que puede o sabe hacer: nada de podés, sabés, tenés facilidad, eso te ayuda a ni lo tuyo es.
+  Mal: También marcaste liderazgo. Eso suma porque podés convencer y motivar a otros.
+  Bien: También te interesa armar proyectos con otras personas.
+- Contá solo lo que le atrae. No digas qué le molesta, le aburre, le cuesta, le da ansiedad o le falta, aunque lo haya marcado.
 - No inventes experiencia, estudios ni datos de la persona. No nombres instituciones.
 - ${instruccion} ${delMomento}
 - ${SIN_GENERO}
 
 Respondé SOLO con JSON puro, sin markdown. No uses comillas dobles dentro de los textos:
-{"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"2 párrafos separados por \\n\\n, de 2 o 3 oraciones cada uno. El primero: qué le interesa, según lo que más marcó. El segundo: qué le suma lo que quedó en segundo lugar","areas":["4 trabajos u oficios conocidos, solo el nombre, distintos de ${area}"],"entornos":"2 oraciones: en qué lugares de trabajo podría estar a gusto y en cuáles no tanto"}`;
+{"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"siempre 2 párrafos separados por \\n\\n, de 2 o 3 oraciones cada uno. El primero: qué le interesa, según lo que más marcó. El segundo: qué le suma lo que quedó en segundo lugar","areas":["4 trabajos, oficios o estudios conocidos, distintos de ${area}, con el nombre de la actividad y no de la persona: Enfermería y no Enfermero, Electricidad y no Electricista"],"entornos":"una oración que empiece con Podrías estar a gusto en y nombre 3 lugares de trabajo concretos"}`;
 }
 
 function promptEneagrama(d) {
