@@ -191,12 +191,19 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .consent-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.55; color: var(--ink2); margin-bottom: 12px; cursor: pointer; }
 .consent-check input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; accent-color: var(--blue); }
 #screen-brechas { min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 64px 24px; background: var(--white); }
+#screen-busca, #screen-intro-voc, #screen-intro-enea { min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; background: var(--bg); }
 .brecha-q { border: 0; margin-bottom: 28px; }
 .brecha-q legend { font-size: 15px; font-weight: 500; line-height: 1.5; margin-bottom: 10px; color: var(--ink); }
 .brecha-opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .brecha-btn { background: var(--white); border: 2px solid var(--border); color: var(--ink2); padding: 10px 14px; font-family: 'Outfit', sans-serif; font-size: 13px; text-align: left; line-height: 1.4; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
 .brecha-btn:hover { border-color: var(--blue2); }
 .brecha-btn[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-light); color: var(--blue); font-weight: 500; }
+.busca-card { display: block; width: 100%; background: var(--white); border: 2px solid #e5e7eb; padding: 18px 20px; text-align: left; font-family: 'Outfit', sans-serif; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.busca-card:hover { border-color: var(--blue2); }
+.busca-card[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-light); }
+.busca-card strong { display: block; font-family: 'Playfair Display', serif; font-size: 17px; color: var(--ink); margin-bottom: 4px; }
+.busca-card span { font-size: 14px; font-weight: 300; line-height: 1.5; color: var(--ink2); }
+[hidden] { display: none !important; }
 @media print {
   body { background: white !important; color: #111 !important; }
   .screen { display: none !important; }
@@ -270,19 +277,19 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     </div>
     <!-- AVISO DE PRIVACIDAD: BORRADOR, pendiente de revisión legal. Si cambia el texto, cambiar CONSENT_VERSION -->
     <div class="consent-box anim-fadeup-3">
-      <p><strong>Qué hacemos con tus datos.</strong> Espacio BrOD guarda tu nombre, edad, provincia, localidad, respuestas y resultado. Tu género, tu email y las preguntas opcionales, solo si querés contestar. Los usamos para darte tu resultado y para lo que explica el aviso completo.</p>
+      <p><strong>Qué hacemos con tus datos.</strong> Espacio BrOD guarda tu nombre, edad, provincia, localidad, lo que estás buscando, tus respuestas y tu resultado. Tu género, tu email y las preguntas opcionales, solo si querés contestar. Los usamos para darte tu resultado y para lo que explica el aviso completo.</p>
       <p id="aviso-menor" style="display:none;"><strong>Como tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email.</p>
       <details>
         <summary>Leer el aviso completo</summary>
         <p><strong>Quién es responsable.</strong> Espacio BrOD - Brechas y Oportunidades Digitales. Contacto: <a href="mailto:brod.brechas@gmail.com">brod.brechas@gmail.com</a>.</p>
         <p><strong>Para qué los usamos.</strong></p>
         <ul>
-          <li>Para armar tu resultado.</li>
-          <li>Si nos contás tu género, si buscás estudiar o trabajar, o cómo usás la inteligencia artificial, para saber cuántas personas hay en cada caso y pensar qué cursos ofrecer. Siempre en grupo y sin nombres.</li>
+          <li>Para armar tu resultado. En el perfil vocacional, lo que estás buscando define qué partes tiene tu informe.</li>
+          <li>Lo que estás buscando y, si nos lo contás, tu género y cómo usás la inteligencia artificial, para saber cuántas personas hay en cada caso y pensar qué cursos ofrecer. Siempre en grupo y sin nombres.</li>
           <li>Para avisarte de herramientas y talleres, solo si dejás tu email.</li>
         </ul>
-        <p><strong>Quién más interviene.</strong> Una parte del resultado del perfil vocacional la escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad, tu localidad, tu momento actual, las opciones que elegiste y tus puntajes. En el eneagrama no usamos inteligencia artificial. Nunca le enviamos tu nombre, tu email, tu género ni lo que respondés en las preguntas opcionales. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
-        <p><strong>Qué es obligatorio.</strong> Hacer el test es voluntario. Sin nombre, edad, provincia y localidad no podemos mostrarte el resultado. El email, el género y las preguntas sobre estudio, trabajo e inteligencia artificial son opcionales.</p>
+        <p><strong>Quién más interviene.</strong> Una parte del resultado del perfil vocacional la escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad, tu localidad, tu momento actual si te lo preguntamos, las opciones que elegiste y tus puntajes. En el eneagrama no usamos inteligencia artificial. Nunca le enviamos tu nombre, tu email, tu género, lo que estás buscando ni lo que respondés en las preguntas opcionales. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
+        <p><strong>Qué es obligatorio.</strong> Hacer el test es voluntario. Sin nombre, edad, provincia y localidad no podemos mostrarte el resultado. En el perfil vocacional también tenés que elegir qué estás buscando. El email, el género y las seis preguntas sobre tecnología y aprendizaje son opcionales.</p>
         <p><strong>Tus derechos.</strong> Podés pedir gratis ver, corregir o borrar tus datos escribiendo a ese correo (Ley 25.326). Si no te respondemos, podés reclamar ante la Agencia de Acceso a la Información Pública.</p>
         <p><strong>Si tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email.</p>
       </details>
@@ -299,8 +306,8 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 <!-- PREGUNTAS OPCIONALES -->
 <div id="screen-brechas" class="screen">
   <div class="datos-wrap" style="max-width:640px;">
-    <div class="step-eyebrow">— Paso 2 de 3 · Estudio, trabajo e inteligencia artificial</div>
-    <h2 class="section-title">Siete preguntas rápidas</h2>
+    <div class="step-eyebrow">— Paso 2 de 3 · Tecnología y aprendizaje</div>
+    <h2 class="section-title">Seis preguntas rápidas</h2>
     <p class="section-sub">Son opcionales y no cambian tu resultado.</p>
     <div id="brechas-body"></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;">
@@ -317,12 +324,12 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <h2 class="eleccion-saludo anim-fadeup-2" id="eleccion-saludo">¡Hola!</h2>
     <p class="eleccion-sub anim-fadeup-3">¿Qué querés explorar hoy? Si buscás orientación laboral o de estudio, empezá por el perfil vocacional.</p>
     <div class="herramientas-grid anim-fadeup-3">
-      <div class="herramienta-card principal" onclick="goTo('screen-intro-voc')">
+      <div class="herramienta-card principal" onclick="goTo('screen-busca')">
         <div class="hcard-accent"></div>
         <span class="hcard-icon">🧭</span>
         <span class="hcard-tag">Orientación laboral · Empezá por acá</span>
         <div class="hcard-title">Perfil Vocacional</div>
-        <div class="hcard-desc">Para quienes buscan orientación sobre qué carreras, trabajos o actividades se adaptan mejor a su forma de ser.</div>
+        <div class="hcard-desc">Para saber qué estudiar, de qué trabajar o conocer tu perfil. Al empezar, elegís qué estás buscando.</div>
         <div class="hcard-cta">Comenzar <span class="hcard-arrow">→</span> 24 preguntas</div>
       </div>
       <div class="herramienta-card enea" onclick="goTo('screen-intro-enea')">
@@ -335,6 +342,21 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
       </div>
     </div>
     <button class="btn-secondary anim-fadeup-4" onclick="goTo('screen-brechas')">← Volver</button>
+  </div>
+</div>
+
+<!-- QUÉ ESTÁ BUSCANDO: define qué partes tiene el informe -->
+<div id="screen-busca" class="screen">
+  <div class="datos-wrap" style="max-width:600px;">
+    <div class="step-eyebrow anim-fadeup">— Perfil Vocacional · Para empezar</div>
+    <h2 class="section-title anim-fadeup-2">¿Qué estás buscando?</h2>
+    <p class="section-sub anim-fadeup-3">Tu informe depende de lo que elijas. Las preguntas del test son las mismas para todos.</p>
+    <div id="busca-body" style="display:grid;gap:12px;margin-bottom:28px;" class="anim-fadeup-3"></div>
+    <div id="busca-error" role="alert" style="display:none;font-size:13px;color:var(--danger);background:#fef2f2;padding:10px 14px;border-left:3px solid var(--danger);margin-bottom:16px;">Elegí una opción para continuar.</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <button class="btn-secondary" onclick="goTo('screen-eleccion')">← Volver</button>
+      <button class="btn-primary" onclick="confirmarBusca()">Continuar →</button>
+    </div>
   </div>
 </div>
 
@@ -355,12 +377,12 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
       </div>
       <div style="background:var(--white);border:1px solid var(--border);border-left:4px solid var(--blue);padding:20px 24px;">
         <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--blue2);margin-bottom:8px;">Qué vas a obtener</div>
-        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;">Vas a ver qué es lo que más te interesa, en qué trabajos aparece y cosas simples para probar antes de decidir.</p>
+        <p style="font-size:14px;font-weight:300;color:var(--ink2);line-height:1.7;" id="intro-obtener"></p>
       </div>
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;" class="anim-fadeup-4">
-      <button class="btn-secondary" onclick="goTo('screen-eleccion')">← Volver</button>
-      <button class="btn-primary" onclick="goTo('screen-contexto-voc')">Continuar →</button>
+      <button class="btn-secondary" onclick="goTo('screen-busca')">← Volver</button>
+      <button class="btn-primary" id="btn-intro-voc" onclick="despuesDeIntro()">Continuar →</button>
     </div>
   </div>
 </div>
@@ -501,16 +523,23 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
         <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:8px;" id="result-area-nombre">—</div>
         <div style="font-size:15px;font-weight:300;line-height:1.7;color:rgba(255,255,255,0.95);" id="result-area-desc">—</div>
       </div>
-      <div class="section-label" style="margin-top:20px;">— Otras áreas afines</div>
-      <div class="areas-grid" id="result-areas"></div>
     </div>
-    <div class="result-section"><div class="section-label">— Qué podés estudiar</div><div class="result-card" id="result-estudios"></div></div>
     <div class="result-section"><div class="section-label">— Lo que más te interesa</div><div class="strengths-list" id="result-strengths"></div></div>
-    <div class="result-section"><div class="section-label">— Así aparece tu perfil en los avisos</div><div class="result-card" id="result-avisos"></div></div>
+    <div class="result-section" data-parte="estudio"><div class="section-label">— Qué podés estudiar</div><div class="result-card" id="result-estudios"></div></div>
+    <div class="result-section" data-parte="trabajo"><div class="section-label">— Trabajos y oficios para mirar</div><div class="areas-grid" id="result-areas"></div></div>
+    <div class="result-section" data-parte="trabajo"><div class="section-label">— Así aparece tu perfil en los avisos</div><div class="result-card" id="result-avisos"></div></div>
+    <div class="result-section" data-parte="trabajo"><div class="section-label">— Cómo presentarte</div><div class="result-card" id="result-presentarte"></div></div>
+    <div class="result-section" data-parte="trabajo"><div class="section-label">— Dónde podrías estar a gusto</div><div class="result-card" id="result-entornos">—</div></div>
+    <div class="result-section" data-parte="cursos"><div class="section-label">— Cursos cortos y oficios</div><div class="result-card" id="result-cursos"></div></div>
     <div class="result-section"><div class="section-label">— Para probar antes de decidir</div><p id="result-probar-intro" style="font-size:15px;font-weight:300;color:var(--ink2);margin-bottom:12px;"></p><div class="challenges-list" id="result-challenges"></div></div>
     <div class="result-section"><div class="section-label">— Tu perfil RIASEC</div><div class="scores-grid" id="result-riasec"></div></div>
-    <div class="result-section"><div class="section-label">— Cómo presentarte</div><div class="result-card" id="result-presentarte"></div></div>
-    <div class="result-section"><div class="section-label">— Dónde podrías estar a gusto</div><div class="result-card" id="result-entornos">—</div></div>
+    <div class="consent-box" id="result-ampliar" hidden>
+      <p><strong>¿Querés ver algo más?</strong> No hace falta que repitas el test.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn-primary" id="btn-ver-estudio" onclick="sumarParte('estudio')">Ver qué puedo estudiar</button>
+        <button class="btn-primary" id="btn-ver-trabajo" onclick="sumarParte('trabajo')">Ver de qué puedo trabajar</button>
+      </div>
+    </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
       <button class="btn-secondary" onclick="restart()">↺ Volver a empezar</button>
       <button class="btn-secondary" onclick="goTo('screen-eleccion')">← Otras herramientas</button>
@@ -534,7 +563,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <div class="result-section"><div class="section-label enea-label">— Lo que suele importarle a este tipo</div><div class="strengths-list" id="enea-result-strengths"></div></div>
     <div class="result-section"><div class="section-label enea-label">— Preguntas para pensar</div><div class="challenges-list" id="enea-result-challenges"></div></div>
     <div class="result-section"><div class="section-label enea-label">— Puntajes por tipo</div><div class="scores-grid" id="enea-scores"></div></div>
-    <div class="consent-box" style="border-left-color:var(--enea);"><p><strong>Tené en cuenta.</strong> El eneagrama es una herramienta de autoconocimiento. No es una orientación laboral ni dice de qué trabajar o qué estudiar.</p><p style="margin-bottom:0;">Si buscás orientación laboral o de estudio, hacé el <a href="#" style="color:var(--blue);font-weight:500;" onclick="goTo('screen-intro-voc');return false;">perfil vocacional</a>.</p></div>
+    <div class="consent-box" style="border-left-color:var(--enea);"><p><strong>Tené en cuenta.</strong> El eneagrama es una herramienta de autoconocimiento. No es una orientación laboral ni dice de qué trabajar o qué estudiar.</p><p style="margin-bottom:0;">Si buscás orientación laboral o de estudio, hacé el <a href="#" style="color:var(--blue);font-weight:500;" onclick="goTo('screen-busca');return false;">perfil vocacional</a>.</p></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
       <button class="btn-secondary" onclick="restart()">↺ Volver a empezar</button>
       <button class="btn-secondary" onclick="goTo('screen-eleccion')">← Otras herramientas</button>
@@ -559,7 +588,7 @@ function goTo(id){
 }
 
 // ── DATOS USUARIO ──
-const CONSENT_VERSION='borrador-2026-12h';
+const CONSENT_VERSION='borrador-2026-12i';
 const TEST_VERSION='4';
 let userData={};
 function esMenor(){
@@ -584,6 +613,7 @@ function validarDatos(){
   if(genero)brechas.genero=genero; else delete brechas.genero;
   document.getElementById('eleccion-saludo').textContent=`¡Hola, ${n.split(' ')[0]}!`;
   buildBrechas();
+  buildBusca();
   goTo('screen-brechas');
 }
 // Provincia y localidad: lista oficial de localidades.js. Quien no encuentra la suya la escribe a mano.
@@ -611,7 +641,6 @@ function actualizarMenor(){
 
 // ── PREGUNTAS OPCIONALES ── (no afectan el resultado). El género también es opcional y se elige en screen-datos.
 const BRECHAS=[
-  {id:'busca',text:'¿Qué estás buscando?',nota:'Lo preguntamos para saber cuántas personas buscan estudiar y cuántas trabajar. Lo contamos en grupo y sin nombres.',opts:['Qué estudiar','De qué trabajar','Las dos cosas']},
   {id:'digital',text:'Cuando usás herramientas digitales para estudiar o trabajar, ¿cómo te manejás?',opts:['Me cuesta, suelo necesitar ayuda','Me manejo con lo básico','Aprendo herramientas nuevas por mi cuenta','Me manejo bien y ayudo a otras personas']},
   {id:'conexion',text:'¿Con qué te conectás a internet la mayoría de las veces para estudiar o trabajar?',opts:['Computadora con conexión fija o wifi','Celular con wifi','Celular con datos móviles','Me cuesta conectarme']},
   {id:'ia_uso',text:'¿Usás herramientas de inteligencia artificial, como ChatGPT o Gemini?',opts:['No sé qué son','Nunca las usé','Las probé alguna vez','Las uso cada tanto','Las uso casi todos los días']},
@@ -621,13 +650,59 @@ const BRECHAS=[
 ];
 let brechas={};
 function buildBrechas(){
-  document.getElementById('brechas-body').innerHTML=BRECHAS.map((q,i)=>`<fieldset class="brecha-q"><legend>${i+1}. ${q.text}</legend>${q.nota?`<p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px;">${q.nota}</p>`:''}<div class="brecha-opts">${q.opts.map((o,j)=>`<button type="button" class="brecha-btn" id="bq-${i}-${j}" aria-pressed="${brechas[q.id]===o}" onclick="selectBrecha(${i},${j})">${o}</button>`).join('')}</div></fieldset>`).join('');
+  document.getElementById('brechas-body').innerHTML=BRECHAS.map((q,i)=>`<fieldset class="brecha-q"><legend>${i+1}. ${q.text}</legend><div class="brecha-opts">${q.opts.map((o,j)=>`<button type="button" class="brecha-btn" id="bq-${i}-${j}" aria-pressed="${brechas[q.id]===o}" onclick="selectBrecha(${i},${j})">${o}</button>`).join('')}</div></fieldset>`).join('');
 }
 function selectBrecha(i,j){
   const q=BRECHAS[i];
   // Volver a tocar la opción elegida la desmarca
   if(brechas[q.id]===q.opts[j])delete brechas[q.id]; else brechas[q.id]=q.opts[j];
   q.opts.forEach((o,k)=>document.getElementById(`bq-${i}-${k}`).setAttribute('aria-pressed',brechas[q.id]===o));
+}
+
+// ── QUÉ ESTÁ BUSCANDO ── (obligatoria en el vocacional). Define las partes del informe; el cálculo es igual para todos.
+const BUSCA=[
+  {op:'Qué estudiar',desc:'Tu perfil, con carreras y dónde estudiarlas.',estudio:true},
+  {op:'De qué trabajar',desc:'Tu perfil, con trabajos, avisos, cómo presentarte y cursos cortos.',trabajo:true},
+  {op:'Las dos cosas',desc:'Tu perfil, con carreras y con trabajos.',estudio:true,trabajo:true},
+  {op:'Solo conocer mi perfil',desc:'Qué te interesa y por qué.'},
+];
+const buscaElegida=()=>BUSCA.find(b=>b.op===brechas.busca);
+let partes={estudio:false,trabajo:false};
+function buildBusca(){
+  document.getElementById('busca-body').innerHTML=BUSCA.map((b,i)=>`<button type="button" class="busca-card" id="busca-${i}" aria-pressed="${brechas.busca===b.op}" onclick="elegirBusca(${i})"><strong>${b.op}</strong><span>${b.desc}</span></button>`).join('');
+}
+function elegirBusca(i){
+  brechas.busca=BUSCA[i].op;
+  document.getElementById('busca-error').style.display='none';
+  BUSCA.forEach((b,j)=>document.getElementById(`busca-${j}`).setAttribute('aria-pressed',i===j));
+}
+function confirmarBusca(){
+  const b=buscaElegida();
+  if(!b){document.getElementById('busca-error').style.display='block';return;}
+  // El momento laboral se pregunta solo a quien busca trabajo
+  if(!b.trabajo)limpiarContexto();
+  document.getElementById('intro-obtener').textContent=b.desc+(b.estudio&&b.trabajo?'':' Al final, podés sumar lo que no elegiste sin repetir el test.');
+  document.getElementById('btn-intro-voc').textContent=b.trabajo?'Continuar →':'Comenzar test →';
+  goTo('screen-intro-voc');
+}
+function despuesDeIntro(){
+  const b=buscaElegida();
+  if(!b)goTo('screen-busca');
+  else if(b.trabajo)goTo('screen-contexto-voc');
+  else startVocacional();
+}
+// "De qué trabajar" lleva los cursos cortos aparte; con estudios a la vista ya están en esa parte
+function mostrarPartes(){
+  const ver={...partes,cursos:partes.trabajo&&!partes.estudio};
+  document.querySelectorAll('[data-parte]').forEach(e=>{e.hidden=!ver[e.dataset.parte];});
+  document.getElementById('btn-ver-estudio').hidden=partes.estudio;
+  document.getElementById('btn-ver-trabajo').hidden=partes.trabajo;
+  document.getElementById('result-ampliar').hidden=partes.estudio&&partes.trabajo;
+}
+function sumarParte(parte){
+  partes[parte]=true;
+  mostrarPartes();
+  document.querySelector(`[data-parte="${parte}"]`).scrollIntoView();
 }
 
 // ── GUARDAR RESULTADO ──
@@ -676,6 +751,7 @@ function mostrarResultadoFinal(){
     document.getElementById('result-areas').innerHTML=(Array.isArray(r.areas)?r.areas:[]).map(a=>`<div class="area-chip"><div class="area-dot"></div><span class="area-name">${a}</span></div>`).join('');
     document.getElementById('result-avisos').innerHTML=textoAvisos(r._letras,contextoVoc);
     document.getElementById('result-estudios').innerHTML=textoEstudios(r._letras,contextoVoc,userData.provincia);
+    document.getElementById('result-cursos').innerHTML=textoCursos(queEstudiar(r._letras,contextoVoc).cursos);
     document.getElementById('result-probar-intro').textContent=MOMENTOS[momentoValido(contextoVoc)].probar;
     document.getElementById('result-presentarte').innerHTML=textoPresentarte(r._letras,contextoVoc,userData.edad);
     document.getElementById('result-strengths').innerHTML=loQueInteresa(r._letras).map(f=>`<div class="strength-item"><span class="strength-icon">✦</span><span>${f}</span></div>`).join('');
@@ -688,6 +764,9 @@ function mostrarResultadoFinal(){
       riasecEl.innerHTML=sortedR.map(([k,v])=>`<div class="score-row"><div class="score-label">${(RIASEC_LABELS[k]||{name:k}).name}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${maxR>0?(v/maxR)*100:0}%;background:${v===maxR?'var(--blue)':'#93c5fd'}"></div></div><div class="score-val">${v}/${r._total||0}</div></div>`).join('');
     }
     document.getElementById('result-entornos').textContent=r.entornos||'—';
+    const b=buscaElegida()||{};
+    partes={estudio:!!b.estudio,trabajo:!!b.trabajo};
+    mostrarPartes();
     // Guardar lead
     guardarResultado({herramienta:'Perfil Vocacional',contexto:CONTEXTO_LABELS[contextoVoc]||'',perfil:r.titulo||'Sin titulo',puntajes:Object.entries(r._riasec||{}).map(([k,v])=>`${RIASEC_LABELS[k].name}: ${v}`).join('; ')});
 
@@ -808,6 +887,10 @@ function seleccionarContexto(tipo,valor,el){
   document.getElementById(`contexto-${tipo}-error`).style.display='none';
 }
 
+function limpiarContexto(){
+  contextoVoc=null;
+  document.querySelectorAll('[id^="ctx-voc-"]').forEach(card=>{card.style.border='2px solid #e5e7eb';card.style.background='white';});
+}
 function confirmarContexto(tipo){
   if(!contextoVoc){document.getElementById(`contexto-${tipo}-error`).style.display='block';return;}
   startVocacional();
@@ -819,15 +902,17 @@ function textoAvisos(letras,momento){
   return enLosAvisos(letras).map(p=>`<p><strong>${RIASEC_LABELS[p.k].name}.</strong> Los avisos lo piden así:</p><ul style="margin:8px 0 12px 20px;">${p.frases.map(x=>`<li style="margin-bottom:10px;"><strong>“${x.f}”</strong><br>Es decir: ${x.d}<br><span style="font-size:13px;color:var(--muted);">${x.a}</span></li>`).join('')}</ul>${p.nota?`<p>${p.nota}</p>`:''}`).join('')+`<p style="margin-bottom:12px;">${MOMENTOS[momentoValido(momento)].avisos}</p><p style="font-size:13px;color:var(--muted);">${AVISOS_FUENTE}</p>`;
 }
 // Lista fija de estudios.js. En pantalla cada área se abre y se cierra; en el PDF van todas abiertas.
+const enlaceExterno=(url,texto)=>`<a href="${url}" target="_blank" rel="noopener">${texto}</a>`;
+const textoCursos=cursos=>`<p>${cursos.join(', ')}.</p><p>No están abiertos todo el año ni en todas las provincias. Buscá los de la tuya en ${enlaceExterno(CURSOS_URL,'Formando Capital Humano')}, la página oficial para todo el país.</p>`;
 function textoEstudios(letras,momento,provincia,todoAbierto){
   const nea=NEA.includes(provincia);
   const e=queEstudiar(letras,momento);
-  const link=(url,texto)=>`<a href="${url}" target="_blank" rel="noopener">${texto}</a>`;
+  const link=enlaceExterno;
   const enlace=([l,años])=>`${link(LUGARES[l].url,LUGARES[l].n)}${años?` (${años} años)`:''}`;
   const enPais=x=>`<h4>En toda la Argentina</h4><ul><li>Universidades: en la ${link(GUIA_URL,'Guía de Carreras Universitarias')} elegí tu provincia y ${x.guia.map(([area,...disc])=>`el área “${area}” con la disciplina ${disc.map(d=>`“${d}”`).join(', ').replace(/, ([^,]*)$/,' o $1')}`).join('; o ')}.</li>${x.tec?`<li>Tecnicaturas: elegí tu provincia y escribí “${x.tec}” en el ${link(TECNICATURAS_URL,'catálogo nacional')}.</li>`:''}</ul>`;
   const enNea=x=>`${x.grupos.map(g=>`<h4>${g.titulo}</h4><ul>${g.carreras.map(([n,...donde])=>`<li><strong>${n}.</strong> ${donde.map(enlace).join(' · ')}</li>`).join('')}</ul>`).join('')}`;
   const areas=e.areas.map((x,i)=>`<details class="estudio"${todoAbierto||!i?' open':''}><summary>${x.n}<span>${x.rama}</span></summary>${nea?enNea(x)+enPais(x):enPais(x)+enNea(x)}</details>`).join('');
-  const cursos=`<div class="estudio"><h4>Cursos y oficios</h4><p>${e.cursos.join(', ')}.</p><p>No están abiertos todo el año ni en todas las provincias. Buscá los de la tuya en ${link(CURSOS_URL,'Formando Capital Humano')}, la página oficial para todo el país.</p></div>`;
+  const cursos=`<div class="estudio"><h4>Cursos y oficios</h4>${textoCursos(e.cursos)}</div>`;
   return `<p>Estas opciones van con lo que te interesa. En cada área vas a ver ${nea?'qué hay en el nordeste (NEA) y cómo buscar en toda la Argentina':'cómo buscar en toda la Argentina y qué hay en el nordeste (NEA)'}. ${e.cortoPrimero?'Primero está lo más corto.':'Tocá cada área para ver las carreras.'}</p>${e.cortoPrimero?cursos+areas:areas+cursos}<p style="font-size:13px;color:var(--muted);margin-top:14px;">No son las únicas opciones. Qué áreas van con cada perfil lo decidimos en BrOD. Revisamos la lista en ${ESTUDIOS_REVISADO}. Los profesorados también se estudian en institutos: consultá en el ministerio de educación de tu provincia. Antes de anotarte, confirmá en la página de cada institución si la inscripción está abierta.</p>`;
 }
 const LINKEDIN_EDAD_MINIMA=16;
@@ -916,6 +1001,7 @@ async function submitVocacional(){
     mostrarEmailAntes(r,'vocacional');
   }catch(err){
     goTo('screen-result');
+    document.querySelectorAll('[data-parte],#result-ampliar').forEach(e=>{e.hidden=true;});
     document.getElementById('result-title').textContent='Algo salió mal';
     document.getElementById('result-subtitle').textContent='Hubo un problema al procesar tu perfil.';
     document.getElementById('result-porque').innerHTML='';
@@ -1034,7 +1120,11 @@ function descargarPDF(tipo){
     const desafios=Array.from(document.querySelectorAll('#result-challenges .challenge-item span:last-child')).map(a=>a.textContent);
     const presentarte=presentartePDF();
     const entornos=document.getElementById('result-entornos')?.textContent||'';
-    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}${u.provincia===FUERA?'':`, ${u.provincia}`}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Qué podés estudiar</div><div class="pdf-text">${textoEstudios(_pendingResult._letras,contextoVoc,userData.provincia,true)}</div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Cómo presentarte</div><div class="pdf-text">${presentarte}</div></div><div class="pdf-section"><div class="pdf-section-label">— Dónde podrías estar a gusto</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
+    const riasec=Array.from(document.querySelectorAll('#result-riasec .score-row')).map(x=>`${x.querySelector('.score-label').textContent}: ${x.querySelector('.score-val').textContent}`);
+    const estudioPDF=partes.estudio?`<div class="pdf-section"><div class="pdf-section-label">— Qué podés estudiar</div><div class="pdf-text">${textoEstudios(_pendingResult._letras,contextoVoc,userData.provincia,true)}</div></div>`:'';
+    const trabajoPDF=partes.trabajo?`<div class="pdf-section"><div class="pdf-section-label">— Trabajos y oficios para mirar</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo presentarte</div><div class="pdf-text">${presentarte}</div></div><div class="pdf-section"><div class="pdf-section-label">— Dónde podrías estar a gusto</div><div class="pdf-list-item">${entornos}</div></div>`:'';
+    const cursosPDF=partes.trabajo&&!partes.estudio?`<div class="pdf-section"><div class="pdf-section-label">— Cursos cortos y oficios</div><div class="pdf-text">${document.getElementById('result-cursos').innerHTML}</div></div>`:'';
+    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}${u.provincia===FUERA?'':`, ${u.provincia}`}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Tu área vocacional principal</div><div class="pdf-text"><p><strong>${document.getElementById('result-area-nombre').textContent}.</strong> ${document.getElementById('result-area-desc').textContent}</p></div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div>${estudioPDF}${trabajoPDF}${cursosPDF}<div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Tu perfil RIASEC</div>${riasec.map(x=>`<div class="pdf-list-item">${x}</div>`).join('')}</div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }else{
     const nombre=document.getElementById('enea-result-name').textContent;
     const sub=document.getElementById('enea-result-sub').textContent;
@@ -1053,7 +1143,8 @@ function restart(){
   userData={};
   brechas={};
   document.getElementById('c-datos').checked=false;
-  contextoVoc=null;
+  limpiarContexto();
+  buildBusca();
   _pendingResult=null;
   _pendingTipo=null;
   ['f-nombre','f-localidad','f-email','f-edad','f-genero','f-provincia'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});

@@ -10,7 +10,7 @@ const CONTEXTOS = {
 };
 // Qué tener en cuenta en cada momento, para no hablarles a todos como si buscaran su primer trabajo
 const INDICACION_MOMENTO = {
-  definiendo: "Está explorando: nombrá caminos para conocer y no des por hecho que busca trabajo ahora.",
+  definiendo: "Está explorando: nombrá caminos para conocer y no supongas que ya trabajó.",
   cambio: "Quiere hacer otra cosa: no le hables como a alguien que recién empieza ni supongas de qué trabaja o trabajó.",
   horizontes: "Quiere sumar algo sin dejar lo que tiene: no le propongas renunciar ni empezar de cero.",
   regreso: "Quiere volver a trabajar: no le hables como a alguien que recién empieza, no supongas de qué trabajó ni comentes el tiempo que pasó."
@@ -56,8 +56,8 @@ function promptVocacional(d) {
     : primero.n === segundo.n ? "Los dos primeros perfiles empatan: tratalos con el mismo peso."
     : "";
   const instruccion = menor
-    ? `La persona es adolescente: usá palabras simples y hablá de carreras universitarias, tecnicaturas y oficios que existan en Argentina, no de puestos de trabajo. No uses las palabras reconversión, mercado laboral ni perfil profesional.`
-    : `Hablá de trabajos y estudios concretos que existan en Argentina, y tené en cuenta el momento que atraviesa.`;
+    ? `La persona es adolescente: usá palabras simples. No uses las palabras reconversión, mercado laboral ni perfil profesional.`
+    : Object.hasOwn(CONTEXTOS, d.contexto) ? "Tené en cuenta el momento que atraviesa." : "";
   const delMomento = Object.hasOwn(INDICACION_MOMENTO, d.contexto) ? INDICACION_MOMENTO[d.contexto] : "";
   return `Escribís la devolución de un test de intereses vocacionales (modelo de Holland) para una persona de Argentina.
 
@@ -81,7 +81,7 @@ CÓMO ESCRIBIR
 - ${SIN_GENERO} En vez de no sentado escribí en movimiento; en vez de ser preciso, la precisión; en vez de trabajar solo, trabajar por tu cuenta.
 
 Respondé SOLO con JSON puro, sin markdown. No uses comillas dobles dentro de los textos:
-{"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"siempre 2 párrafos separados por \\n\\n, de 2 oraciones cada uno, de hasta 15 palabras por oración. El primero: qué le interesa, según lo que más marcó. El segundo: qué más le interesa, según lo que quedó en segundo lugar","areas":["4 trabajos, oficios o estudios conocidos, distintos de ${area}, de 1 a 4 palabras, sin aclaraciones, con el nombre de la actividad y no de la persona: Enfermería y no Enfermero"],"entornos":"una oración que empiece con Podrías estar a gusto en y nombre 3 lugares de trabajo concretos, sin adjetivos"}`;
+{"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"siempre 2 párrafos separados por \\n\\n, de 2 oraciones cada uno, de hasta 15 palabras por oración. El primero: qué le interesa, según lo que más marcó. El segundo: qué más le interesa, según lo que quedó en segundo lugar","areas":["4 trabajos u oficios conocidos que existan en Argentina y no pidan un título universitario, distintos de ${area}, de 1 a 4 palabras, sin aclaraciones, con el nombre de la actividad y no de la persona: Carpintería y no Carpintero"],"entornos":"una oración que empiece con Podrías estar a gusto en y nombre 3 lugares de trabajo concretos, sin adjetivos"}`;
 }
 
 function armarPedido(d) {

@@ -128,7 +128,7 @@ const MOMENTOS={
   definiendo:{
     objetivo:e=>e?`Desarrollarme en un área afín a ${e}, a través de la formación y la práctica.`:'Desarrollarme a través de la formación y la práctica.',
     probar:'Todavía no hace falta que elijas. Probá algo y fijate si te dan ganas de repetirlo.',
-    avisos:'No hace falta que busques trabajo ahora. Sirven para conocer qué se hace en cada tarea.',
+    avisos:'Sirven para conocer qué se hace en cada tarea. Fijate cuáles te dan ganas.',
   },
   cambio:{
     objetivo:e=>e?`Asumir un nuevo puesto donde aplicar ${e} y seguir desarrollándome.`:'Asumir un nuevo puesto y seguir desarrollándome.',
