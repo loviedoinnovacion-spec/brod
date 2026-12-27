@@ -48,6 +48,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .intro-eyebrow { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--blue2); margin-bottom: 20px; position: relative; z-index: 1; }
 .intro-title { font-family: 'Playfair Display', serif; font-size: clamp(52px, 9vw, 96px); font-weight: 900; line-height: 1.0; margin-bottom: 24px; color: var(--ink); position: relative; z-index: 1; }
 .intro-title span { color: var(--blue); }
+.intro-version { font-size: 15px; font-weight: 600; color: white; background: var(--blue); padding: 7px 18px; border-radius: 999px; margin-bottom: 24px; position: relative; z-index: 1; }
 .intro-sub { font-size: 17px; font-weight: 300; color: var(--muted); max-width: 480px; line-height: 1.7; margin-bottom: 48px; position: relative; z-index: 1; }
 .intro-copyright { margin-top: 40px; font-size: 11px; color: var(--muted); opacity: 0.7; line-height: 1.6; position: relative; z-index: 1; }
 #screen-datos { min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 64px 24px; background: var(--white); }
@@ -233,6 +234,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   </div>
   <div class="intro-eyebrow anim-fadeup-2">Herramientas de desarrollo personal</div>
   <h1 class="intro-title anim-fadeup-3">¿Qué? ¿Quién? <span>Vos.</span></h1>
+  <div class="intro-version anim-fadeup-3">Versión 2027</div>
   <p class="intro-sub anim-fadeup-4">Un test para orientar tu desarrollo profesional y otro para conocerte un poco más.</p>
   <button class="btn-primary anim-fadeup-5" onclick="goTo('screen-datos')">Comenzar →</button>
   <div class="intro-copyright anim-fadeup-5">
