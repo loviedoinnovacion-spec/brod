@@ -91,7 +91,7 @@ CÓMO ESCRIBIR
 - Contá solo lo que le atrae. No digas qué le molesta, le aburre, le cuesta, le da ansiedad o le falta, aunque lo haya marcado.
 - No inventes experiencia, estudios ni datos de la persona. No nombres instituciones.
 - ${instruccion} ${delMomento}
-- ${SIN_GENERO}
+- ${SIN_GENERO} En vez de no sentado escribí en movimiento; en vez de ser preciso, la precisión; en vez de trabajar solo, trabajar por tu cuenta.
 
 Respondé SOLO con JSON puro, sin markdown. No uses comillas dobles dentro de los textos:
 {"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"siempre 2 párrafos separados por \\n\\n, de 2 oraciones cada uno, de hasta 15 palabras por oración. El primero: qué le interesa, según lo que más marcó. El segundo: qué más le interesa, según lo que quedó en segundo lugar","areas":["4 trabajos, oficios o estudios conocidos, distintos de ${area}, de 1 a 4 palabras, sin aclaraciones, con el nombre de la actividad y no de la persona: Enfermería y no Enfermero"],"entornos":"una oración que empiece con Podrías estar a gusto en y nombre 3 lugares de trabajo concretos, sin adjetivos"}`;
