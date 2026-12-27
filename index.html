@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BrOD · Herramientas de Desarrollo Personal</title>
+<!-- Vista previa del enlace en WhatsApp y redes. La imagen es compartir.jpg -->
+<meta name="description" content="Test gratuito de BrOD para pensar qué estudiar o de qué trabajar. Son 24 preguntas y ves el resultado al terminar.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="BrOD">
+<meta property="og:url" content="https://brod-orientacion.netlify.app/">
+<meta property="og:title" content="¿Qué? ¿Quién? Vos. Test vocacional gratuito">
+<meta property="og:description" content="Para pensar qué estudiar o de qué trabajar. Son 24 preguntas y ves el resultado al terminar.">
+<meta property="og:image" content="https://brod-orientacion.netlify.app/compartir.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="¿Qué hago con mi futuro laboral? Test vocacional gratuito de BrOD">
+<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -251,7 +265,15 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   <h1 class="intro-title anim-fadeup-3">¿Qué? ¿Quién? <span>Vos.</span></h1>
   <div class="intro-version anim-fadeup-3">Versión 2027</div>
   <p class="intro-sub anim-fadeup-4">Un test para orientar tu desarrollo profesional y otro para conocerte un poco más.</p>
-  <button class="btn-primary anim-fadeup-5" onclick="goTo('screen-datos')">Comenzar →</button>
+  <button class="btn-primary anim-fadeup-5" id="btn-comenzar" onclick="goTo('screen-datos')">Comenzar →</button>
+  <div class="consent-box anim-fadeup-5" id="retomar" style="max-width:440px;text-align:left;position:relative;z-index:1;" hidden>
+    <p style="font-size:16px;color:var(--ink);"><strong>Hay un test sin terminar en este dispositivo.</strong></p>
+    <p style="font-size:14px;">Si es tuyo, podés seguir donde quedó. No guardamos acá tu nombre ni tus datos, así que te los vamos a pedir de nuevo.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <button class="btn-primary" style="padding:14px 24px;font-size:15px;" onclick="retomarAvance()">Seguir ese test</button>
+      <button class="btn-secondary" onclick="descartarAvance()">Empezar de nuevo</button>
+    </div>
+  </div>
   <div class="intro-copyright anim-fadeup-5">
     Herramienta desarrollada por Espacio BrOD - Brechas y Oportunidades Digitales.<br>
     Todos los derechos reservados © 2026<br><br>
@@ -290,6 +312,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
           <li>Para coordinar el encuentro virtual con alguien del equipo, solo si lo pedís. Usamos el teléfono o el email que nos dejes para eso y nada más.</li>
         </ul>
         <p><strong>Quién más interviene.</strong> Una parte del resultado del perfil vocacional la escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad, tu localidad, tu momento actual si te lo preguntamos, las opciones que elegiste y tus puntajes. En el eneagrama no usamos inteligencia artificial. Nunca le enviamos tu nombre, tu email, tu género, lo que estás buscando ni lo que respondés en las preguntas opcionales. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
+        <p><strong>Si dejás el test por la mitad.</strong> Tus respuestas quedan en ese dispositivo para que puedas seguir, sin tu nombre, tu edad, tu lugar ni otros datos tuyos. Se borran cuando ves tu resultado, cuando elegís empezar de nuevo o si alguien abre la página después de 24 horas.</p>
         <p><strong>Qué es obligatorio.</strong> Hacer el test es voluntario. Sin nombre, edad, provincia y localidad no podemos mostrarte el resultado. En el perfil vocacional también tenés que elegir qué estás buscando. El email, el género y las seis preguntas sobre tecnología y aprendizaje son opcionales.</p>
         <p><strong>Tus derechos.</strong> Podés pedir gratis ver, corregir o borrar tus datos escribiendo a ese correo (Ley 25.326). Si no te respondemos, podés reclamar ante la Agencia de Acceso a la Información Pública.</p>
         <p><strong>Si tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email. Si pedís un encuentro con el equipo, te pedimos el contacto de una persona adulta de confianza.</p>
@@ -307,13 +330,14 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 <!-- PREGUNTAS OPCIONALES -->
 <div id="screen-brechas" class="screen">
   <div class="datos-wrap" style="max-width:640px;">
-    <div class="step-eyebrow">— Paso 2 de 3 · Tecnología y aprendizaje</div>
-    <h2 class="section-title">Seis preguntas rápidas</h2>
-    <p class="section-sub">Son opcionales y no cambian tu resultado.</p>
+    <div class="step-eyebrow">— Último paso · Tecnología y aprendizaje</div>
+    <h2 class="section-title">¡Ya terminaste el test!</h2>
+    <p class="section-sub">Antes de ver tu resultado, ¿nos contestás seis preguntas rápidas? Son opcionales y no cambian tu resultado.</p>
+    <button class="btn-secondary" style="margin-bottom:28px;" onclick="saltearBrechas()">Saltear y ver mi resultado →</button>
     <div id="brechas-body"></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;">
-      <button class="btn-secondary" onclick="goTo('screen-datos')">← Volver</button>
-      <button class="btn-primary" onclick="goTo('screen-eleccion')">Continuar →</button>
+      <button class="btn-secondary" onclick="volverAlTest()">← Volver</button>
+      <button class="btn-primary" onclick="terminarBrechas()">Ver mi resultado →</button>
     </div>
   </div>
 </div>
@@ -321,7 +345,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 <!-- ELECCIÓN -->
 <div id="screen-eleccion" class="screen">
   <div class="eleccion-wrap">
-    <div class="step-eyebrow anim-fadeup" style="margin-bottom:24px;">— Paso 3 de 3 · Elegí tu herramienta</div>
+    <div class="step-eyebrow anim-fadeup" style="margin-bottom:24px;">— Elegí tu herramienta</div>
     <h2 class="eleccion-saludo anim-fadeup-2" id="eleccion-saludo">¡Hola!</h2>
     <p class="eleccion-sub anim-fadeup-3">¿Qué querés explorar hoy? Si buscás orientación laboral o de estudio, empezá por el perfil vocacional.</p>
     <div class="herramientas-grid anim-fadeup-3">
@@ -342,7 +366,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
         <div class="hcard-cta">Comenzar <span class="hcard-arrow">→</span> 36 preguntas</div>
       </div>
     </div>
-    <button class="btn-secondary anim-fadeup-4" onclick="goTo('screen-brechas')">← Volver</button>
+    <button class="btn-secondary anim-fadeup-4" onclick="goTo('screen-datos')">← Volver</button>
   </div>
 </div>
 
@@ -542,6 +566,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
       </div>
     </div>
     <div class="consent-box" id="result-encuentro" hidden></div>
+    <div class="consent-box compartir"></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
       <button class="btn-secondary" onclick="restart()">↺ Volver a empezar</button>
       <button class="btn-secondary" onclick="goTo('screen-eleccion')">← Otras herramientas</button>
@@ -566,6 +591,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <div class="result-section"><div class="section-label enea-label">— Preguntas para pensar</div><div class="challenges-list" id="enea-result-challenges"></div></div>
     <div class="result-section"><div class="section-label enea-label">— Puntajes por tipo</div><div class="scores-grid" id="enea-scores"></div></div>
     <div class="consent-box" style="border-left-color:var(--enea);"><p><strong>Tené en cuenta.</strong> El eneagrama es una herramienta de autoconocimiento. No es una orientación laboral ni dice de qué trabajar o qué estudiar.</p><p style="margin-bottom:0;">Si buscás orientación laboral o de estudio, hacé el <a href="#" style="color:var(--blue);font-weight:500;" onclick="goTo('screen-busca');return false;">perfil vocacional</a>.</p></div>
+    <div class="consent-box compartir" style="border-left-color:var(--enea);"></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
       <button class="btn-secondary" onclick="restart()">↺ Volver a empezar</button>
       <button class="btn-secondary" onclick="goTo('screen-eleccion')">← Otras herramientas</button>
@@ -590,7 +616,7 @@ function goTo(id){
 }
 
 // ── DATOS USUARIO ──
-const CONSENT_VERSION='borrador-2026-12k';
+const CONSENT_VERSION='borrador-2026-12l';
 const TEST_VERSION='4';
 let userData={};
 function esMenor(){
@@ -616,7 +642,7 @@ function validarDatos(){
   document.getElementById('eleccion-saludo').textContent=`¡Hola, ${n.split(' ')[0]}!`;
   buildBrechas();
   buildBusca();
-  goTo('screen-brechas');
+  if(retomando)seguirAvance(); else goTo('screen-eleccion');
 }
 // Provincia y localidad: lista oficial de localidades.js. Quien no encuentra la suya la escribe a mano.
 const FUERA='Fuera de Argentina';
@@ -659,6 +685,106 @@ function selectBrecha(i,j){
   // Volver a tocar la opción elegida la desmarca
   if(brechas[q.id]===q.opts[j])delete brechas[q.id]; else brechas[q.id]=q.opts[j];
   q.opts.forEach((o,k)=>document.getElementById(`bq-${i}-${k}`).setAttribute('aria-pressed',brechas[q.id]===o));
+}
+
+// Se muestran una sola vez, al terminar el primer test y antes del resultado
+let testActual=null,brechasVistas=false;
+const calcularResultado=()=>testActual==='eneagrama'?submitEneagrama():submitVocacional();
+function terminarTest(tipo){
+  testActual=tipo;
+  guardarAvance();
+  if(brechasVistas)calcularResultado(); else goTo('screen-brechas');
+}
+function terminarBrechas(){brechasVistas=true;calcularResultado();}
+function saltearBrechas(){
+  BRECHAS.forEach(q=>delete brechas[q.id]);
+  buildBrechas();
+  terminarBrechas();
+}
+function volverAlTest(){
+  if(testActual==='eneagrama')goTo('screen-enea-quiz');
+  else{goTo('screen-quiz');showVQ(vCurrent);}
+}
+
+// ── AVANCE GUARDADO EN EL DISPOSITIVO ── Muchas computadoras son compartidas: nunca se guardan nombre, edad, lugar,
+// género ni email, solo las respuestas del test. Se borra al ver el resultado, al empezar de nuevo o pasadas 24 horas.
+const AVANCE_CLAVE='brod-avance',AVANCE_HORAS=24;
+let retomando=null;
+function guardarAvance(){
+  const voc=testActual==='vocacional';
+  const a={version:TEST_VERSION,hora:Date.now(),test:testActual,respuestas:voc?vAnswers:eneaAnswers,posicion:voc?vCurrent:eneaSection};
+  if(voc)Object.assign(a,{busca:brechas.busca,momento:contextoVoc});
+  try{localStorage.setItem(AVANCE_CLAVE,JSON.stringify(a));}catch(e){} // sin permiso para guardar, el test sigue igual
+}
+function borrarAvance(){
+  retomando=null;
+  try{localStorage.removeItem(AVANCE_CLAVE);}catch(e){}
+}
+function leerAvance(){
+  try{
+    const a=JSON.parse(localStorage.getItem(AVANCE_CLAVE));
+    if(!a)return null;
+    const voc=a.test==='vocacional',total=voc?VQUESTIONS.length:ENEA_TOTAL,pasos=voc?total:ENEA_SECTIONS.length,edad=Date.now()-a.hora;
+    const valida=(r,i)=>r===null||(Number.isInteger(r)&&(voc?r>=0&&r<VQUESTIONS[i].opts.length:r>=1&&r<=5));
+    if(a.version===TEST_VERSION&&edad>=0&&edad<AVANCE_HORAS*3600000&&(voc||a.test==='eneagrama')
+      &&a.respuestas.length===total&&a.respuestas.every(valida)&&a.respuestas.some(r=>r!==null)
+      &&Number.isInteger(a.posicion)&&a.posicion>=0&&a.posicion<pasos
+      &&(!voc||(BUSCA.some(b=>b.op===a.busca)&&(!a.momento||Object.hasOwn(CONTEXTO_LABELS,a.momento)))))return a;
+  }catch(e){}
+  borrarAvance();
+  return null;
+}
+function mostrarRetomar(){
+  const hay=!!leerAvance();
+  document.getElementById('retomar').hidden=!hay;
+  document.getElementById('btn-comenzar').hidden=hay;
+}
+function retomarAvance(){
+  retomando=leerAvance();
+  if(!retomando)mostrarRetomar();
+  goTo('screen-datos');
+}
+function descartarAvance(){borrarAvance();mostrarRetomar();goTo('screen-datos');}
+// Después de cargar los datos de nuevo, vuelve a la pregunta donde quedó
+function seguirAvance(){
+  const a=retomando;
+  retomando=null;
+  testActual=a.test;
+  if(a.test==='eneagrama'){
+    eneaAnswers=a.respuestas;eneaSection=a.posicion;
+    buildEneaSec();
+    if(eneaAnswers.every(r=>r!==null))terminarTest('eneagrama'); else goTo('screen-enea-quiz');
+    return;
+  }
+  brechas.busca=a.busca;contextoVoc=a.momento||null;
+  buildBusca();
+  vAnswers=a.respuestas;vCurrent=a.posicion;
+  buildVQ();
+  vAnswers.forEach((r,i)=>{if(r!==null)document.getElementById(`vo-${i}-${r}`).classList.add('selected');});
+  if(vAnswers.every(r=>r!==null)){vCurrent=VQUESTIONS.length-1;showVQ(vCurrent);terminarTest('vocacional');}
+  else{goTo('screen-quiz');showVQ(vCurrent);}
+}
+
+// ── COMPARTIR ── Va solo el enlace del test: nunca el resultado ni datos de la persona.
+const COMPARTIR={url:'https://brod-orientacion.netlify.app/',titulo:'¿Qué? ¿Quién? Vos.',texto:'Un test gratuito de BrOD para pensar qué estudiar o de qué trabajar:'};
+function cajasCompartir(){
+  document.querySelectorAll('.compartir').forEach(c=>{
+    c.innerHTML=`<p style="font-size:15px;"><strong>¿Conocés a alguien a quien le sirva?</strong> Compartile el test. Se manda solo el enlace, no tu resultado.</p><div class="compartir-botones" style="display:flex;gap:12px;flex-wrap:wrap;"><button class="btn-secondary" style="border-color:var(--blue);color:var(--blue);" onclick="compartirTest(this)">Compartir el test</button></div><p class="compartir-aviso" role="status" style="margin:10px 0 0;" hidden></p>`;
+  });
+}
+async function compartirTest(boton){
+  if(navigator.share){
+    try{await navigator.share({title:COMPARTIR.titulo,text:COMPARTIR.texto,url:COMPARTIR.url});return;}
+    catch(e){if(e.name==='AbortError')return;} // la persona cerró el menú de compartir
+  }
+  // Sin menú para compartir (muchas computadoras): WhatsApp o copiar
+  boton.parentElement.innerHTML=`<a class="btn-secondary" style="border-color:var(--blue);color:var(--blue);text-decoration:none;" href="https://wa.me/?text=${encodeURIComponent(`${COMPARTIR.texto} ${COMPARTIR.url}`)}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn-secondary" style="border-color:var(--blue);color:var(--blue);" onclick="copiarEnlace(this)">Copiar el enlace</button>`;
+}
+async function copiarEnlace(boton){
+  const aviso=boton.closest('.compartir').querySelector('.compartir-aviso');
+  try{await navigator.clipboard.writeText(COMPARTIR.url);aviso.textContent='Listo, el enlace está copiado.';}
+  catch(e){aviso.textContent=`Copialo desde acá: ${COMPARTIR.url}`;}
+  aviso.hidden=false;
 }
 
 // ── QUÉ ESTÁ BUSCANDO ── (obligatoria en el vocacional). Define las partes del informe; el cálculo es igual para todos.
@@ -780,6 +906,7 @@ function mostrarResultadoFinal(){
     const r=_pendingResult;
     if(!r){goTo('screen-intro');return;}
     goTo('screen-result');
+    borrarAvance();
     document.getElementById('result-title').textContent=r.titulo||'Tu perfil';
     document.getElementById('result-subtitle').textContent=r.subtitulo||'';
     document.getElementById('result-porque').innerHTML=textoPorque(r._letras);
@@ -819,6 +946,7 @@ function mostrarResultadoFinal(){
     const {top,sorted,topIdx,scores}=pending;
     const textos=ENEA_TEXTOS[topIdx];
     goTo('screen-enea-result');
+    borrarAvance();
     document.getElementById('enea-emoji').textContent=top.emoji||'🔮';
     document.getElementById('enea-result-name').textContent=top.name||'—';
     document.getElementById('enea-result-sub').textContent=textos.desc+textoEmpate(sorted);
@@ -986,7 +1114,7 @@ function presentartePDF(){
 // VQUESTIONS y ordenarPerfiles están en preguntas.js
 
 let vAnswers=[],vCurrent=0;
-function startVocacional(){vAnswers=new Array(VQUESTIONS.length).fill(null);vCurrent=0;buildVQ();goTo('screen-quiz');showVQ(0);}
+function startVocacional(){testActual='vocacional';vAnswers=new Array(VQUESTIONS.length).fill(null);vCurrent=0;buildVQ();goTo('screen-quiz');showVQ(0);}
 function buildVQ(){
   const body=document.getElementById('quiz-body');body.innerHTML='';
   VQUESTIONS.forEach((q,i)=>{
@@ -1005,7 +1133,7 @@ function showVQ(idx){
   document.getElementById('quiz-counter').textContent=`${idx+1} / ${VQUESTIONS.length}`;
   const btn=document.getElementById('btn-next');
   btn.classList.toggle('enabled',vAnswers[idx]!==null);
-  btn.textContent=idx===VQUESTIONS.length-1?'Ver mi perfil →':'Siguiente →';
+  btn.textContent=idx===VQUESTIONS.length-1&&brechasVistas?'Ver mi perfil →':'Siguiente →';
   document.getElementById('v-back').style.visibility=idx===0?'hidden':'visible';
 }
 function selectVO(qi,oi){
@@ -1013,8 +1141,9 @@ function selectVO(qi,oi){
   document.querySelectorAll(`[id^="vo-${qi}-"]`).forEach(b=>b.classList.remove('selected'));
   document.getElementById(`vo-${qi}-${oi}`).classList.add('selected');
   document.getElementById('btn-next').classList.add('enabled');
+  guardarAvance();
 }
-function nextQuestion(){if(vAnswers[vCurrent]===null)return;if(vCurrent===VQUESTIONS.length-1)submitVocacional();else{vCurrent++;showVQ(vCurrent);}}
+function nextQuestion(){if(vAnswers[vCurrent]===null)return;if(vCurrent===VQUESTIONS.length-1)terminarTest('vocacional');else{vCurrent++;showVQ(vCurrent);guardarAvance();}}
 function prevQuestion(){if(vCurrent>0){vCurrent--;showVQ(vCurrent);}}
 
 async function submitVocacional(){
@@ -1089,7 +1218,7 @@ let eneaSection=0,eneaAnswers=Array(ENEA_TOTAL).fill(null);
 function getOffset(sec){return ENEA_SECTIONS.slice(0,sec).reduce((s,x)=>s+x.questions.length,0);}
 function getBloque(sec){return ENEA_BLOQUES.find(b=>b.secciones.includes(sec));}
 
-function startEneagrama(){eneaAnswers=Array(ENEA_TOTAL).fill(null);eneaSection=0;buildEneaSec();goTo('screen-enea-quiz');}
+function startEneagrama(){testActual='eneagrama';eneaAnswers=Array(ENEA_TOTAL).fill(null);eneaSection=0;buildEneaSec();goTo('screen-enea-quiz');}
 function buildEneaSec(){
   const body=document.getElementById('enea-body');
   const sec=ENEA_SECTIONS[eneaSection];
@@ -1118,6 +1247,7 @@ function selectEnea(qi,val){
   document.querySelectorAll(`[id^="es-${qi}-"]`).forEach(b=>b.classList.remove('selected'));
   document.getElementById(`es-${qi}-${val-1}`).classList.add('selected');
   updateEneaBtn();
+  guardarAvance();
 }
 function updateEneaBtn(){
   const offset=getOffset(eneaSection);
@@ -1125,14 +1255,14 @@ function updateEneaBtn(){
   const ok=eneaAnswers.slice(offset,offset+len).every(a=>a!==null);
   const btn=document.getElementById('btn-next-enea');
   btn.classList.toggle('enabled',ok);
-  btn.textContent=eneaSection===8?'Ver mi perfil →':'Siguiente →';
+  btn.textContent=eneaSection===8&&brechasVistas?'Ver mi perfil →':'Siguiente →';
 }
 function nextEnea(){
   const offset=getOffset(eneaSection);
   const len=ENEA_SECTIONS[eneaSection].questions.length;
   if(!eneaAnswers.slice(offset,offset+len).every(a=>a!==null))return;
-  if(eneaSection===8)submitEneagrama();
-  else{eneaSection++;buildEneaSec();window.scrollTo(0,0);}
+  if(eneaSection===8)terminarTest('eneagrama');
+  else{eneaSection++;buildEneaSec();window.scrollTo(0,0);guardarAvance();}
 }
 function prevEnea(){if(eneaSection>0){eneaSection--;buildEneaSec();window.scrollTo(0,0);}}
 
@@ -1189,11 +1319,17 @@ function restart(){
   buildBusca();
   _pendingResult=null;
   _pendingTipo=null;
+  testActual=null;
+  brechasVistas=false;
+  borrarAvance();
+  mostrarRetomar();
   ['f-nombre','f-localidad','f-email','f-edad','f-genero','f-provincia'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   actualizarMenor();
   actualizarLocalidades();
   goTo('screen-intro');
 }
+cajasCompartir();
+mostrarRetomar();
 </script>
 </body>
 </html>
