@@ -126,22 +126,22 @@ const CAMPOS={
 };
 const MOMENTOS={
   definiendo:{
-    busca:'Interés en formarme y sumar experiencia',
+    objetivo:e=>e?`Desarrollarme en un área afín a ${e}, a través de la formación y la práctica.`:'Desarrollarme a través de la formación y la práctica.',
     probar:'Todavía no hace falta que elijas. Probá algo y fijate si te dan ganas de repetirlo.',
     avisos:'No hace falta que busques trabajo ahora. Sirven para conocer qué se hace en cada tarea.',
   },
   cambio:{
-    busca:'En búsqueda de nuevas oportunidades laborales',
+    objetivo:e=>e?`Asumir un nuevo puesto donde aplicar ${e} y seguir desarrollándome.`:'Asumir un nuevo puesto y seguir desarrollándome.',
     probar:'Probá antes de dar el paso.',
     avisos:'Fijate cuáles de estas tareas se parecen al cambio que buscás.',
   },
   horizontes:{
-    busca:'Disponible para nuevos proyectos',
+    objetivo:e=>'Participar en nuevos proyectos que complementen mi actividad actual.',
     probar:'La idea es sumar algo nuevo sin dejar lo que ya tenés.',
     avisos:'Fijate cuáles de estas tareas podrías hacer en pocas horas o como un proyecto aparte.',
   },
   regreso:{
-    busca:'En búsqueda activa de empleo',
+    objetivo:e=>e?`Incorporarme a un equipo de trabajo donde aportar ${e}.`:'Incorporarme a un equipo de trabajo.',
     probar:'Empezá por algo chico y mirá cómo te sentís.',
     avisos:'Fijate cuáles de estas tareas te dan ganas. Si alguna va con vos, podés usar esas palabras para presentarte.',
   },
@@ -163,14 +163,16 @@ function competenciasParaElegir(letras){
   const [a,b]=ordenarPerfiles(letras);
   return [...COMPETENCIAS[a.k],...(b.n?COMPETENCIAS[b.k].slice(0,2):[])];
 }
-function unirCompetencias(lista){
-  if(!lista.length)return '___';
-  const [primera,...resto]=lista,todas=[primera,...resto.map(x=>x[0].toLowerCase()+x.slice(1))];
-  if(todas.length===1)return primera;
-  const ultima=todas.pop();
-  return `${todas.join(', ')} ${/^i/i.test(ultima)?'e':'y'} ${ultima}`;
+// Con las competencias elegidas arma el titular de LinkedIn y las dos partes para el CV.
+// El objetivo no nombra "estas competencias" si no eligió ninguna.
+function presentacion(elegidas,momento){
+  const minuscula=x=>x[0].toLowerCase()+x.slice(1);
+  return {
+    titular:elegidas.join(' | '),
+    competencias:elegidas.length?elegidas.map((x,i)=>i?minuscula(x):x).join(', ')+'.':'',
+    objetivo:MOMENTOS[momentoValido(momento)].objetivo(['','esta competencia'][elegidas.length]??'estas competencias'),
+  };
 }
-const presentacion=(elegidas,momento)=>`${unirCompetencias(elegidas)} | ${MOMENTOS[momentoValido(momento)].busca}`;
 
 // "Para probar antes de decidir": cosas del perfil y, salvo al definir el camino, del momento
 const PRUEBAS={

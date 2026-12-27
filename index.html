@@ -810,9 +810,14 @@ function textoEstudios(letras,momento,todoAbierto){
 const LINKEDIN_EDAD_MINIMA=16;
 let competenciasElegidas=[];
 function textoPresentarte(letras,momento,edad){
-  const usos=parseInt(edad,10)>=LINKEDIN_EDAD_MINIMA?'Una presentación breve para el encabezado de tu CV o tu perfil de LinkedIn.':'Una presentación breve para el encabezado de tu CV.';
   competenciasElegidas=[];
-  return `<p>${usos}</p><p style="margin-top:8px;"><strong>¿Con cuáles te identificás?</strong> Elegí hasta ${COMPETENCIAS_MAX} y el texto se arma solo.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;">${competenciasParaElegir(letras).map(c=>`<button type="button" class="competencia" aria-pressed="false" onclick="elegirCompetencia(this)">${c}</button>`).join('')}</div><p id="presentarte-texto" aria-live="polite">${presentacion([],momento)}</p><p>Si ninguna va con vos, poné la tuya. Si querés, sumá lo que hacés o estudiás.</p>`;
+  return `<p><strong>¿Con cuáles te identificás?</strong> Elegí hasta ${COMPETENCIAS_MAX} y los textos se arman solos.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;">${competenciasParaElegir(letras).map(c=>`<button type="button" class="competencia" aria-pressed="false" onclick="elegirCompetencia(this)">${c}</button>`).join('')}</div><div id="presentarte-texto" aria-live="polite">${textosListos(edad,momento)}</div>`;
+}
+// A menores de 16 no se les nombra LinkedIn
+function textosListos(edad,momento){
+  if(!competenciasElegidas.length)return '<p>Elegí al menos una y acá aparece tu texto.</p>';
+  const t=presentacion(competenciasElegidas,momento);
+  return `${parseInt(edad,10)>=LINKEDIN_EDAD_MINIMA?`<p><strong>Para el titular de LinkedIn</strong><br>${t.titular}</p>`:''}<p style="margin-top:12px;"><strong>Para tu CV</strong><br>Competencias: ${t.competencias}<br>Objetivo: ${t.objetivo}</p>`;
 }
 function elegirCompetencia(boton){
   const c=boton.textContent,ya=competenciasElegidas.includes(c);
@@ -820,12 +825,13 @@ function elegirCompetencia(boton){
   competenciasElegidas=ya?competenciasElegidas.filter(x=>x!==c):[...competenciasElegidas,c];
   boton.setAttribute('aria-pressed',String(!ya));
   document.querySelectorAll('.competencia').forEach(b=>{b.disabled=competenciasElegidas.length>=COMPETENCIAS_MAX&&b.getAttribute('aria-pressed')==='false'});
-  document.getElementById('presentarte-texto').textContent=presentacion(competenciasElegidas,contextoVoc);
+  document.getElementById('presentarte-texto').innerHTML=textosListos(userData.edad,contextoVoc);
 }
-// En el PDF no hay botones: va el texto armado o, si no eligió, la lista
+// En el PDF no hay botones: van los textos armados o, si no eligió, la lista y el objetivo
 function presentartePDF(){
+  if(competenciasElegidas.length)return textosListos(userData.edad,contextoVoc);
   const opciones=[...document.querySelectorAll('.competencia')].map(b=>b.textContent).join(', ');
-  return `${competenciasElegidas.length?'':`<p>¿Con cuáles te identificás? ${opciones}.</p>`}<p><strong>${document.getElementById('presentarte-texto').textContent}</strong></p><p>Si querés, sumá lo que hacés o estudiás.</p>`;
+  return `<p>¿Con cuáles te identificás? ${opciones}.</p><p style="margin-top:12px;"><strong>Para tu CV</strong><br>Objetivo: ${presentacion([],contextoVoc).objetivo}</p>`;
 }
 // VQUESTIONS y ordenarPerfiles están en preguntas.js
 
