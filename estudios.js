@@ -61,7 +61,7 @@ const ESTUDIOS={
      t:[['Profesorado en Educación Inicial',['unneR','5']],['Profesorado en Educación Especial',['unamH','4']],['Profesorado en Ciencias de la Educación',['unneR','5'],['unamH','4']]]},
     {n:'Medicina y otras carreras de salud',rama:'Ciencias de la Salud',
      u:[['Licenciatura en Enfermería',['unneC','5']],['Licenciatura en Kinesiología y Fisiatría',['unneC','5']],['Licenciatura en Nutrición',['uncaus','5']],['Medicina',['unneC','6'],['uncaus','6']],['Odontología',['unneC','5']]],
-     t:[]},
+     t:[['Óptico Técnico Contactólogo',['uncaus','3']]]},
     {n:'Psicología y Servicio Social',rama:'Ciencias Humanas y Ciencias Sociales',
      u:[['Licenciatura en Psicología',['uncaus','5']],['Licenciatura en Trabajo Social',['unamH','5']]],
      t:[]},
