@@ -174,7 +174,7 @@ async function guardarEncuentro(e) {
   if (!corto(e.nombre) || !(edad > 0 && edad < 120) || !contactoValido(e.contacto)) return responder(400, { error: "Pedido inválido" });
   try {
     await agregarFila("Encuentros!A:J", [
-      ahora(),
+      new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hourCycle: "h23" }), // de 0 a 23, para poder ordenar los pedidos
       "pendiente",
       corto(e.nombre),
       String(edad),
