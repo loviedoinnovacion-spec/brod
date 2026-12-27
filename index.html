@@ -703,7 +703,7 @@ function mostrarPartes(){
 }
 // ── ENCUENTRO VIRTUAL ── El contacto se guarda solo si la persona lo pide. A menores de 18 se les pide el de una persona adulta.
 function tituloEncuentro(){
-  return `<p style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:8px;">${ENCUENTRO.titulo}</p>`;
+  return `<p style="font-family:'Playfair Display',serif;font-size:22px;line-height:1.3;font-weight:700;color:var(--ink);margin-bottom:10px;">${ENCUENTRO.titulo}</p>`;
 }
 function textoEncuentro(){
   return ENCUENTRO.texto+(esMenor()?` ${ENCUENTRO.menores}`:'');
@@ -712,11 +712,11 @@ function mostrarEncuentro(){
   const caja=document.getElementById('result-encuentro');
   caja.hidden=!ENCUENTRO.activo;
   if(!ENCUENTRO.activo)return;
-  caja.innerHTML=`${tituloEncuentro()}<p style="font-size:15px;">${textoEncuentro()}</p><button class="btn-primary" id="btn-encuentro" onclick="pedirContacto()">${ENCUENTRO.boton}</button>`;
+  caja.innerHTML=`${tituloEncuentro()}<p style="font-size:15px;">${textoEncuentro()}</p><button class="btn-primary" id="btn-encuentro" style="width:100%;max-width:340px;padding:18px 20px;" onclick="pedirContacto()">${ENCUENTRO.boton}</button>`;
 }
 function pedirContacto(){
   const menor=esMenor();
-  document.getElementById('result-encuentro').innerHTML=`${tituloEncuentro()}<label for="f-contacto" style="display:block;font-size:15px;font-weight:500;color:var(--ink);margin-bottom:8px;">${menor?'Dejanos el teléfono o el email de una persona adulta de confianza':'Dejanos un teléfono o un email'}</label><input class="form-input" id="f-contacto" type="text" maxlength="100" autocomplete="off" style="font-size:16px;" aria-describedby="n-contacto encuentro-error"><p id="n-contacto" style="margin:10px 0 14px;">${menor?'Contale antes que le vamos a escribir. Usamos':'Elegí el que prefieras. Usamos'} ese dato solo para coordinar el encuentro.</p><div class="datos-error" id="encuentro-error" role="alert"></div><button class="btn-primary" id="btn-encuentro" onclick="enviarEncuentro()">Enviar mi pedido</button>`;
+  document.getElementById('result-encuentro').innerHTML=`${tituloEncuentro()}<label for="f-contacto" style="display:block;font-size:15px;font-weight:500;color:var(--ink);margin-bottom:8px;">${menor?'Dejanos el teléfono o el email de una persona adulta de confianza':'Dejanos un teléfono o un email'}</label><input class="form-input" id="f-contacto" type="text" maxlength="100" autocomplete="off" style="font-size:16px;" aria-describedby="n-contacto encuentro-error"><p id="n-contacto" style="margin:10px 0 14px;">${menor?'Contale antes que le vamos a escribir. Usamos':'Elegí el que prefieras. Usamos'} ese dato solo para coordinar el encuentro.</p><div class="datos-error" id="encuentro-error" role="alert"></div><button class="btn-primary" id="btn-encuentro" style="width:100%;max-width:340px;padding:18px 20px;" onclick="enviarEncuentro()">Enviar mi pedido</button>`;
   document.getElementById('f-contacto').focus();
 }
 async function enviarEncuentro(){
