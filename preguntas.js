@@ -126,22 +126,22 @@ const CAMPOS={
 };
 const MOMENTOS={
   definiendo:{
-    busca:'Explorando mi camino',
+    busca:'Interés en formarme y sumar experiencia',
     probar:'Todavía no hace falta que elijas. Probá algo y fijate si te dan ganas de repetirlo.',
     avisos:'No hace falta que busques trabajo ahora. Sirven para conocer qué se hace en cada tarea.',
   },
   cambio:{
-    busca:'En busca de un nuevo rumbo',
+    busca:'En búsqueda de nuevas oportunidades laborales',
     probar:'Probá antes de dar el paso.',
     avisos:'Fijate cuáles de estas tareas se parecen al cambio que buscás.',
   },
   horizontes:{
-    busca:'Con ganas de sumar proyectos',
+    busca:'Disponible para nuevos proyectos',
     probar:'La idea es sumar algo nuevo sin dejar lo que ya tenés.',
     avisos:'Fijate cuáles de estas tareas podrías hacer en pocas horas o como un proyecto aparte.',
   },
   regreso:{
-    busca:'Listo/a para un nuevo comienzo',
+    busca:'En búsqueda activa de empleo',
     probar:'Empezá por algo chico y mirá cómo te sentís.',
     avisos:'Fijate cuáles de estas tareas te dan ganas. Si alguna va con vos, podés usar esas palabras para presentarte.',
   },
@@ -171,29 +171,6 @@ function unirCompetencias(lista){
   return `${todas.join(', ')} ${/^i/i.test(ultima)?'e':'y'} ${ultima}`;
 }
 const presentacion=(elegidas,momento)=>`${unirCompetencias(elegidas)} | ${MOMENTOS[momentoValido(momento)].busca}`;
-
-// Ideas de referentes, contadas con nuestras palabras (no son citas textuales) y con enlace a la fuente.
-const REFERENTES={
-  R:{quien:'Andrés Hatum',que:'Profesor de la Universidad Torcuato Di Tella, Argentina',idea:'Para que te vaya bien en el trabajo no siempre hace falta ir a la universidad. También se necesita gente con conocimiento técnico.',fuente:'Entrevista en La Nación',url:'https://www.lanacion.com.ar/economia/andres-hatum-para-triunfar-en-el-mundo-laboral-no-siempre-es-necesario-ir-a-la-universidad-nid2274825/'},
-  I:{quien:'Alejandro Melamed',que:'Consultor en recursos humanos, Argentina',idea:'Vas a tener que estudiar varias veces en la vida. Por eso vale mucho aprender rápido.',fuente:'Entrevista de La Nación, en el sitio de la Universidad de San Andrés',url:'https://www.udesa.edu.ar/noticias/alejandro-melamed-la-revolucion-del-empleo-sera-para-los-que-puedan-adaptarse-una-y-otra-vez'},
-  A:{quien:'Herminia Ibarra',que:'Especialista internacional en cambios de carrera',idea:'No hace falta tener todo claro para empezar. Probá con un proyecto chico y mirá qué aprendés de vos.',fuente:'Artículo en su sitio, en inglés',url:'https://herminiaibarra.com/how-to-stay-stuck-in-the-wrong-career/'},
-  S:{quien:'Paula Molinari',que:'Fundadora de la consultora Whalecom, Argentina',idea:'El trabajo ideal no es igual para todos. Preguntate qué te gusta hacer, cómo preferís trabajar y para qué.',fuente:'Entrevista en La Nación',url:'https://www.lanacion.com.ar/economia/empleos/paula-molinari-los-jefes-hacen-planes-y-hablan-de-la-gente-pero-no-con-la-gente-nid2048224/'},
-  E:{quien:'Dave Ulrich',que:'Referente internacional de recursos humanos, Estados Unidos',idea:'Quien lidera usa lo que hace bien para que los demás también crezcan.',fuente:'Entrevista de Bob Morris, en inglés',url:'https://bobmorris.biz/dave-ulrich-on-accelerating-development-of-high-impact-leaders-one-of-my-most-popular-interviews'},
-  C:{quien:'Laszlo Bock',que:'Fue jefe de recursos humanos de Google',idea:'Antes de una entrevista, anotá las preguntas que te pueden hacer. Escribí las respuestas y practicalas en voz alta.',fuente:'Artículo suyo en el sitio del Foro Económico Mundial, en inglés',url:'https://www.weforum.org/stories/business/6-steps-to-succeed-in-every-job-interview/'},
-};
-// Una más, según el momento
-const REFERENTES_MOMENTO={
-  definiendo:{quien:'Andrés Hatum',que:'Profesor de la Universidad Torcuato Di Tella, Argentina',idea:'En los primeros diez años de vida profesional conviene probar todo lo que puedas. Eso ayuda a evitar crisis más adelante.',fuente:'Entrevista en el sitio de la Universidad Torcuato Di Tella',url:'https://www.utdt.edu/ver_nota_prensa.php?id_nota_prensa=17062&id_item_menu=6'},
-  cambio:{quien:'Herminia Ibarra',que:'Especialista internacional en cambios de carrera',idea:'No hace falta dar un gran salto para saber si algo te gusta. Probalo primero con un curso, un proyecto chico o unas horas de trabajo.',fuente:'Artículo en su sitio, en inglés',url:'https://herminiaibarra.com/how-to-stay-stuck-in-the-wrong-career/'},
-  horizontes:{quien:'Lynda Gratton',que:'Profesora de la London Business School, Reino Unido',idea:'Pasá tiempo con gente distinta a vos. Alguien de otra edad o de otro trabajo te puede mostrar un camino que no conocías.',fuente:'Entrevista en un podcast, en inglés',url:'https://awesomeatyourjob.com/020-strategically-spending-your-100-years-with-lynda-gratton/'},
-  regreso:{quien:'Martha Alles',que:'Doctora en Administración y autora de libros de recursos humanos',idea:'Saber de un tema es necesario, pero no alcanza. También cuenta cómo trabajás con los demás.',fuente:'Entrevista en Urgente24, de 2026',url:'https://urgente24.com/zona-/martha-alles-y-ser-visto-el-conocimiento-es-necesario-pero-no-suficiente-n635994'},
-};
-function referentes(letras,momento){
-  const m=momentoValido(momento),delMomento=REFERENTES_MOMENTO[m],[a,b]=ordenarPerfiles(letras);
-  return [...[a,...(b.n?[b]:[])]
-    .filter(x=>x.k!=='C'||m==='cambio'||m==='regreso') // la de Convencional es sobre entrevistas de trabajo
-    .map(x=>REFERENTES[x.k]).filter(x=>x.quien!==delMomento.quien),delMomento];
-}
 
 // "Para probar antes de decidir": cosas del perfil y, salvo al definir el camino, del momento
 const PRUEBAS={
@@ -250,4 +227,4 @@ const ENEA_TEXTOS=[
    pensar:['¿Qué cosas te dan tranquilidad?','¿Qué opinión tuya te gustaría contar más seguido?','¿Qué querés elegir vos esta semana?']},
 ];
 
-if(typeof module!=='undefined')module.exports={ENEA_TEXTOS,VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,competenciasParaElegir,presentacion,referentes,paraProbar};
+if(typeof module!=='undefined')module.exports={ENEA_TEXTOS,VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,competenciasParaElegir,presentacion,paraProbar};
