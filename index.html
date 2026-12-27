@@ -220,6 +220,14 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   .pdf-score-val { font-size:11px; color:#888; width:30px; text-align:right; }
   .pdf-footer { text-align:center; margin-top:24px; padding-top:12px; border-top:1px solid #ddd; font-size:11px; color:#aaa; }
 }
+.estudio{border-top:1px solid #dbe3ea;padding:12px 0;}
+.estudio summary{cursor:pointer;font-weight:600;font-size:16px;}
+.estudio summary span{display:block;font-weight:400;font-size:13px;color:var(--muted);}
+.estudio h4{font-size:14px;font-weight:600;margin:12px 0 6px;color:var(--blue);}
+.estudio ul{margin:0 0 4px 20px;}
+.estudio li{margin-bottom:8px;}
+.estudio strong{font-weight:500;}
+.estudio a{color:var(--blue);}
 </style>
 </head>
 <body>
@@ -494,6 +502,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
       <div class="section-label" style="margin-top:20px;">— Otras áreas afines</div>
       <div class="areas-grid" id="result-areas"></div>
     </div>
+    <div class="result-section"><div class="section-label">— Qué podés estudiar</div><div class="result-card" id="result-estudios"></div></div>
     <div class="result-section"><div class="section-label">— Lo que más te interesa</div><div class="strengths-list" id="result-strengths"></div></div>
     <div class="result-section"><div class="section-label">— Así aparece tu perfil en los avisos</div><div class="result-card" id="result-avisos"></div></div>
     <div class="result-section"><div class="section-label">— Para probar antes de decidir</div><p id="result-probar-intro" style="font-size:15px;font-weight:300;color:var(--ink2);margin-bottom:12px;"></p><div class="challenges-list" id="result-challenges"></div></div>
@@ -538,6 +547,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 </div>
 
 <script src="preguntas.js"></script>
+<script src="estudios.js"></script>
 <script>
 // ── NAVEGACIÓN ──
 function goTo(id){
@@ -643,6 +653,7 @@ function mostrarResultadoFinal(){
     }
     document.getElementById('result-areas').innerHTML=(Array.isArray(r.areas)?r.areas:[]).map(a=>`<div class="area-chip"><div class="area-dot"></div><span class="area-name">${a}</span></div>`).join('');
     document.getElementById('result-avisos').innerHTML=textoAvisos(r._letras,contextoVoc);
+    document.getElementById('result-estudios').innerHTML=textoEstudios(r._letras,contextoVoc);
     document.getElementById('result-probar-intro').textContent=MOMENTOS[momentoValido(contextoVoc)].probar;
     document.getElementById('result-presentarte').innerHTML=textoPresentarte(r._letras,contextoVoc,userData.edad);
     document.getElementById('result-referentes').innerHTML=textoReferentes(r._letras,contextoVoc);
@@ -785,6 +796,14 @@ function confirmarContexto(tipo){
 // Frases textuales de avisos reales para los dos perfiles principales (preguntas.js)
 function textoAvisos(letras,momento){
   return enLosAvisos(letras).map(p=>`<p><strong>${RIASEC_LABELS[p.k].name}.</strong> Los avisos lo piden así:</p><ul style="margin:8px 0 12px 20px;">${p.frases.map(x=>`<li style="margin-bottom:10px;"><strong>“${x.f}”</strong><br>Es decir: ${x.d}<br><span style="font-size:13px;color:var(--muted);">${x.a}</span></li>`).join('')}</ul>${p.nota?`<p>${p.nota}</p>`:''}`).join('')+`<p style="margin-bottom:12px;">${MOMENTOS[momentoValido(momento)].avisos}</p><p style="font-size:13px;color:var(--muted);">${AVISOS_FUENTE}</p>`;
+}
+// Lista fija de estudios.js. En pantalla cada área se abre y se cierra; en el PDF van todas abiertas.
+function textoEstudios(letras,momento,todoAbierto){
+  const e=queEstudiar(letras,momento);
+  const enlace=([l,años])=>`<a href="${LUGARES[l].url}" target="_blank" rel="noopener">${LUGARES[l].n}</a>${años?` (${años} años)`:''}`;
+  const areas=e.areas.map((x,i)=>`<details class="estudio"${todoAbierto||!i?' open':''}><summary>${x.n}<span>${x.rama}</span></summary>${x.grupos.map(g=>`<h4>${g.titulo}</h4><ul>${g.carreras.map(([n,...donde])=>`<li><strong>${n}.</strong> ${donde.map(enlace).join(' · ')}</li>`).join('')}</ul>`).join('')}</details>`).join('');
+  const cursos=`<div class="estudio"><h4>Cursos y oficios</h4><p>${e.cursos.join(', ')}.</p><p>No están abiertos todo el año ni en todas las provincias. Buscá los de la tuya en <a href="${CURSOS_URL}" target="_blank" rel="noopener">Formando Capital Humano</a>, la página oficial.</p></div>`;
+  return `<p>Estas son opciones del nordeste que van con lo que te interesa. ${e.cortoPrimero?'Primero está lo más corto.':'Tocá cada área para ver las carreras.'}</p>${e.cortoPrimero?cursos+areas:areas+cursos}<p style="font-size:13px;color:var(--muted);margin-top:14px;">No son las únicas opciones. Qué áreas van con cada perfil lo decidimos en BrOD. Revisamos la lista en ${ESTUDIOS_REVISADO}. Antes de anotarte, confirmá en la página de cada universidad si la inscripción está abierta.</p>`;
 }
 const LINKEDIN_EDAD_MINIMA=16;
 let competenciasElegidas=[];
@@ -987,7 +1006,7 @@ function descargarPDF(tipo){
     const desafios=Array.from(document.querySelectorAll('#result-challenges .challenge-item span:last-child')).map(a=>a.textContent);
     const presentarte=presentartePDF();
     const entornos=document.getElementById('result-entornos')?.textContent||'';
-    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Cómo presentarte</div><div class="pdf-text">${presentarte}</div></div><div class="pdf-section"><div class="pdf-section-label">— Ideas de gente que sabe de trabajo</div><div class="pdf-text">${document.getElementById('result-referentes').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Dónde podrías estar a gusto</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
+    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Qué podés estudiar</div><div class="pdf-text">${textoEstudios(_pendingResult._letras,contextoVoc,true)}</div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Cómo presentarte</div><div class="pdf-text">${presentarte}</div></div><div class="pdf-section"><div class="pdf-section-label">— Ideas de gente que sabe de trabajo</div><div class="pdf-text">${document.getElementById('result-referentes').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Dónde podrías estar a gusto</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }else{
     const nombre=document.getElementById('enea-result-name').textContent;
     const sub=document.getElementById('enea-result-sub').textContent;
