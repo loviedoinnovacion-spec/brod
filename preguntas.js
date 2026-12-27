@@ -229,4 +229,4 @@ const ENEA_TEXTOS=[
    pensar:['¿Qué cosas te dan tranquilidad?','¿Qué opinión tuya te gustaría contar más seguido?','¿Qué querés elegir vos esta semana?']},
 ];
 
-if(typeof module!=='undefined')module.exports={ENEA_TEXTOS,VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,competenciasParaElegir,presentacion,paraProbar};
+if(typeof module!=='undefined')module.exports={ENEA_TEXTOS,VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,competenciasParaElegir,presentacion,paraProbar,AVISOS_FUENTE};

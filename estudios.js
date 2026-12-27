@@ -109,4 +109,4 @@ function queEstudiar(letras,momento){
       return {n:x.n,rama:x.rama,tec:x.tec,guia:x.guia||[[x.rama,x.n]],grupos:cortoPrimero?grupos.reverse():grupos};
     })};
 }
-if(typeof module!=='undefined')module.exports={NEA,LUGARES,ESTUDIOS,ESTUDIOS_REVISADO,GUIA_URL,TECNICATURAS_URL,CURSOS_URL};
+if(typeof module!=='undefined')module.exports={NEA,LUGARES,ESTUDIOS,ESTUDIOS_REVISADO,GUIA_URL,TECNICATURAS_URL,CURSOS_URL,queEstudiar};

@@ -191,7 +191,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 .consent-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.55; color: var(--ink2); margin-bottom: 12px; cursor: pointer; }
 .consent-check input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; accent-color: var(--blue); }
 #screen-brechas { min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 64px 24px; background: var(--white); }
-#screen-busca, #screen-intro-voc, #screen-intro-enea { min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; background: var(--bg); }
+#screen-busca, #screen-intro-voc, #screen-intro-enea, #screen-email { min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; background: var(--bg); }
 .brecha-q { border: 0; margin-bottom: 28px; }
 .brecha-q legend { font-size: 15px; font-weight: 500; line-height: 1.5; margin-bottom: 10px; color: var(--ink); }
 .brecha-opts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -277,7 +277,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     </div>
     <!-- AVISO DE PRIVACIDAD: BORRADOR, pendiente de revisión legal. Si cambia el texto, cambiar CONSENT_VERSION -->
     <div class="consent-box anim-fadeup-3">
-      <p><strong>Qué hacemos con tus datos.</strong> Espacio BrOD guarda tu nombre, edad, provincia, localidad, lo que estás buscando, tus respuestas y tu resultado. Tu género, tu email y las preguntas opcionales, solo si querés contestar. Los usamos para darte tu resultado y para lo que explica el aviso completo.</p>
+      <p><strong>Qué hacemos con tus datos.</strong> Espacio BrOD guarda tu nombre, edad, provincia, localidad, lo que estás buscando, tus respuestas y tu resultado. Tu género y las preguntas opcionales, solo si querés contestar. Tu email, solo si querés recibir novedades. Los usamos para darte tu resultado y para lo que explica el aviso completo.</p>
       <p id="aviso-menor" style="display:none;"><strong>Como tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email.</p>
       <details>
         <summary>Leer el aviso completo</summary>
@@ -286,9 +286,10 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
         <ul>
           <li>Para armar tu resultado. En el perfil vocacional, lo que estás buscando define qué partes tiene tu informe.</li>
           <li>Lo que estás buscando y, si nos lo contás, tu género y cómo usás la inteligencia artificial, para saber cuántas personas hay en cada caso y pensar qué cursos ofrecer. Siempre en grupo y sin nombres.</li>
-          <li>Para avisarte de herramientas y talleres, solo si dejás tu email.</li>
+          <li>Para mandarte tu resultado por correo, solo si lo pedís. Para eso usamos tu email y no lo guardamos en nuestra planilla.</li>
+          <li>Para avisarte de herramientas y talleres, solo si marcás esa casilla. En ese caso sí guardamos tu email.</li>
         </ul>
-        <p><strong>Quién más interviene.</strong> Una parte del resultado del perfil vocacional la escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad, tu localidad, tu momento actual si te lo preguntamos, las opciones que elegiste y tus puntajes. En el eneagrama no usamos inteligencia artificial. Nunca le enviamos tu nombre, tu email, tu género, lo que estás buscando ni lo que respondés en las preguntas opcionales. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
+        <p><strong>Quién más interviene.</strong> Una parte del resultado del perfil vocacional la escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad, tu localidad, tu momento actual si te lo preguntamos, las opciones que elegiste y tus puntajes. En el eneagrama no usamos inteligencia artificial. Nunca le enviamos tu nombre, tu email, tu género, lo que estás buscando ni lo que respondés en las preguntas opcionales. Si pedís el resultado por correo, lo manda la empresa Brevo: recibe tu email y el texto de tu resultado, sin tu nombre. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
         <p><strong>Qué es obligatorio.</strong> Hacer el test es voluntario. Sin nombre, edad, provincia y localidad no podemos mostrarte el resultado. En el perfil vocacional también tenés que elegir qué estás buscando. El email, el género y las seis preguntas sobre tecnología y aprendizaje son opcionales.</p>
         <p><strong>Tus derechos.</strong> Podés pedir gratis ver, corregir o borrar tus datos escribiendo a ese correo (Ley 25.326). Si no te respondemos, podés reclamar ante la Agencia de Acceso a la Información Pública.</p>
         <p><strong>Si tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email.</p>
@@ -495,14 +496,16 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   <div class="datos-wrap" style="max-width:480px;text-align:center;">
     <div class="step-eyebrow anim-fadeup" style="text-align:center;">— Tu resultado está listo</div>
     <h2 class="section-title anim-fadeup-2" style="text-align:center;">¡Ya terminaste!</h2>
-    <p class="section-sub anim-fadeup-3" style="text-align:center;">Dejá tu email y te avisamos cuando lancemos nuevas herramientas y talleres de BrOD.</p>
-    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px;" class="anim-fadeup-3">
-      <div class="form-group"><label class="form-label">Tu correo electrónico</label><input class="form-input" id="f-email" type="email" placeholder="tu@email.com"></div>
-      <div id="email-error" style="display:none;font-size:12px;color:var(--danger);background:#fef2f2;padding:10px 14px;border-left:3px solid var(--danger);">Por favor ingresá tu correo para suscribirte.</div>
+    <p class="section-sub anim-fadeup-3" style="text-align:center;">¿Querés recibir tu resultado por correo? Es opcional: también podés verlo ahora y descargarlo.</p>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px;text-align:left;" class="anim-fadeup-3">
+      <div class="form-group"><label class="form-label" for="f-email">Tu correo electrónico</label><input class="form-input" id="f-email" type="email" autocomplete="email" placeholder="tu@email.com"></div>
+      <label class="consent-check"><input type="checkbox" id="c-novedades"><span>También quiero que BrOD me avise de talleres y herramientas nuevas (opcional).</span></label>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;">Usamos tu email para mandarte el resultado. Solo lo guardamos si marcás la casilla.</p>
+      <div id="email-error" role="alert" style="display:none;font-size:13px;color:var(--danger);background:#fef2f2;padding:10px 14px;border-left:3px solid var(--danger);">Revisá el correo: parece que falta algo.</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px;align-items:center;" class="anim-fadeup-4">
-      <button class="btn-primary" style="width:100%;" onclick="guardarEmailYMostrar()">Suscribirme y ver mi resultado →</button>
-      <button class="btn-secondary" onclick="mostrarResultadoFinal()" style="font-size:12px;">Ver resultado sin suscribirme</button>
+      <button class="btn-primary" style="width:100%;" onclick="pedirCorreo()">Mandame el resultado y mostralo →</button>
+      <button class="btn-secondary" onclick="mostrarResultadoFinal()">Ver mi resultado sin correo</button>
     </div>
   </div>
 </div>
@@ -515,6 +518,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <p class="result-subtitle" id="result-subtitle">—</p>
   </div>
   <div class="result-body">
+    <p class="aviso-correo" role="status" style="display:none;font-size:14px;line-height:1.6;color:var(--ink2);background:var(--blue-light);padding:14px 18px;margin-bottom:28px;"></p>
     <div class="result-section"><div class="section-label">— Por qué te salió esto</div><div class="result-card"><div id="result-porque"></div><div id="result-desc">—</div></div></div>
     <div class="result-section">
       <div class="section-label">— Tu área vocacional principal</div>
@@ -559,6 +563,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <p class="enea-result-sub" id="enea-result-sub">—</p>
   </div>
   <div class="enea-body">
+    <p class="aviso-correo" role="status" style="display:none;font-size:14px;line-height:1.6;color:var(--ink2);background:var(--blue-light);padding:14px 18px;margin-bottom:28px;"></p>
     <div class="result-section"><div class="section-label enea-label">— Por qué te salió esto</div><div class="result-card" style="border-left-color:var(--enea);" id="enea-result-desc">—</div></div>
     <div class="result-section"><div class="section-label enea-label">— Lo que suele importarle a este tipo</div><div class="strengths-list" id="enea-result-strengths"></div></div>
     <div class="result-section"><div class="section-label enea-label">— Preguntas para pensar</div><div class="challenges-list" id="enea-result-challenges"></div></div>
@@ -579,6 +584,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
 <script src="preguntas.js"></script>
 <script src="estudios.js"></script>
 <script src="localidades.js"></script>
+<script src="informe.js"></script>
 <script>
 // ── NAVEGACIÓN ──
 function goTo(id){
@@ -588,7 +594,7 @@ function goTo(id){
 }
 
 // ── DATOS USUARIO ──
-const CONSENT_VERSION='borrador-2026-12i';
+const CONSENT_VERSION='borrador-2026-12j';
 const TEST_VERSION='4';
 let userData={};
 function esMenor(){
@@ -717,16 +723,37 @@ let _pendingTipo=null;
 function mostrarEmailAntes(result, tipo){
   _pendingResult=result;
   _pendingTipo=tipo;
+  avisoCorreo('');
   if(esMenor()){mostrarResultadoFinal();return;} // a los menores de 18 no se les pide email
   goTo('screen-email');
 }
 
-function guardarEmailYMostrar(){
-  const em=document.getElementById('f-email').value.trim();
-  if(!em){document.getElementById('email-error').style.display='block';return;}
-  document.getElementById('email-error').style.display='none';
-  userData.email=em;
+// El correo lo arma el servidor con textos fijos: la página manda solo las respuestas.
+function pedirCorreo(){
+  const email=document.getElementById('f-email').value.trim(),error=document.getElementById('email-error');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){error.style.display='block';return;}
+  error.style.display='none';
+  // En la planilla queda solo si aceptó recibir novedades
+  if(document.getElementById('c-novedades').checked)userData.email=email; else delete userData.email;
+  const r=_pendingResult;
+  const pedido=_pendingTipo==='vocacional'
+    ?{herramienta:'vocacional',respuestas:r._letras.join(''),busca:brechas.busca,contexto:contextoVoc,provincia:userData.provincia,ia:r._ia}
+    :{herramienta:'eneagrama',respuestas:eneaAnswers,principal:r.topIdx};
   mostrarResultadoFinal();
+  mandarCorreo({...pedido,email,edad:userData.edad});
+}
+async function mandarCorreo(pedido){
+  avisoCorreo('Estamos mandando tu resultado…');
+  try{
+    const res=await fetch('/.netlify/functions/correo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pedido)});
+    if(!res.ok)throw new Error(res.status);
+    avisoCorreo(`Mandamos tu resultado a ${pedido.email}. Si no lo ves en unos minutos, mirá en el correo no deseado.`);
+  }catch(e){
+    avisoCorreo('No pudimos mandarte el correo. Podés descargar el PDF al final de esta página.');
+  }
+}
+function avisoCorreo(texto){
+  document.querySelectorAll('.aviso-correo').forEach(e=>{e.textContent=texto;e.style.display=texto?'block':'none';});
 }
 
 // ── FIX PRINCIPAL: null-safety en todo el render ──
@@ -780,7 +807,7 @@ function mostrarResultadoFinal(){
     document.getElementById('enea-emoji').textContent=top.emoji||'🔮';
     document.getElementById('enea-result-name').textContent=top.name||'—';
     document.getElementById('enea-result-sub').textContent=textos.desc+textoEmpate(sorted);
-    document.getElementById('enea-result-desc').innerHTML=textoPorqueEnea(sorted);
+    document.getElementById('enea-result-desc').innerHTML=textoPorqueEnea(sorted,eneaAnswers);
     document.getElementById('enea-result-strengths').innerHTML=textos.importa.map(f=>`<div class="strength-item"><span class="strength-icon">✦</span><span>${f}</span></div>`).join('');
     document.getElementById('enea-result-challenges').innerHTML=textos.pensar.map(d=>`<div class="challenge-item"><span class="challenge-icon">◇</span><span>${d}</span></div>`).join('');
     // Scores
@@ -796,27 +823,6 @@ function mostrarResultadoFinal(){
 }
 
 // Explica el resultado con las respuestas de la persona, sin agregar nada que no haya marcado
-function textoPorqueEnea(sorted){
-  const [primero,segundo,tercero]=sorted;
-  const nombre=x=>PROFILES[x.i].name;
-  const offset=getOffset(primero.i);
-  const marcadas=ENEA_SECTIONS[primero.i].questions
-    .map((frase,i)=>({frase,valor:eneaAnswers[offset+i]}))
-    .filter(x=>x.valor>=4).sort((a,b)=>b.valor-a.valor);
-  const lista=marcadas.map(x=>`<li>${x.frase} <strong>${SCALE_LABELS[x.valor-1]}</strong></li>`).join('');
-  const parrafos=[
-    `Cada tipo tiene cuatro frases. En las del tipo ${nombre(primero)} sumaste ${primero.s} puntos de ${ENEA_MAX}, tu puntaje más alto.`,
-    marcadas.length?`${marcadas.length>1?'Estas son las frases con las que más te identificaste':'Esta es la frase con la que más te identificaste'}:</p><ul style="margin:8px 0 12px 20px;">${lista}</ul><p>`:'En ninguna de esas frases marcaste «Bastante» ni «Muy yo», así que este tipo se te parece poco.',
-    primero.s-tercero.s<=1?'Tus puntajes más altos quedaron casi iguales: este tipo es uno entre varios que se te parecen lo mismo.'
-      :`Después te salió ${nombre(segundo)}, con ${segundo.s} puntos. ${ENEA_TEXTOS[segundo.i].desc}`,
-  ];
-  return parrafos.map(p=>`<p>${p}</p>`).join('').replace(/<p><\/p>/g,'');
-}
-function textoEmpate(sorted){
-  const otros=sorted.slice(1).filter(x=>x.s===sorted[0].s).map(x=>PROFILES[x.i].name);
-  return otros.length?` Tuviste el mismo puntaje en: ${otros.join(', ')}.`:'';
-}
-
 // ── HELPER: parsear JSON de forma más robusta ──
 function parseAPIJson(text){
   // Remover markdown
@@ -829,36 +835,7 @@ function parseAPIJson(text){
 }
 
 // ── RIASEC ──
-const RIASEC_LABELS={
-  R:{name:"Realista",desc:"Orientado/a a lo práctico, manual y concreto"},
-  I:{name:"Investigador",desc:"Analítico/a, curioso/a y orientado/a al conocimiento"},
-  A:{name:"Artístico",desc:"Creativo/a, expresivo/a y original"},
-  S:{name:"Social",desc:"Empático/a, colaborativo/a y orientado/a a las personas"},
-  E:{name:"Emprendedor",desc:"Líder, ambicioso/a y persuasivo/a"},
-  C:{name:"Convencional",desc:"Organizado/a, metódico/a y estructurado/a"}
-};
-
-// "Social y Emprendedor": los dos perfiles más elegidos
-function tituloPerfil(letras){
-  const [a,b]=ordenarPerfiles(letras);
-  if(!b.n)return RIASEC_LABELS[a.k].name;
-  return `${RIASEC_LABELS[a.k].name} ${b.k==='I'?'e':'y'} ${RIASEC_LABELS[b.k].name}`;
-}
 // Explicación armada con las respuestas reales, sin IA
-function textoPorque(letras){
-  const [a,b,c]=ordenarPerfiles(letras);
-  const nom=x=>`<strong>${RIASEC_LABELS[x.k].name}</strong>`;
-  const vez=x=>x.n===1?'1 vez':`${x.n} veces`;
-  const parejo=b.n&&a.n-c.n<=1;
-  const cuenta=!b.n?`En las ${letras.length} preguntas elegiste la opción del perfil ${nom(a)}.`
-    :a.n===b.n?`De ${letras.length} preguntas, elegiste ${vez(a)} la opción del perfil ${nom(a)} y otras ${a.n} la del perfil ${nom(b)}: es un empate.`
-    :`De ${letras.length} preguntas, elegiste ${vez(a)} la opción del perfil ${nom(a)} y ${vez(b)} la del perfil ${nom(b)}.`;
-  const ej=letras.map((l,i)=>({l,i})).filter(x=>x.l===a.k);
-  const tres=ej.length<=3?ej:[ej[0],ej[Math.floor(ej.length/2)],ej[ej.length-1]];
-  return `<p>${cuenta}${parejo?' Tus respuestas quedaron muy repartidas, así que tomá este resultado como un punto de partida.':''}</p>`
-    +`<p>Algunas respuestas que te llevaron a ${nom(a)}:</p><ul class="porque-lista">${tres.map(({i})=>`<li>${VQUESTIONS[i].text} <strong>${VQUESTIONS[i].opts[VQUESTIONS[i].dims.indexOf(a.k)]}.</strong></li>`).join('')}</ul>`;
-}
-
 function calcRIASEC(answers){
   const scores={R:0,I:0,A:0,S:0,E:0,C:0};
   answers.forEach((ans,i)=>{if(ans!==null&&VQUESTIONS[i]){const dim=VQUESTIONS[i].dims[ans];if(dim)scores[dim]=(scores[dim]||0)+1;}});
@@ -897,24 +874,6 @@ function confirmarContexto(tipo){
 }
 
 // ── QUIZ VOCACIONAL ──
-// Frases textuales de avisos reales para los dos perfiles principales (preguntas.js)
-function textoAvisos(letras,momento){
-  return enLosAvisos(letras).map(p=>`<p><strong>${RIASEC_LABELS[p.k].name}.</strong> Los avisos lo piden así:</p><ul style="margin:8px 0 12px 20px;">${p.frases.map(x=>`<li style="margin-bottom:10px;"><strong>“${x.f}”</strong><br>Es decir: ${x.d}<br><span style="font-size:13px;color:var(--muted);">${x.a}</span></li>`).join('')}</ul>${p.nota?`<p>${p.nota}</p>`:''}`).join('')+`<p style="margin-bottom:12px;">${MOMENTOS[momentoValido(momento)].avisos}</p><p style="font-size:13px;color:var(--muted);">${AVISOS_FUENTE}</p>`;
-}
-// Lista fija de estudios.js. En pantalla cada área se abre y se cierra; en el PDF van todas abiertas.
-const enlaceExterno=(url,texto)=>`<a href="${url}" target="_blank" rel="noopener">${texto}</a>`;
-const textoCursos=cursos=>`<p>${cursos.join(', ')}.</p><p>No están abiertos todo el año ni en todas las provincias. Buscá los de la tuya en ${enlaceExterno(CURSOS_URL,'Formando Capital Humano')}, la página oficial para todo el país.</p>`;
-function textoEstudios(letras,momento,provincia,todoAbierto){
-  const nea=NEA.includes(provincia);
-  const e=queEstudiar(letras,momento);
-  const link=enlaceExterno;
-  const enlace=([l,años])=>`${link(LUGARES[l].url,LUGARES[l].n)}${años?` (${años} años)`:''}`;
-  const enPais=x=>`<h4>En toda la Argentina</h4><ul><li>Universidades: en la ${link(GUIA_URL,'Guía de Carreras Universitarias')} elegí tu provincia y ${x.guia.map(([area,...disc])=>`el área “${area}” con la disciplina ${disc.map(d=>`“${d}”`).join(', ').replace(/, ([^,]*)$/,' o $1')}`).join('; o ')}.</li>${x.tec?`<li>Tecnicaturas: elegí tu provincia y escribí “${x.tec}” en el ${link(TECNICATURAS_URL,'catálogo nacional')}.</li>`:''}</ul>`;
-  const enNea=x=>`${x.grupos.map(g=>`<h4>${g.titulo}</h4><ul>${g.carreras.map(([n,...donde])=>`<li><strong>${n}.</strong> ${donde.map(enlace).join(' · ')}</li>`).join('')}</ul>`).join('')}`;
-  const areas=e.areas.map((x,i)=>`<details class="estudio"${todoAbierto||!i?' open':''}><summary>${x.n}<span>${x.rama}</span></summary>${nea?enNea(x)+enPais(x):enPais(x)+enNea(x)}</details>`).join('');
-  const cursos=`<div class="estudio"><h4>Cursos y oficios</h4>${textoCursos(e.cursos)}</div>`;
-  return `<p>Estas opciones van con lo que te interesa. En cada área vas a ver ${nea?'qué hay en el nordeste (NEA) y cómo buscar en toda la Argentina':'cómo buscar en toda la Argentina y qué hay en el nordeste (NEA)'}. ${e.cortoPrimero?'Primero está lo más corto.':'Tocá cada área para ver las carreras.'}</p>${e.cortoPrimero?cursos+areas:areas+cursos}<p style="font-size:13px;color:var(--muted);margin-top:14px;">No son las únicas opciones. Qué áreas van con cada perfil lo decidimos en BrOD. Revisamos la lista en ${ESTUDIOS_REVISADO}. Los profesorados también se estudian en institutos: consultá en el ministerio de educación de tu provincia. Antes de anotarte, confirmá en la página de cada institución si la inscripción está abierta.</p>`;
-}
 const LINKEDIN_EDAD_MINIMA=16;
 let competenciasElegidas=[];
 function textoPresentarte(letras,momento,edad){
@@ -995,6 +954,7 @@ async function submitVocacional(){
     const area=areaPrincipal(letras);
     r.area_principal=area.nombre;
     r.area_principal_desc=area.desc;
+    r._ia=data.ia;
     r._letras=letras;
     r._riasec=riasec;
     r._total=total;
@@ -1010,41 +970,14 @@ async function submitVocacional(){
 }
 
 // ── ENEAGRAMA ──
-const SCALE_LABELS=["Nada que ver conmigo","Poco","A veces","Bastante","Muy yo"];
 const ENEA_BLOQUES=[
   {num:1,nombre:"¿Cómo sos con el mundo?",secciones:[0,1,2]},
   {num:2,nombre:"¿Cómo sos con vos mismo/a?",secciones:[3,4,5]},
   {num:3,nombre:"¿Cómo sos con los demás?",secciones:[6,7,8]},
 ];
 // Todos los tipos tienen que tener la MISMA cantidad de preguntas: se comparan sumas.
-const ENEA_SECTIONS=[
-  {tipo:"Perfeccionista",questions:["Me molesta cuando las cosas están mal hechas.","Me cuesta relajarme cuando algo no salió perfecto.","Me gusta organizar y mejorar lo que no funciona.","Soy exigente conmigo mismo/a."]},
-  {tipo:"Ayudador",questions:["Me siento bien cuando puedo ayudar a alguien.","A veces priorizo a otros antes que a mí.","Me gusta que me necesiten.","Me cuesta decir que no."]},
-  {tipo:"Triunfador",questions:["Me motiva destacarme.","Me adapto rápido para alcanzar objetivos.","Me gusta sentir que soy exitoso/a.","Me esfuerzo por mostrar mi mejor versión."]},
-  {tipo:"Individualista",questions:["Me siento diferente al resto.","Expreso mucho lo que siento.","Me atraen actividades artísticas.","Me afecta mucho lo que vivo emocionalmente."]},
-  {tipo:"Observador",questions:["Prefiero observar antes que hablar.","Me interesa entender cómo funcionan las cosas.","Disfruto investigar temas a fondo.","Necesito tiempo a solas."]},
-  {tipo:"Leal",questions:["Pienso en posibles problemas antes de actuar.","Busco seguridad antes de decidir.","Me preocupa equivocarme.","Necesito confiar en quien me guía."]},
-  {tipo:"Entusiasta",questions:["Me aburro fácilmente si algo es repetitivo.","Tengo muchas ideas nuevas.","Me gusta probar cosas distintas.","Me cuesta quedarme en una sola opción."]},
-  {tipo:"Desafiador",questions:["No me gusta que me digan qué hacer.","Defiendo mis ideas con fuerza.","Me gusta tomar decisiones.","Prefiero actuar antes que esperar."]},
-  {tipo:"Pacificador",questions:["Evito conflictos.","Me adapto para que haya paz.","Escucho diferentes puntos de vista.","Soy paciente."]},
-];
-// Los textos de cada tipo están en preguntas.js (ENEA_TEXTOS), en este mismo orden.
-const PROFILES=[
-  {name:"Perfeccionista",emoji:"✅",color:"#1e3a8a"},
-  {name:"Ayudador",emoji:"🤝",color:"#d97706"},
-  {name:"Triunfador",emoji:"🏆",color:"#b45309"},
-  {name:"Individualista",emoji:"🎨",color:"#7c3aed"},
-  {name:"Observador",emoji:"🔍",color:"#0891b2"},
-  {name:"Leal",emoji:"🛡️",color:"#059669"},
-  {name:"Entusiasta",emoji:"🚀",color:"#dc2626"},
-  {name:"Desafiador",emoji:"💪",color:"#991b1b"},
-  {name:"Pacificador",emoji:"☮️",color:"#065f46"},
-];
-
 const ENEA_TOTAL=ENEA_SECTIONS.reduce((s,x)=>s+x.questions.length,0);
-const ENEA_MAX=ENEA_SECTIONS[0].questions.length*5;
 let eneaSection=0,eneaAnswers=Array(ENEA_TOTAL).fill(null);
-function getOffset(sec){return ENEA_SECTIONS.slice(0,sec).reduce((s,x)=>s+x.questions.length,0);}
 function getBloque(sec){return ENEA_BLOQUES.find(b=>b.secciones.includes(sec));}
 
 function startEneagrama(){eneaAnswers=Array(ENEA_TOTAL).fill(null);eneaSection=0;buildEneaSec();goTo('screen-enea-quiz');}
@@ -1143,6 +1076,7 @@ function restart(){
   userData={};
   brechas={};
   document.getElementById('c-datos').checked=false;
+  document.getElementById('c-novedades').checked=false;
   limpiarContexto();
   buildBusca();
   _pendingResult=null;

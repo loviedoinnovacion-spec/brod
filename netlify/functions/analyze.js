@@ -1,4 +1,8 @@
 const { VQUESTIONS, ordenarPerfiles, areaPrincipal } = require("../../preguntas.js");
+const { LOCALIDADES } = require("../../localidades.js");
+const { firmar } = require("../../firma.js");
+
+const LOCALIDADES_OFICIALES = new Set(Object.values(LOCALIDADES).flatMap(l => l.split("|")));
 
 // ── TEXTO PARA LA IA ──
 // La página manda solo puntajes. El texto se arma acá para que nadie pueda usar la clave de IA para otra cosa.
@@ -33,8 +37,8 @@ function datosPersona(d) {
   return {
     menor: valida && n < 18,
     edad: valida ? `${n} anos` : "no especificada",
-    // Solo letras, números y puntuación básica, y corto: es el único texto libre que llega a la IA
-    localidad: String(d.localidad || "").replace(/[^\p{L}\p{M}\p{N} .,'()-]/gu, " ").replace(/ +/g, " ").trim().slice(0, 60) || "No especificada",
+    // Solo localidades de la lista oficial: así a la IA no le llega ningún texto escrito a mano
+    localidad: LOCALIDADES_OFICIALES.has(d.localidad) ? d.localidad : "No especificada",
     contexto: Object.hasOwn(CONTEXTOS, d.contexto) ? CONTEXTOS[d.contexto] : "No especificado"
   };
 }
@@ -154,7 +158,8 @@ exports.handler = async (event) => {
     return {
       statusCode: 200,
       headers: { "Access-Control-Allow-Origin": "*" },
-      body: JSON.stringify({ content: [{ text: rawText }] })
+      // La firma permite mandar este texto por correo y no otro (correo.js)
+      body: JSON.stringify({ content: [{ text: rawText }], ia: firmar(rawText) })
     };
   }
 
