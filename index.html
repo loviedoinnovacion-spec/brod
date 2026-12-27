@@ -268,7 +268,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
           <li>Para armar tu resultado.</li>
           <li>Para avisarte de herramientas y talleres, solo si dejás tu email.</li>
         </ul>
-        <p><strong>Quién más interviene.</strong> El texto de tu resultado lo escribe una inteligencia artificial de la empresa Anthropic: le enviamos tu edad y tus puntajes y, en el perfil vocacional, también tu localidad, tu momento actual y las opciones que elegiste. Nunca le enviamos tu nombre ni tu email. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
+        <p><strong>Quién más interviene.</strong> El texto de tu resultado lo escribe, todo o en parte, una inteligencia artificial de la empresa Anthropic: le enviamos tu edad y tus puntajes y, en el perfil vocacional, también tu localidad, tu momento actual y las opciones que elegiste. Nunca le enviamos tu nombre ni tu email. El sitio funciona en Netlify y los datos se guardan en una planilla de Google. Estas empresas pueden procesar datos fuera de la Argentina.</p>
         <p><strong>Qué es obligatorio.</strong> Hacer el test es voluntario. Sin nombre, edad y localidad no podemos mostrarte el resultado. El email y las preguntas sobre estudio y trabajo son opcionales.</p>
         <p><strong>Tus derechos.</strong> Podés pedir gratis ver, corregir o borrar tus datos escribiendo a ese correo (Ley 25.326). Si no te respondemos, podés reclamar ante la Agencia de Acceso a la Información Pública.</p>
         <p><strong>Si tenés menos de 18 años,</strong> guardamos solo tu nombre, sin apellido, y no te pedimos el email.</p>
@@ -497,9 +497,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
     <div class="result-section"><div class="section-label">— Tu perfil RIASEC</div><div class="scores-grid" id="result-riasec"></div></div>
     <div class="result-section"><div class="section-label">— Cómo presentarte</div><div class="result-card" id="result-presentarte"></div></div>
     <div class="result-section"><div class="section-label">— Ideas de gente que sabe de trabajo</div><div class="result-card" id="result-referentes"></div></div>
-    <div class="result-section"><div class="section-label">— Cómo describirte en una entrevista</div><div class="result-card" id="result-estilo" style="font-style:italic;font-size:15px;">—</div></div>
-    <div class="result-section"><div class="section-label">— Competencias para tu CV</div><div class="areas-grid" id="result-competencias"></div></div>
-    <div class="result-section"><div class="section-label">— Entornos donde mejor te desenvolvés</div><div class="result-card" id="result-entornos">—</div></div>
+    <div class="result-section"><div class="section-label">— Dónde podrías estar a gusto</div><div class="result-card" id="result-entornos">—</div></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
       <button class="btn-secondary" onclick="restart()">↺ Volver a empezar</button>
       <button class="btn-secondary" onclick="goTo('screen-eleccion')">← Otras herramientas</button>
@@ -546,7 +544,7 @@ function goTo(id){
 }
 
 // ── DATOS USUARIO ──
-const CONSENT_VERSION='borrador-2026-12b';
+const CONSENT_VERSION='borrador-2026-12c';
 const TEST_VERSION='4';
 let userData={};
 function esMenor(){
@@ -652,8 +650,6 @@ function mostrarResultadoFinal(){
       const maxR=Math.max(...Object.values(r._riasec));
       riasecEl.innerHTML=sortedR.map(([k,v])=>`<div class="score-row"><div class="score-label">${(RIASEC_LABELS[k]||{name:k}).name}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${maxR>0?(v/maxR)*100:0}%;background:${v===maxR?'var(--blue)':'#93c5fd'}"></div></div><div class="score-val">${v}/${r._total||0}</div></div>`).join('');
     }
-    document.getElementById('result-estilo').textContent=r.estilo_trabajo||'—';
-    document.getElementById('result-competencias').innerHTML=(Array.isArray(r.competencias_linkedin)?r.competencias_linkedin:[]).map(c=>`<div class="area-chip"><div class="area-dot" style="background:var(--blue2)"></div><span class="area-name">${c}</span></div>`).join('');
     document.getElementById('result-entornos').textContent=r.entornos||'—';
     // Guardar lead
     guardarResultado({herramienta:'Perfil Vocacional',contexto:CONTEXTO_LABELS[contextoVoc]||'',perfil:r.titulo||'Sin titulo',puntajes:Object.entries(r._riasec||{}).map(([k,v])=>`${RIASEC_LABELS[k].name}: ${v}`).join('; ')});
@@ -996,10 +992,8 @@ function descargarPDF(tipo){
     const fortalezas=Array.from(document.querySelectorAll('#result-strengths .strength-item span:last-child')).map(a=>a.textContent);
     const desafios=Array.from(document.querySelectorAll('#result-challenges .challenge-item span:last-child')).map(a=>a.textContent);
     const presentarte=presentartePDF();
-    const estilo=document.getElementById('result-estilo')?.textContent||'';
-    const competencias=Array.from(document.querySelectorAll('#result-competencias .area-name')).map(a=>a.textContent);
     const entornos=document.getElementById('result-entornos')?.textContent||'';
-    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Cómo presentarte</div><div class="pdf-text">${presentarte}</div></div><div class="pdf-section"><div class="pdf-section-label">— Ideas de gente que sabe de trabajo</div><div class="pdf-text">${document.getElementById('result-referentes').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Cómo describirte en una entrevista</div><div class="pdf-list-item" style="font-style:italic;">${estilo}</div></div><div class="pdf-section"><div class="pdf-section-label">— Competencias para tu CV</div><div class="pdf-chips">${competencias.map(c=>`<div class="pdf-chip">${c}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Entornos laborales</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
+    pdf.innerHTML=`<div class="pdf-header"><div class="pdf-logo">Espacio BrOD · Perfil Vocacional</div><div class="pdf-title">${titulo}</div><div class="pdf-sub">${subtitulo}</div><div class="pdf-datos">${u.nombre} · ${u.edad} años · ${u.localidad}</div></div><div class="pdf-section"><div class="pdf-section-label">— Por qué te salió esto</div><div class="pdf-text">${desc}</div></div><div class="pdf-section"><div class="pdf-section-label">— Áreas vocacionales afines</div><div class="pdf-chips">${areas.map(a=>`<div class="pdf-chip">${a}</div>`).join('')}</div></div><div class="pdf-section"><div class="pdf-section-label">— Lo que más te interesa</div>${fortalezas.map(f=>`<div class="pdf-list-item">✦ ${f}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Así aparece tu perfil en los avisos</div><div class="pdf-text">${document.getElementById('result-avisos').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Para probar antes de decidir</div><div class="pdf-text">${document.getElementById('result-probar-intro').textContent}</div>${desafios.map(d=>`<div class="pdf-list-item">◇ ${d}</div>`).join('')}</div><div class="pdf-section"><div class="pdf-section-label">— Cómo presentarte</div><div class="pdf-text">${presentarte}</div></div><div class="pdf-section"><div class="pdf-section-label">— Ideas de gente que sabe de trabajo</div><div class="pdf-text">${document.getElementById('result-referentes').innerHTML}</div></div><div class="pdf-section"><div class="pdf-section-label">— Dónde podrías estar a gusto</div><div class="pdf-list-item">${entornos}</div></div><div class="pdf-footer">Espacio BrOD – De la brecha digital a nuevas oportunidades laborales · ${new Date().toLocaleDateString("es-AR")}</div><div style="margin-top:12px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#555;line-height:1.7;">Para una mejor interpretación podés comunicarte con nuestro servicio de orientación:<br>📧 brod.brechas@gmail.com &nbsp;|&nbsp; 📷 @brod.consultora</div>`;
   }else{
     const nombre=document.getElementById('enea-result-name').textContent;
     const sub=document.getElementById('enea-result-sub').textContent;
