@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BrOD · Herramientas de Desarrollo Personal</title>
 <!-- Vista previa del enlace en WhatsApp y redes. La imagen es compartir.jpg -->
-<meta name="description" content="Test gratuito de BrOD para pensar qué estudiar o de qué trabajar. Son 24 preguntas y ves el resultado al terminar.">
+<meta name="description" content="Test gratuito de BrOD para pensar de qué trabajar o qué estudiar. Son 24 preguntas y ves el resultado al terminar.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_AR">
 <meta property="og:site_name" content="BrOD">
 <meta property="og:url" content="https://brod-orientacion.netlify.app/">
-<meta property="og:title" content="¿Qué? ¿Quién? Vos. Test vocacional gratuito">
-<meta property="og:description" content="Para pensar qué estudiar o de qué trabajar. Son 24 preguntas y ves el resultado al terminar.">
+<meta property="og:title" content="¿Qué? ¿Quién? Vos. Test vocacional y laboral gratuito">
+<meta property="og:description" content="Para pensar de qué trabajar o qué estudiar. Son 24 preguntas y ves el resultado al terminar.">
 <meta property="og:image" content="https://brod-orientacion.netlify.app/compartir.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="¿Qué hago con mi futuro laboral? Test vocacional gratuito de BrOD">
+<meta property="og:image:alt" content="¿Qué hago con mi futuro laboral? Test gratuito de BrOD para pensar de qué trabajar o qué estudiar">
 <meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -264,7 +264,7 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
   <div class="intro-eyebrow anim-fadeup-2">Herramientas de desarrollo personal</div>
   <h1 class="intro-title anim-fadeup-3">¿Qué? ¿Quién? <span>Vos.</span></h1>
   <div class="intro-version anim-fadeup-3">Versión 2027</div>
-  <p class="intro-sub anim-fadeup-4">Un test para orientar tu desarrollo profesional y otro para conocerte un poco más.</p>
+  <p class="intro-sub anim-fadeup-4">Un test para pensar de qué trabajar o qué estudiar, y otro para conocerte un poco más.</p>
   <button class="btn-primary anim-fadeup-5" id="btn-comenzar" onclick="goTo('screen-datos')">Comenzar →</button>
   <div class="consent-box anim-fadeup-5" id="retomar" style="max-width:440px;text-align:left;position:relative;z-index:1;" hidden>
     <p style="font-size:16px;color:var(--ink);"><strong>Hay un test sin terminar en este dispositivo.</strong></p>
@@ -352,9 +352,9 @@ body::after { content: ''; position: fixed; inset: 0; background-image: url("dat
       <div class="herramienta-card principal" onclick="goTo('screen-busca')">
         <div class="hcard-accent"></div>
         <span class="hcard-icon">🧭</span>
-        <span class="hcard-tag">Orientación laboral · Empezá por acá</span>
-        <div class="hcard-title">Perfil Vocacional</div>
-        <div class="hcard-desc">Para saber qué estudiar, de qué trabajar o conocer tu perfil. Al empezar, elegís qué estás buscando.</div>
+        <span class="hcard-tag">Trabajo y estudio · Empezá por acá</span>
+        <div class="hcard-title">Perfil vocacional y laboral</div>
+        <div class="hcard-desc">Para pensar de qué trabajar, qué estudiar o conocer tu perfil. Al empezar, elegís qué estás buscando.</div>
         <div class="hcard-cta">Comenzar <span class="hcard-arrow">→</span> 24 preguntas</div>
       </div>
       <div class="herramienta-card enea" onclick="goTo('screen-intro-enea')">
@@ -766,7 +766,7 @@ function seguirAvance(){
 }
 
 // ── COMPARTIR ── Va solo el enlace del test: nunca el resultado ni datos de la persona.
-const COMPARTIR={url:'https://brod-orientacion.netlify.app/',titulo:'¿Qué? ¿Quién? Vos.',texto:'Un test gratuito de BrOD para pensar qué estudiar o de qué trabajar:'};
+const COMPARTIR={url:'https://brod-orientacion.netlify.app/',titulo:'¿Qué? ¿Quién? Vos.',texto:'Un test gratuito de BrOD para pensar de qué trabajar o qué estudiar:'};
 function cajasCompartir(){
   document.querySelectorAll('.compartir').forEach(c=>{
     c.innerHTML=`<p style="font-size:15px;"><strong>¿Conocés a alguien a quien le sirva?</strong> Compartile el test. Se manda solo el enlace, no tu resultado.</p><div class="compartir-botones" style="display:flex;gap:12px;flex-wrap:wrap;"><button class="btn-secondary" style="border-color:var(--blue);color:var(--blue);" onclick="compartirTest(this)">Compartir el test</button></div><p class="compartir-aviso" role="status" style="margin:10px 0 0;" hidden></p>`;
