@@ -116,7 +116,7 @@ function promptEneagrama(d) {
 }
 
 function armarPedido(d) {
-  if (d.herramienta === "vocacional") return { prompt: promptVocacional(d), max_tokens: 1500 };
+  if (d.herramienta === "vocacional") return { prompt: promptVocacional(d), max_tokens: 1500, vocacional: true };
   if (d.herramienta === "eneagrama") return { prompt: promptEneagrama(d), max_tokens: 1200 };
   return { prompt: null };
 }
@@ -169,6 +169,8 @@ exports.handler = async (event) => {
       rawText = data.content.map(c => c.text || '').join('');
       // "con vos misma" -> "con vos": la IA a veces supone el género igual
       rawText = rawText.replace(/\b(contigo|vos|ti) mism[oa]\b/gi, (m, p) => p.toLowerCase() === 'contigo' ? 'con vos' : p[0] === 'V' ? 'Vos' : 'vos');
+      // El resultado cuenta solo lo que atrae: se saca la oración que diga qué le molesta o le cuesta
+      if (pedido.vocacional) rawText = rawText.replace(/ ?\b(No |También )?te (molesta|aburre|cuesta|incomoda|estresa|frustra)n?\b[^."\\]*\./gi, '');
     } else if (data.error) {
       console.log("Error de API:", JSON.stringify(data.error));
       return {
