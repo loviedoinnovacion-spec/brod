@@ -217,4 +217,37 @@ function paraProbar(letras,momento){
   return [...(m==='horizontes'&&b.n?[PRUEBAS[a.k][0],PRUEBAS[b.k][0]]:delPerfil.slice(0,3-delMomento.length)),...delMomento];
 }
 
-if(typeof module!=='undefined')module.exports={VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,competenciasParaElegir,presentacion,referentes,paraProbar};
+// ── ENEAGRAMA: textos fijos de los nueve tipos ──
+// Hablan del tipo y no de la persona, salen de las cuatro frases de cada tipo y no los escribe la IA.
+// Mismo orden que ENEA_SECTIONS y PROFILES en index.html.
+const ENEA_TEXTOS=[
+  {desc:'A este tipo le importa que las cosas estén bien hechas.',
+   importa:['Hacer las cosas con cuidado.','Ordenar y mejorar lo que no funciona.','Cumplir con lo que se propone.'],
+   pensar:['¿Qué cosas querés hacer muy bien y cuáles alcanza con terminar?','¿Cómo te das cuenta de que algo ya está listo?','¿Qué hacés para descansar?']},
+  {desc:'A este tipo le importa ayudar y estar cerca de los demás.',
+   importa:['Dar una mano cuando alguien la necesita.','Sentir que su ayuda sirve.','Tener en cuenta lo que le pasa a la gente.'],
+   pensar:['¿A quién te gusta ayudar y de qué manera?','¿Qué necesitás vos esta semana?','¿A quién le podés pedir una mano?']},
+  {desc:'A este tipo le importa ponerse metas y llegar a ellas.',
+   importa:['Alcanzar lo que se propone.','Que se note lo que hace.','Buscar otro camino cuando el primero no sale.'],
+   pensar:['¿Qué meta es importante para vos, aunque nadie la vea?','¿Qué es para vos que algo salga bien?','¿Con quién te gusta festejar lo que lográs?']},
+  {desc:'A este tipo le importa expresar lo que siente y tener un estilo propio.',
+   importa:['Decir o mostrar lo que siente.','Hacer las cosas a su manera.','El arte y otras formas de expresarse.'],
+   pensar:['¿De qué manera te gusta expresar lo que sentís?','¿Qué cosas te hacen sentir vos?','¿Con quién podés hablar de lo que te pasa?']},
+  {desc:'A este tipo le importa entender cómo son las cosas.',
+   importa:['Mirar y escuchar antes de hablar.','Aprender a fondo sobre un tema.','Tener tiempo a solas.'],
+   pensar:['¿Qué tema te gustaría entender mejor?','¿Cuánto tiempo a solas te hace bien?','¿Con quién te gusta compartir lo que aprendés?']},
+  {desc:'A este tipo le importa la confianza y sentir seguridad antes de decidir.',
+   importa:['Pensar qué puede pasar antes de actuar.','Contar con gente de confianza.','Decidir con tiempo y con información.'],
+   pensar:['¿Qué necesitás saber para decidir con tranquilidad?','¿En quién confiás cuando tenés una duda?','¿Qué decisión tomaste y te dejó conforme?']},
+  {desc:'A este tipo le importa probar cosas nuevas y tener opciones.',
+   importa:['Pensar ideas nuevas.','Probar cosas distintas.','Cambiar de actividad y no repetir siempre lo mismo.'],
+   pensar:['¿Qué idea tuya te gustaría empezar primero?','¿Qué cosa nueva querés probar este mes?','¿Qué actividad te gusta tanto que la repetirías?']},
+  {desc:'A este tipo le importa decidir por su cuenta y defender lo que piensa.',
+   importa:['Tomar sus propias decisiones.','Decir lo que piensa.','Actuar sin esperar demasiado.'],
+   pensar:['¿Qué decisiones querés tomar vos?','¿Qué idea defenderías siempre?','¿Qué opinión distinta de la tuya te gustaría escuchar?']},
+  {desc:'A este tipo le importa la tranquilidad y llevarse bien con los demás.',
+   importa:['Que haya paz.','Escuchar distintas opiniones.','Darle a cada cosa su tiempo.'],
+   pensar:['¿Qué cosas te dan tranquilidad?','¿Qué opinión tuya te gustaría contar más seguido?','¿Qué querés elegir vos esta semana?']},
+];
+
+if(typeof module!=='undefined')module.exports={ENEA_TEXTOS,VQUESTIONS,ordenarPerfiles,areaPrincipal,loQueInteresa,enLosAvisos,MOMENTOS,momentoValido,competenciasParaElegir,presentacion,referentes,paraProbar};

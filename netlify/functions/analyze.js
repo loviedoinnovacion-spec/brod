@@ -23,19 +23,6 @@ const RIASEC = {
   E: { name: "Emprendedor", desc: "Líder, ambicioso/a y persuasivo/a" },
   C: { name: "Convencional", desc: "Organizado/a, metódico/a y estructurado/a" },
 };
-const ENEA = [
-  { name: "Perfeccionista", desc: "Sos detallista, organizado/a y tenés altos estándares de calidad." },
-  { name: "Ayudador", desc: "Tenés una gran capacidad empática y disfrutás cuidar a otros." },
-  { name: "Triunfador", desc: "Sos ambicioso/a, eficiente y orientado/a a resultados." },
-  { name: "Individualista", desc: "Tenés una sensibilidad especial y una visión única del mundo." },
-  { name: "Observador", desc: "Sos analítico/a, curioso/a y profundo/a." },
-  { name: "Leal", desc: "Sos comprometido/a, responsable y valorás la confianza." },
-  { name: "Entusiasta", desc: "Sos creativo/a, espontáneo/a y lleno/a de energía." },
-  { name: "Desafiador", desc: "Sos directo/a, decidido/a y protector/a." },
-  { name: "Pacificador", desc: "Sos tranquilo/a, empático/a y buen mediador/a." },
-];
-const ENEA_MIN = 4;  // 4 preguntas por tipo, de 1 a 5 puntos
-const ENEA_MAX = 20;
 
 // La IA no recibe el nombre: sin esta indicación, supone el género
 const SIN_GENERO = "No sabes el genero de la persona. No lo supongas: evita adjetivos y participios con genero referidos a ella (por ejemplo, en vez de sos creativa o sos organizado escribi tenes creatividad o te gusta el orden; en vez de vos misma escribi con vos). No uses formas con barra ni con x ni con e.";
@@ -97,27 +84,8 @@ Respondé SOLO con JSON puro, sin markdown. No uses comillas dobles dentro de lo
 {"subtitulo":"una oración de hasta 12 palabras que diga qué le interesa","descripcion":"siempre 2 párrafos separados por \\n\\n, de 2 oraciones cada uno, de hasta 15 palabras por oración. El primero: qué le interesa, según lo que más marcó. El segundo: qué más le interesa, según lo que quedó en segundo lugar","areas":["4 trabajos, oficios o estudios conocidos, distintos de ${area}, de 1 a 4 palabras, sin aclaraciones, con el nombre de la actividad y no de la persona: Enfermería y no Enfermero"],"entornos":"una oración que empiece con Podrías estar a gusto en y nombre 3 lugares de trabajo concretos, sin adjetivos"}`;
 }
 
-function promptEneagrama(d) {
-  const p = d.puntajes;
-  if (!Array.isArray(p) || p.length !== ENEA.length) return null;
-  if (!p.every(v => Number.isInteger(v) && v >= ENEA_MIN && v <= ENEA_MAX)) return null;
-  const esTipo = i => Number.isInteger(i) && i >= 0 && i < ENEA.length;
-  if (!esTipo(d.principal) || !esTipo(d.secundario) || d.principal === d.secundario) return null;
-
-  const { menor, edad } = datosPersona(d);
-  const top = ENEA[d.principal];
-  const lugar = i => i === d.principal ? 0 : i === d.secundario ? 1 : 2;
-  const scoresSummary = p.map((s, i) => ({ i, s })).sort((a, b) => b.s - a.s || lugar(a.i) - lugar(b.i))
-    .map(({ i, s }) => `${ENEA[i].name}: ${s}/${ENEA_MAX}`).join(", ");
-  const tono = menor
-    ? `Esta persona tiene ${edad} y es adolescente: usa un tono cercano y motivador, con palabras simples.`
-    : `Usa un tono cercano y respetuoso.`;
-  return `Sos un experto en eneagrama como herramienta de autoconocimiento.\n\nDATOS: Edad: ${edad}\nPUNTAJES: ${scoresSummary}\nTIPO PRINCIPAL: ${top.name} (${p[d.principal]}/${ENEA_MAX})\nTIPO SECUNDARIO: ${ENEA[d.secundario].name} (${p[d.secundario]}/${ENEA_MAX})\nDESCRIPCION BASE: ${top.desc}\n\nDescribi su forma de ser: que la motiva, como se relaciona con los demas y consigo misma, y en que puede crecer. ${tono} Escribi en espanol rioplatense, de vos. ${SIN_GENERO}\nMUY IMPORTANTE: esto NO es orientacion laboral. No menciones trabajos, profesiones, carreras, estudios, empleo, empresas, LinkedIn ni entornos laborales, y no recomiendes a que dedicarse. Habla de tendencias, no de certezas, y no hagas diagnosticos.\n\nResponde SOLO con JSON puro (sin markdown ni backticks). IMPORTANTE: no uses comillas dobles dentro de los valores de texto, no uses apostrofes ni caracteres especiales. Solo texto plano:\n{"analisis":"3 parrafos en segunda persona separados por \\n\\n, incorporando tipo secundario","fortalezas":["5 fortalezas personales"],"desafios":["4 desafios personales, con empatia"]}`;
-}
-
 function armarPedido(d) {
   if (d.herramienta === "vocacional") return { prompt: promptVocacional(d), max_tokens: 1500, vocacional: true };
-  if (d.herramienta === "eneagrama") return { prompt: promptEneagrama(d), max_tokens: 1200 };
   return { prompt: null };
 }
 
