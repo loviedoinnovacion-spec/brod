@@ -230,7 +230,7 @@ exports.handler = async (event) => {
         d.contexto || "",
         d.perfil || "",
         fecha,
-        // Columnas nuevas (I a R): siempre después de las originales, para no mover las existentes
+        // Columnas nuevas (I a U): siempre después de las originales, para no mover las existentes
         d.consentimiento || "",
         b.digital || "",
         b.conexion || "",
@@ -240,11 +240,15 @@ exports.handler = async (event) => {
         d.puntajes || "",
         d.version || "",
         b.genero || "",
-        b.busca || ""
+        b.busca || "",
+        // S a U: preguntas sobre inteligencia artificial. L y M (distancia, falta) ya no se preguntan
+        b.ia_uso || "",
+        b.ia_dato || "",
+        b.ia_aprender || ""
       ]];
 
       const sheetsResponse = await fetch(
-        `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/A:R:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+        `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/A:U:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
         {
           method: "POST",
           headers: {
